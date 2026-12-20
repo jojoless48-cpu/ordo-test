@@ -1,0 +1,189 @@
+# ORDO · Übertragung in die richtige App
+
+Diese Datei beschreibt jede Verbesserung aus der Testversion so, dass sie unabhängig von der Technik
+(ChatGPT-Projekt, eigenes Framework, GitHub-Repo) nachgebaut werden kann: Verhalten, Auslöser,
+Regeln, Datenfelder und wo es in der Testversion steht. Neue Einträge kommen oben dazu.
+
+Grundregeln, die für jede Funktion gelten:
+- Nichts verlässt den Account ohne Vorschau und Bestätigung in der Schleuse (Inhalt, nicht enthalten, sichtbar für, Ziel). Jede Entscheidung landet im Protokoll.
+- Die eingebaute KI arbeitet nur mit internen Daten, ohne Internet. In der Testversion sind das feste Regeln (kein Sprachmodell); in der richtigen App kann ein lokales Modell dieselben Absichten erkennen. Die Absichten und Antworten unten sind die Vorgabe.
+- Jede Änderung durch die KI ist rückgängig machbar (Knopf „Rückgängig“ in der Meldung).
+- Nichts überlappt; Neues weicht automatisch aus. Linien laufen nie sichtbar über Schrift.
+- Minimalistisch, keine KI-Optik, ruhige eigene Animationen, am Handy gut bedienbar.
+
+Datenmodell der Testversion (Kurzform, alles in einem Zustand `S`):
+- `items[]`: Objekte auf dem Whiteboard. `type`: sticky (Notiz: text, color, stk = Sticker), text, frame (Bereich: title, w, h, collapsed), node (Mindmap: title, kids[] = {label, go, ref, kids}), tasks (tasks[] = {t, d, due, who, doneAt, src}), today, week, calc, timer (min, left, run), contactsw, focus, image, file, link. Alle haben x, y, parent (Bereich), vis.
+- `events[]`: Termine {day ISO, time HH:MM, t, who, rep 'd'|'w', wd, frame}
+- `contacts[]`: {name, firm, role, branch, kind, event, date, where, email, phone, link, tags, keep (Tage), last, notes[] {d, t}, bday 'MM-TT', vip, fu}
+- `reminders[]`, `inbox[]` {t, urgent, read}, `archive.folders[]` {name, files[] {n}}, `log[]` (Protokoll der Schleuse)
+
+---
+
+## Lauf 20.12.2026, Teil 2 (Wunschliste vom Vormittag)
+
+Neue Dateien in der Testversion: `flaeche.js` (Werkzeuge über „:“, Markieren, Startscreen, Geräte-Screens,
+Splitscreen, Fenstergrößen, Mindmap-Listen), `apps.js` (Widgets zu allem, Widget-Einstellungen, Apps in voller
+Größe), `ai3.js` (KI deckt die Handgriffe ab), `tutorial.js` (interaktive Kurzeinführung, große Einrichtung),
+`app2.css` (alle neuen Stile). Neue Datenfelder: `S.ui` (Fenstergrößen: pw, ph, split, callw, coachw),
+`S.devices` (phone/tablet = ID des Geräte-Screens, phoneRect), `S.home` (Startscreen-Ausschnitt {x,y,w,h}),
+`S.mail[]` ({from, addr, sub, body, at, read, star, box 'in'|'sent'|'draft', to}), `S.mailAccount`,
+`S.setup` ({i, a: Antworten, done}), pro Widget `it.opt` ({title, style, view, filter, hideDone, only, rows, app,
+kind/id für Verknüpfungen}) und `it.h` (Höhe).
+
+### A. Keine Werkzeugleiste mehr, stattdessen „:“-Befehle
+- Die Leiste an der Seite (Malen, Radieren, Bereich, Verknüpfen, Hinzufügen) ist entfernt.
+- Beginnt eine Eingabe mit „:“, ist es ein Werkzeug oder eine Anwendung, keine Suche. „:“ allein zeigt alle Befehle mit Kurzbeschreibung;
+  Tippfehler und Anfänge werden erkannt („:mal“ → :malen).
+- Liste: :malen :radieren :verknüpfen :markieren :bereich :fertig :notiz :überschrift :mindmap :widget :datei :kalender :mail
+  :aufgaben :kontakte :meldungen :archiv :karte :call :messe :split [ziel] :start :handy :tablet :alles :zurück :präsentieren
+  :vorlagen :integrationen :sicherheit :einstellungen :dunkel :hell :rückgängig :suche [text] :einrichtung :tour :hilfe
+- Ist ein Werkzeug aktiv, erscheint eine kleine Leiste (oben; am Handy unten) mit Namen, beim Malen Farben/Stärke, und „Fertig“. Esc beendet.
+
+### B. Markieren
+- „:markieren“, dann Rahmen ziehen (Maus oder Finger). Ausgewählt ist, was zu mindestens 60 % im Rahmen liegt.
+- Aktionsleiste am Rahmen: Bereich daraus · Als Startscreen · Als Handy-Screen · Im Splitscreen · Hinzoomen · (mit Objekten:) Mindmap daraus · Teilen … (nur über die Schleuse) · Löschen (mit Rückfrage).
+
+### C. Startscreen und Geräte-Screens
+- Startscreen = gespeicherter Ausschnitt `S.home`; „Zur Mitte“/Logo fliegt dorthin. „:start“ oder „zeig mir den Startscreen“ zeigt ihn mit kurzem Rahmen „Startscreen“.
+- Festlegen: Markieren → „Als Startscreen“ oder „aktuelle Ansicht als Startscreen“.
+- Geräte-Screens: eigener Bereich auf der Fläche (`frame.device = 'phone'|'tablet'`, Handy 390×760, Tablet 820×600) mit vorbelegten Widgets.
+  Öffnet man ORDO auf dem Handy, startet es in diesem Bereich (passend gezoomt). Alternativ ein markierter Ausschnitt (`phoneRect`).
+
+### D. Splitscreen
+- Zwei Hälften (Desktop links/rechts, Handy oben/unten). Links das aktive Whiteboard, rechts eine zweite Stelle derselben Fläche
+  oder eine Anwendung (Kalender, Mail, Aufgaben, LinkedIn-Ansicht).
+- Zweite Stelle: eigene Ansicht (verschieben, zoomen). Tippen ohne Ziehen in die andere Hälfte tauscht: dort wird gearbeitet.
+- Trennlinie ziehen ändert die Aufteilung (20–80 %), wird gemerkt. ⇄ tauscht die Seiten, × schließt.
+- Auslöser: „:split“, „:split kalender“, „splitscreen mit kalender“, „zeig die Messe daneben“, Markieren → „Im Splitscreen“, Punkt-Menü → „Im Splitscreen daneben“, „Neben das Whiteboard“ in jeder App.
+- Umsetzung in der Testversion: die zweite Stelle ist eine laufend aktualisierte Kopie der Fläche; in der richtigen App besser zwei echte Ansichten desselben Datenmodells.
+
+### E. Jedes Fenster lässt sich größer und kleiner ziehen
+- Seitenleiste: an der linken Kante (Handy: oben) ziehen; Knopf „Groß öffnen“ öffnet sie über die ganze Breite.
+- Dialoge: Ecke unten rechts. Call-Seitenleiste und Einrichtungskarte: linke Kante. Splitscreen: Trennlinie.
+- Widgets: Ecke unten rechts, jetzt Breite und Höhe. Größen werden gespeichert.
+- Die Einrichtungskarte weicht einer offenen Seitenleiste aus (am Handy blendet sie sich solange aus).
+
+### F. Widgets zu allem, stark anpassbar, Klick öffnet die Anwendung komplett
+- Galerie („:widget“): Kalender (Heute, 3 Tage, Woche, Monat), Mail, Aufgaben, Kontakte, Rechner, Timer, Fokus-Töne, Notiz,
+  Meldungen, Firmenarchiv, Meine Karte, Call, Messe-Modus, Einstellungen, „Aus etwas Vorhandenem …“.
+- Verknüpfungs-Widget zu jedem Objekt, Kontakt oder Archiv-Ordner („Widget für Clara“, „mach ein Widget aus den Verträgen“,
+  Punkt-Menü „Als Widget auf die Startseite“). Klick öffnet das Original, nichts wird kopiert.
+- „Widget anpassen“ (Punkt-Menü oder „passe den Kalender an“): Titel, Größe S/M/L/XL oder frei, Darstellung (Standard, Getönt, Umriss, Dunkel),
+  Inhalt je Art: Kalender-Zeitraum; Aufgaben-Filter (offen, bis heute, Woche, delegiert) und Erledigte ausblenden; Mail: Posteingang/ungelesen/wichtig und Anzahl;
+  Kontakte nach Ereignis, Branche oder Art; App-Auswahl; Timer-Standarddauer.
+- Klick auf Überschrift oder Fläche eines Widgets (ohne Ziehen) öffnet die Anwendung in voller Größe; Klick auf eine Mail/einen Tag öffnet genau diese/n.
+
+### G. Anwendungen in voller Größe
+- Kalender: Tag/Woche/Monat, vor/zurück/heute, neuer Termin (Was, Tag, Uhrzeit, Mit), Termin anklicken zum Ändern oder Löschen,
+  Tagesansicht mit freien Lücken, fälligen Aufgaben und „Plan für diesen Tag“.
+- Mail: Ordner (Posteingang, Wichtig, Gesendet, Entwürfe), Liste, Lesebereich; Antworten, Neue Mail, Als Aufgabe, Aufs Whiteboard,
+  Termin daraus, Kontakt öffnen, Wichtig. Senden immer über die Schleuse. Postfach verbinden über die Schleuse (Testversion: Beispiel-Postfach).
+- Aufgaben: alle Listen zusammen, gruppiert nach Überfällig/Heute/Woche/Später/Ohne Datum/Erledigt; abhaken, Fälligkeit ändern, löschen,
+  neue Aufgabe in natürlicher Sprache.
+- Kontakte, Archiv, Meldungen, Karte, Einstellungen öffnen die Seitenleiste in voller Breite.
+- Esc oder × schließt; „Neben das Whiteboard“ legt die App in den Splitscreen.
+
+### H. Mindmap: Ebene 1 im Uhrzeigersinn, darunter Listen schräg daneben
+- Erste Ebene wie bisher rundherum, oben links beginnend im Uhrzeigersinn.
+- Ab der zweiten Ebene: Liste, die schräg unten neben dem Eltern-Eintrag beginnt (rechts davon, wenn der Zweig rechts liegt; links, wenn links)
+  und Eintrag für Eintrag untereinander läuft. Abstand nach tatsächlicher Höhe. Eine senkrechte Leiste neben der Liste mit kurzen
+  Querstrichen verbindet die Einträge; sie läuft nie über Schrift.
+- Weitere Ebenen öffnen sich als neue Liste neben dem aktiven Eintrag. Kollidiert die Liste mit anderen Objekten, nimmt sie die andere Seite.
+
+### I. KI kann alles, was man von Hand kann (ai3.js)
+Zusätzlich zu den bisherigen Befehlen: Werkzeuge per Satz („ich will malen“, „markier einen Bereich“), Apps öffnen („öffne den Kalender“,
+„Monatsansicht“, „neue Mail an Brandt“, „lies meine Mails“), Splitscreen („splitscreen mit kalender“, „beende splitscreen“),
+Widgets („widget für …“, „passe … an“, „stell den kalender auf monat“, „blende erledigte aus“, „mach … größer/kleiner/getönt“),
+Startscreen und Geräte („zeig mir den startscreen“, „aktuelle ansicht als startscreen“, „erstelle einen handy-screen“),
+Einstellungen (Einrasten, Rolle, Tagesstart), Objekte (sperren/entsperren, Sichtbarkeit Team/Firma/nur ich),
+Kontakte (wichtig, „alle 30 Tage melden“, Schlagwort, „Notiz zu Brandt: …“, löschen mit Rückfrage, vCard),
+Meldungen („alle meldungen gelesen“), Archiv-Anfragen erlauben/ablehnen, Integrationen trennen,
+Call (Mikro, Kamera, Hand, Teilen, Auflegen, Chat), Karten-Stufe, Einrichtung starten.
+Wo eine Handlung schon als Knopf existiert, löst die KI genau diesen Knopf aus. So bleiben Hand und KI immer gleich.
+
+### J. Interaktive Kurzeinführung (9 Schritte)
+Jeder Schritt hat eine Aufgabe zum Selbermachen, die erkannt wird; dann geht es automatisch weiter (Überspringen möglich):
+Fläche verschieben → „:“ tippen → Mindmap öffnen → Zweig öffnen (Liste) → Kalender-Widget öffnen → „:markieren“ → „:split“ → Überblick →
+Angebot der großen Einrichtung. Die Abdunklung lässt Klicks durch, nur die Karte fängt sie.
+
+### K. Große Einrichtung mit der KI (ca. 45–60 Minuten, 15 Kapitel, 31 Schritte)
+Eine Karte unten rechts (am Handy unten) führt durch: Start · Name/Firma · Geräte (Mehrfachauswahl) → Handy-/Tablet-Screen anlegen →
+etwas hineinziehen · Startscreen zeigen/festlegen · Mail-App wählen (Gmail/Outlook/Apple, über die Schleuse) → Mail-Widget → Postfach öffnen ·
+Kalender wählen → Wochen-Widget → ersten Termin per Satz → Kalender öffnen · Öffentliches Profil: Splitscreen mit LinkedIn links und Karte rechts,
+„Hier ist dein LinkedIn-Profil zum Übertragen der Daten. Soll ich das für dich übernehmen?“ → bei Ja werden Name, Rolle, Ort, Link, Über mich
+übernommen → Sichtbarkeitsstufe wählen · Kontakte (vCard, Scan, per Satz) · „:“-Befehle üben (:malen, :radieren, :verknüpfen, :markieren),
+jeweils mit Erkennung · Widgets (hinzufügen, anpassen, größer ziehen) · erste Mindmap · Splitscreen · Schleuse an einer Notiz erleben ·
+Arbeitszeit · wichtige Person · Frage an die KI · Zusammenfassung.
+- Nebenbei lernt man die Befehle: Wenn ORDO selbst etwas tut, tippt es den „:“-Befehl sichtbar in die Befehlszeile (z. B. „:split linkedin“, „:handy“, „:start“).
+- Pause jederzeit; „:einrichtung“ macht beim gespeicherten Schritt weiter. Schritte erscheinen nur, wenn sie passen (Handy-Schritt nur bei Handy).
+- In der Testversion simuliert: Mail- und Kalenderkonten, LinkedIn-Profil (Beispieldaten, kein echter Abruf). In der richtigen App müsste LinkedIn
+  über eine offizielle Schnittstelle mit Zustimmung angebunden werden; Daten kommen nur herein, nichts geht hinaus.
+
+## Lauf 20.12.2026
+
+### 1. KI versteht deutlich mehr Sätze (Testversion: ai2.js, Funktion aiPre/aiLate)
+Ablauf: Eingabe normalisieren → erweiterte Absichten prüfen (vor den festen Befehlen) → feste Befehle → kurz vor „nicht verstanden“ noch Rückfragen und Termin-Erkennung.
+
+| Absicht | Beispiele | Ergebnis |
+|---|---|---|
+| Nächster Schritt | „Was soll ich als Nächstes tun?“, „Was ist heute wichtig?“ | Rangfolge: Termin in ≤ 90 Min (mit Vorbereitung) > überfällige Aufgaben > heute fällig > dringende Meldung > Geburtstag in ≤ 3 Tagen > Kontakt pflegen. Antwort: erster und zweiter Punkt, Knopf „Hin“. |
+| Termine abfragen | „Hab ich morgen Termine?“, „Was steht nächste Woche an?“, „Termine am Mittwoch“, „Wann ist mein nächster Termin?“, „Wann ist der Friseur?“, „Habe ich heute noch was?“ | Liste der Termine (mit fälligen Aufgaben des Tages), Knopf „Plan machen“. Nur bei Fragesätzen, nie beim Anlegen. |
+| Termin verschieben / absagen | „Verschieb den Termin Friseur auf Donnerstag 16 Uhr“, „Verschieb ihn auf Freitag“, „Sag den Friseur ab“ | Verschieben mit Warnung bei Überschneidung. Absagen nur nach Bestätigung (Hinweis: Teilnehmende werden nicht benachrichtigt). Serien: nur Hinweis. |
+| Termin ohne Verb | „Morgen 9 Uhr Zahnarzt“, „Brandt morgen 14 Uhr“, „Plane ein Meeting mit Sara am Freitag um 11“ | Termin; ist der Rest ein Kontaktname → „Termin mit …“. |
+| Aufgaben | „Wie viele Aufgaben sind offen?“, „Erledige Angebot Brandt“, „X ist erledigt“, „Öffne X wieder“, „Aufgaben für morgen“, „Füge X zu den Aufgaben hinzu“, „Was habe ich heute erledigt?“ | Abhaken setzt doneAt; unscharfe Suche nach dem Aufgabentext. |
+| Tagesplan | „Plane meinen Tag“, „Mach mir einen Plan für morgen“ | Freie Lücken zwischen Terminen (Arbeitszeit aus Einstellungen), offene Aufgaben je 45 Min, überfällige zuerst; Ergebnis als Notiz; „passt nicht mehr rein“ wird genannt. |
+| Call-Vorbereitung | „Bereite den Call mit Brandt vor“, „Ich habe gleich ein Meeting mit Clara“, Knopf „Vorbereiten“ im Kontakt | Rolle/Firma, wo kennengelernt, letzter Kontakt, letzte Notizen, offene Aufgaben zur Person/Firma, Unterlagen aus dem Archiv; Knopf „Als Notiz“. |
+| Zusammenfassungen | „Fasse meine Notizen zusammen“, „Fass Kunde Nordwerk zusammen“, „Fasse Clara zusammen“, „Fasse die Meldungen zusammen“, „Zusammenfassung der Woche“, „Feierabend“/„Gute Nacht“ | Notizen: Anzahl je Bereich, häufige Themen, Notizen mit Frist. Mindmap: Zweige, Inhalte, Personen. Kontakt: Notizen, letzter Kontakt, Termine, Fundstellen. Feierabend: heute erledigt, offen geblieben, morgen als Erstes, Knopf „Als Notiz“. |
+| Mindmaps aus Inhalten | „Mindmap aus der Messe“, „… aus meinen Aufgaben“, „… aus meinen Kontakten“, „… aus den Notizen“, „Mindmap Kontakte von der Messe“, „Mindmap zu Clara Vogt“ | Bereich → Zweige Kontakte, Notizen, Offen, Dateien, Termine. Aufgaben → Überfällig, Heute, Diese Woche, Später, Ohne Datum. Kontakte → nach Branche. Person → Notizen, Termine, Offen, Unterlagen, Auf der Fläche. Max. 6 Zweige × 6 Einträge; der Bereich selbst bleibt unverändert. |
+| Rückfragen statt Raten | „Erstelle eine Mindmap“, „Termin“, „Erinnere mich“, „Lösche alles“, mehrdeutiger Name | Kurzer Dialog mit Optionen (erste Option vorn, „Abbrechen“ zuletzt) oder vorbefüllte Befehlszeile mit Beispiel. „Lösche alles“ wird nie ausgeführt; angeboten: erledigte Aufgaben oder leere Notizen entfernen. Mehrdeutig = zwei Treffer mit fast gleicher Punktzahl. |
+| Bezüge | „Klebe Wichtig auf das“, „Mach daraus eine Aufgabe“, „Erinnere mich daran morgen um 8“, „Färbe die Notiz blau“, „Wer ist das?“ | „das/es/daraus/daran“ = zuletzt genanntes Objekt; „die Notiz“ = zuletzt genannte, sonst neueste Notiz. |
+| Objekte bearbeiten | „Mach die Notiz grün“, „Kopiere die Notiz“, „Füge der Mindmap Reise einen Zweig Budget hinzu“, „Notiz an Kunde Nordwerk: Rabatt anbieten“ | Farbe nur für Notizen; Kopie weicht aus; Bereiche werden nicht kopiert; Notiz wird an die Mindmap gehängt. |
+| Kontakte | „Neuer Kontakt Peter Lang von Lang GmbH, peter@lang.de“, „Ruf Clara an“, „Wer arbeitet bei Nordwerk?“, „Wen sollte ich mal wieder anrufen?“, „Was ist mit Clara?“, „Wann war das letzte Gespräch mit Brandt?“, „Wie viele Kontakte habe ich?“ | Satz wird zerlegt (Name, Firma nach von/bei/aus, E-Mail, Telefon); Dublette → vorhandenen Kontakt öffnen. Ereignis nur, wenn der Messe-Modus läuft. |
+| Export | „Exportiere meine Kontakte“ | Nur über die Schleuse: Inhalt (Name, Firma, Rolle, E-Mail, Telefon), nicht enthalten (Notizen, Verläufe, Geburtstage), Ziel eigenes Gerät. |
+| Rechnen und Zeit | „15 % Rabatt auf 80“, „Was kostet 3 mal 19,90“, „Wie lange noch bis Weihnachten / Silvester / Ostern / Wochenende / Feierabend“, „Tage bis 31.12.“ | Rabatt/Aufschlag mit Ersparnis; Ostern per Gauß-Formel; Feierabend aus Arbeitszeit. |
+| Höflichkeit | „Moin“, „Guten Abend“, „Danke“, „Wie geht’s?“, „Wer bist du?“, „Kannst du mir helfen?“ | Kurze Antwort, Gruß spiegelt die Anrede, danach Tagesüberblick. |
+| Vorschläge | leere Befehlszeile antippen | Bis zu 3 Vorschläge aus „Nächster Schritt“ über den Standardbefehlen. |
+
+Sprachdetails, die man beim Nachbauen leicht falsch macht:
+- „übermorgen“ nicht als „morgen“ oder „heute“ lesen; „bis Freitag“ ohne Rest „bis“ im Text.
+- „Weihnachten“ enthält „nacht“: Modus-Befehle nur mit ganzen Wörtern erkennen.
+- Datum am Satzende „31.12.“: den letzten Punkt nicht als Satzende entfernen.
+- „Aufgaben für morgen“ ist eine Frage, keine neue Aufgabe namens „n für morgen“.
+- Tippfehler-Korrektur darf echte Wörter nicht verbiegen („habe“ ≠ „hake“, „bereite“ ≠ „bereich“).
+- „… anrufen“ nur als Call deuten, wenn kein anderes Verb davor steht („Lösche die Notiz Lieferant anrufen“).
+- Bei gleichem Namen Bereich vor Mindmap bevorzugen.
+
+### 2. Bereiche präsentieren (Testversion: more.js, startPresent)
+- Auslöser: „präsentiere die Messe“, „Präsentation starten“.
+- Alle Bereiche in Lesereihenfolge (oben nach unten, dann links nach rechts); Start beim genannten Bereich.
+- Oberfläche (Kopfzeile, Werkzeuge, Zoom) blendet aus, alles außer dem aktuellen Bereich wird stark abgedunkelt.
+- Steuerung: Pfeiltasten, Leertaste, Bild auf/ab, Knöpfe ‹ › in einer kleinen Leiste unten (Titel, „1 / 3“, „Ende“); Esc beendet.
+- Am Ende werden Auf/Zu-Zustände und die vorige Ansicht wiederhergestellt. Läuft nur lokal (Protokolleintrag „eigenes Gerät“).
+
+### 3. Aufgaben aus dem Call (more.js, callActions)
+- Beim Beenden eines Calls werden Notizen mit Aufgaben-Signalwörtern (muss, bis, schicken, klären, prüfen, vorbereiten, nachfassen, anrufen, Termin, Angebot …) gesammelt, max. 6.
+- Dialog „Aufgaben aus dem Call?“ mit Häkchen; Frist wird aus dem Text erkannt („bis Freitag“); Füllwörter („wir müssen“) fallen weg.
+- Übernommen wird nur, was angehakt ist, nur in die eigene Liste, mit Quelle (Call-Titel).
+
+### 4. Nachfassen nach der Messe (more.js)
+- Beim Verlassen des Messe-Modus: Gibt es heute neue Kontakte mit Ereignis, die noch nicht gefragt wurden (Feld `fu`), kommt die Frage „Morgen um 9 ans Nachfassen erinnern?“.
+- „Erinnern“ legt Erinnerung und Aufgabe „Messe-Kontakte nachfassen: Namen …“ für morgen an.
+
+### 5. Gestaltung
+- Beziehungen beim Darüberfahren: keine Linien quer über die Fläche mehr; verwandte Objekte bleiben hell und bekommen einen feinen Rahmen.
+- Freistehende Titel (Mindmap, Bereich, Überschrift, Zweige) haben einen weichen Hof in Flächenfarbe, damit Verbindungslinien nie sichtbar über Schrift laufen.
+- Mindmap zweite Ebene: Radius ×1,2 bei mehreren Unterzweigen, Fächer bis 190° (64° pro Zweig); keine Überlappung.
+- Handy-Startansicht: alle lose liegenden Widgets (ohne Bereiche/Mindmaps) links oben bündig, Zoom 0,62–0,9, damit Text lesbar bleibt.
+- Bereich öffnen am Handy: weniger Rand, größerer Zoom.
+- Call: Seitenleiste schiebt die Kacheln zur Seite statt sie zu verdecken; am Handy bricht die Leiste um, „Beenden“ ist immer sichtbar; Seitenleiste am Handy blendet die Leiste aus.
+- Meldungen liegen über der Call-Leiste bzw. am Handy oberhalb der Seitenleiste, nie darüber.
+- Rückfrage-Dialoge: Optionen zuerst, „Abbrechen“ zuletzt.
+- Begegnungen im Kontakt als schlichte Zeilen mit Datum, nicht als Haftnotizen.
+- Wächst eine Aufgabenliste durch neue Einträge, weicht sie aus.
+
+### 6. Hilfe und Einführung
+- Hilfe: neuer Abschnitt mit den Beispielsätzen oben; Hinweis „Wenn etwas unklar ist, frage ich nach“.
+- Einführung Schritt 2: „was steht morgen an?“, „mindmap aus der Messe“, „plane meinen Tag“.
+
+### Was in der Testversion nur simuliert ist
+Senden, Teilen, Integrationen, Calls mit echten Teilnehmenden, Delegation an Kolleg:innen und Speicherung (nur Browser). Die Abläufe und die Schleuse davor sind echt.
