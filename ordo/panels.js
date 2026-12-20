@@ -216,7 +216,7 @@ var qrLib = null;
 function loadQR() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
   if (qrLib) return qrLib;
-  qrLib = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = '/ordo/qr.js'; s.onload = function () { res(window.qrcode); }; s.onerror = rej; document.head.appendChild(s); });
+  qrLib = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'ordo/qr.js'; s.onload = function () { res(window.qrcode); }; s.onerror = rej; document.head.appendChild(s); });
   return qrLib;
 }
 function drawQR(el, text) {

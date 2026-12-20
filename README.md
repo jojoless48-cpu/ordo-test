@@ -33,10 +33,14 @@ Daten liegen in dieser Testversion nur im Browser (localStorage). Es gibt keinen
 | `ordo/more.js` | Präsentieren, Aufgaben aus Calls, Nachfassen nach der Messe |
 | `ordo/tutorial.js` | Interaktive Kurzeinführung und große Einrichtung mit der KI |
 | `ordo/hub.js`, `hub2.js` | Verbindungen aller Konten; Mail, Kalender, Kontakte, Telefon, Nachrichten und Dateien über alle Konten mit Herkunfts-Kennzeichen und Filtern |
+| `ordo/auth.js` | Test-Login, Daten je Konto |
+| `ordo/team.js`, `meet.html` | Ausschnitt im Call teilen, Teamflächen, Gast-Seite „ORDO Meet“ |
+| `ordo/notes.js` | Notizen-App, Notizen an Zweigen |
+| `ordo/ui.js` | Leichter verschieben, Fenster an allen Kanten aufziehen |
 | `ordo/qr.js` | qrcode-generator 1.4.4 (MIT) |
 | `ordo/app.css`, `app2.css`, `hub.css` | Gestaltung |
 
-Reihenfolge der Skripte: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial, hub, hub2.
+Reihenfolge der Skripte: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial, hub, hub2, team, notes, ui (auth direkt nach core).
 
 ## Bauen und testen
 

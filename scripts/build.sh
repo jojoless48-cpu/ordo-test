@@ -9,7 +9,7 @@ for f in ordo/*.js; do
   npx terser "$f" -c -m --keep-fnames -o "dist/ordo/$name"
 done
 for f in ordo/*.css; do npx csso "$f" -o "dist/ordo/$(basename "$f")"; done
-cp index.html dist/index.html
+cp index.html meet.html dist/
 # Jede Datei muss unter 64 KB bleiben (Grenze beim Hochladen in die Testversion)
 fail=0
 for f in dist/ordo/*; do

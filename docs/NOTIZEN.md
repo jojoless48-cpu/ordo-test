@@ -21,7 +21,11 @@ DATEIEN (Reihenfolge in index.html, alles klassische Skripte im globalen Bereich
   tutorial.js(neu) interaktive Kurzeinführung (ersetzt startTour/showTour/endTour) und große Einrichtung
   hub.js     (neu) Verbindungen (S.accounts), Herkunfts-Kennzeichen, Mail/Kalender/Kontakte über alle Konten
   hub2.js    (neu) Telefon, Nachrichten, Dateien über alle Konten
-  Reihenfolge in index.html: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial, hub, hub2.
+  auth.js    (neu, direkt nach core.js) Test-Login, Daten je Konto (setzt KEY vor boot)
+  team.js    (neu) Ausschnitt im Call teilen, Teamflächen, Echtzeit per BroadcastChannel; meet.html + meet.js + meet.css = Gast-Seite
+  notes.js   (neu) Notizen an Zweigen nur bei offenem Zweig sichtbar, Notizen-App/-Widget
+  ui.js      (neu) Greifen an Knöpfen, Fenster an allen Kanten aufziehen
+  Reihenfolge in index.html: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial, hub, hub2, team, notes, ui (auth direkt nach core).
   CSS zusätzlich hub.css.
   Wichtig: S existiert erst nach boot() in extras.js. Neue Dateien greifen auf S nur in Funktionen zu
   (UI(), DEV(), SU()) oder nach DOMContentLoaded.
@@ -35,7 +39,8 @@ BAUEN
   Jede Datei unter 64 KB (core.js min. ca. 62 KB: Neues lieber in ai2.js/more.js oder neue Datei).
 
 TESTEN (Playwright, Port als 1. Argument)
-  test-full.js, test-new.js, test-mobile.js, test-ai.js, test-v2.js, test-hub.js müssen 0 FAILS haben.
+  test-full.js, test-new.js, test-mobile.js, test-ai.js, test-v2.js, test-hub.js, test-team.js, test-notes.js müssen 0 FAILS haben.
+  Achtung: test-ai.js „Nächster Schritt“ hängt von der Uhrzeit ab (schlägt z. B. zwischen ca. 14:30 und 15:00 fehl, weil dann „15:00 Gespräch Produktdesign“ zuerst kommt). Kein Fehler im Code.
   test-audit.js gibt nur Antworten aus (Sichtprüfung). Dialoge in Tests über den Hintergrund
   schließen (p.mouse.click(4,450)), nicht über den ersten Knopf: in Rückfragen steht die
   erste Option vorn, „Abbrechen“ hinten.

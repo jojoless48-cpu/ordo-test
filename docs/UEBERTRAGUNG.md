@@ -21,6 +21,43 @@ Datenmodell der Testversion (Kurzform, alles in einem Zustand `S`):
 
 ---
 
+## Lauf 20.12.2026, Teil 4: Ausschnitt, Teamfläche, Notizen, Test-Login, Fenster (team.js, meet.html, notes.js, auth.js, ui.js)
+
+### Ausschnitt (Snipping-Tool) – team.js, flaeche.js
+- Aufrufen: `:ausschneiden` (auch „snip“, „screenshot“, wie `:markieren`) oder im Call der Knopf „Ausschnitt teilen“.
+- Rechteck aufziehen → Leiste mit: **Im Call teilen**, **Zur Teamfläche**, Bereich daraus, Als Startscreen, Als Handy-Screen, Im Splitscreen, Hinzoomen, Mindmap daraus, Teilen …, Löschen.
+- „Im Call teilen“: Schleuse (Inhalt, „nur dieser Ausschnitt, solange du teilst“), dann wird der Ausschnitt ein Bereich „Geteilt HH:MM“ und im Call gezeigt. Aus dem Call heraus: Call blendet sich aus, Ausschnitt aufziehen, „Im Call teilen“ bringt den Call zurück.
+
+### Teamfläche – team.js, meet.html, ordo/meet.js
+- Entsteht aus einem Ausschnitt („Zur Teamfläche“) oder aus jedem Bereich (Punkt-Menü „Zur Teamfläche machen“). Kennzeichen „Team“ mit Kürzeln der Anwesenden am Bereich; Klick öffnet die Verwaltung.
+- Datenfeld am Bereich: `team = { code 'ABC-DEF-GHJ', wait (Wartebereich an), guestsEdit, members[] {id, name, kind 'mitglied'|'gast', state 'eingeladen'|'dabei', at} }`.
+- **Mitglied** (hat ORDO): Einladung über die Schleuse („nichts außerhalb dieser Fläche“). Es legt die Fläche auf sein eigenes Whiteboard und arbeitet mit; Annahme ist in der Testversion simuliert (nach 2,5 s „dabei“).
+- **Gast** (ohne Konto): Gast-Link + Code über die Schleuse. `meet.html` = „ORDO Meet“: Code und Name eingeben → Wartebereich → Host bekommt „… möchte als Gast“ mit **Reinlassen** → Gast sieht **nur** diese Fläche, kann Notizen anlegen, Notizen bearbeiten, Aufgaben abhaken und die Fläche erweitern (wenn „Gäste dürfen mitschreiben“). Falscher Code wird abgelehnt. „Teamfläche auflösen“ beendet jeden Gastzugang sofort.
+- **Echtzeit:** Jede Änderung beim Host geht sofort an alle Gäste, jede Gast-Änderung sofort zum Host. Testversion: `BroadcastChannel('ordo-team')` zwischen Tabs desselben Browsers, der Host-Tab ersetzt den Server. Nachrichten: hello, wait, deny, snap (Stand der Fläche), add, edit, check, grow, bye, closed. **Richtige App:** derselbe Ablauf über einen Server-Raum je Teamfläche (WebSocket/Realtime), Mitglieder sehen die Fläche dauerhaft auf ihrem Whiteboard, Gäste über die Meet-Seite. Die Gast-Seite lädt keine anderen Daten.
+- Abo/Bezahlung (Teamfläche nur im Abo) ist bewusst noch nicht eingebaut.
+
+### Notizen an Zweigen – notes.js
+- Hängt eine Notiz (oder ein Widget) an einem Mindmap-Zweig, ist sie auf dem Whiteboard unsichtbar, bis man genau diesen Zweig öffnet (darüberfahren/antippen). Klick daneben schließt den Zweig, die Notiz verschwindet wieder. Ausgewählte oder gerade bearbeitete Notizen bleiben sichtbar, ebenso beim Verknüpfen.
+- Regel: Verweis in Liste mit Pfad P ist sichtbar, wenn die Mindmap offen ist und ihr offener Pfad mit P beginnt. Abschaltbar über `settings.attShowAlways`.
+
+### Notizen-App und -Widget – notes.js (`:notizen`, Galerie „Notizen“)
+- Alle Notizen (Typ sticky/text, eine Quelle, keine Kopien), neueste zuerst, mit Ort („Zweig Projekt › Ideen“, „Bereich …“, „auf dem Whiteboard“). Filter: An Zweigen, In Bereichen, Lose; Suche. Bearbeiten direkt in der App (ändert die Notiz auf dem Whiteboard live), Neue Notiz, Auf dem Whiteboard zeigen (öffnet auch den Zweig), An Zweig hängen, Löschen. Widget zeigt Anzahl und die drei neuesten.
+
+### Test-Login mit Konto – auth.js
+- Menü „Ich“: „Anmelden oder Konto erstellen“ (Name, E-Mail, Passwort ≥ 8 Zeichen); angemeldet: Name, „Abmelden“, „Konto löschen …“. Gibt es Konten und keine Sitzung, erscheint beim Start die Anmeldung (mit „Ohne Konto weiter“).
+- Jedes Konto hat eigene Daten (Speicher-Schlüssel je E-Mail), also auch eigene Verbindungen. Beim ersten Konto können die bisherigen Daten übernommen werden.
+- Passwort nur als gesalzener SHA-256-Hash im Browser. **Richtige App:** Anmeldung am Server (Passkey oder Passwort + zweiter Faktor), Sitzungen, Daten serverseitig verschlüsselt je Konto. Echte Verbindungen (OAuth bei Google, Microsoft …) hängen dann am Konto.
+
+### Verschieben und Fenstergrößen – ui.js
+- Objekte lassen sich jetzt auch an Knöpfen, Beschriftungen, Listen und Bereichs-Titeln greifen: unter 6 px Bewegung = Klick, darüber = Verschieben (der Klick wird dann unterdrückt). Größere Anfasser zum Größerziehen, am Handy beim ausgewählten Objekt immer sichtbar.
+- Jedes Fenster lässt sich aufziehen: Dialoge (Kontakt anlegen, Termin, Mail schreiben, Schleuse, Teamfläche …) an allen vier Kanten und Ecken, Seitenleiste (Kontakte, Meldungen …) links und an den linken Ecken, Call-Seitenleiste und Einrichtung links. Größe der Dialoge wird je Dialog gemerkt; Doppelklick auf eine Kante setzt zurück.
+
+### Sonstiges
+- Pfade in index.html und meet.html sind jetzt relativ (`ordo/…`), damit die Testversion auch unter einem Unterordner läuft (z. B. GitHub Pages).
+- Tests: `tests/test-team.js` (17 Prüfungen), `tests/test-notes.js` (22 Prüfungen).
+
+---
+
 ## Lauf 20.12.2026, Teil 3: Verbindungen und zusammengeführte Apps (hub.js, hub2.js, hub.css)
 
 Ziel: Jede Art von Dienst (Mail, Kalender, Kontakte, Telefon, Nachrichten, Dateien) hat **eine** App in ORDO, die alle verbundenen Konten zusammen zeigt. Jeder Eintrag trägt ein Herkunfts-Kennzeichen, man kann nach Plattform und nach Konto filtern, und Schreiben/Anrufen/Teilen geht über jedes verbundene Konto.
