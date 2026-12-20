@@ -19,7 +19,10 @@ DATEIEN (Reihenfolge in index.html, alles klassische Skripte im globalen Bereich
   ai3.js     (neu) KI-Abdeckung aller Handgriffe (umhüllt aiPre)
   more.js    (neu) Präsentieren von Bereichen, Aufgaben aus Calls, Nachfassen nach der Messe
   tutorial.js(neu) interaktive Kurzeinführung (ersetzt startTour/showTour/endTour) und große Einrichtung
-  Reihenfolge in index.html: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial.
+  hub.js     (neu) Verbindungen (S.accounts), Herkunfts-Kennzeichen, Mail/Kalender/Kontakte über alle Konten
+  hub2.js    (neu) Telefon, Nachrichten, Dateien über alle Konten
+  Reihenfolge in index.html: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial, hub, hub2.
+  CSS zusätzlich hub.css.
   Wichtig: S existiert erst nach boot() in extras.js. Neue Dateien greifen auf S nur in Funktionen zu
   (UI(), DEV(), SU()) oder nach DOMContentLoaded.
   CSS: app.css (Grundlage) + app2.css (neu). Beim Bauen mit csso minifizieren (npm i csso-cli).
@@ -32,7 +35,7 @@ BAUEN
   Jede Datei unter 64 KB (core.js min. ca. 62 KB: Neues lieber in ai2.js/more.js oder neue Datei).
 
 TESTEN (Playwright, Port als 1. Argument)
-  test-full.js, test-new.js, test-mobile.js, test-ai.js, test-v2.js müssen 0 FAILS haben.
+  test-full.js, test-new.js, test-mobile.js, test-ai.js, test-v2.js, test-hub.js müssen 0 FAILS haben.
   test-audit.js gibt nur Antworten aus (Sichtprüfung). Dialoge in Tests über den Hintergrund
   schließen (p.mouse.click(4,450)), nicht über den ersten Knopf: in Rückfragen steht die
   erste Option vorn, „Abbrechen“ hinten.
@@ -58,6 +61,8 @@ REGELN (vom Nutzer)
   Mindmap oben links beginnend im Uhrzeigersinn, kein Punkt vor Überschriften.
 
 OFFENE IDEEN
+  - Verbindungen echt anbinden (OAuth je Anbieter über Backend), Synchronisation, Kontakt-Dubletten aus mehreren Quellen zusammenführen
+  - Weitere Dienste: Notion, Trello/Asana (Aufgaben), Zoom-Kalender, Instagram/Facebook-Nachrichten, Banking nur lesend
   - Einzelne Termine einer Serie verschieben (heute nur ganze Serie / Hinweis)
   - Präsentieren: Reihenfolge der Bereiche selbst festlegen, Notizen pro Bereich
   - Kontakte: Dubletten-Vorschlag beim Anlegen per Satz mit Ähnlichkeitssuche

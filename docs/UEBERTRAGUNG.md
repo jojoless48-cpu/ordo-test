@@ -17,7 +17,64 @@ Datenmodell der Testversion (Kurzform, alles in einem Zustand `S`):
 - `contacts[]`: {name, firm, role, branch, kind, event, date, where, email, phone, link, tags, keep (Tage), last, notes[] {d, t}, bday 'MM-TT', vip, fu}
 - `reminders[]`, `inbox[]` {t, urgent, read}, `archive.folders[]` {name, files[] {n}}, `log[]` (Protokoll der Schleuse)
 
+- `accounts[]` und `acc` an Mails, Terminen, Anrufen, Unterhaltungen, Dateien; `contacts[].src` (siehe Teil 3)
+
 ---
+
+## Lauf 20.12.2026, Teil 3: Verbindungen und zusammengeführte Apps (hub.js, hub2.js, hub.css)
+
+Ziel: Jede Art von Dienst (Mail, Kalender, Kontakte, Telefon, Nachrichten, Dateien) hat **eine** App in ORDO, die alle verbundenen Konten zusammen zeigt. Jeder Eintrag trägt ein Herkunfts-Kennzeichen, man kann nach Plattform und nach Konto filtern, und Schreiben/Anrufen/Teilen geht über jedes verbundene Konto.
+
+**Was in der Testversion simuliert ist:** Die Anmeldung bei den Diensten (OAuth bzw. Zugangsdaten) und die Synchronisation. Jedes verbundene Konto liefert Beispieldaten. Senden, Anrufen und Teilen laufen echt durch die Schleuse und das Protokoll, gehen aber nicht wirklich raus. Echt sind: Konten-Verwaltung, Zusammenführung, Kennzeichen, Filter, Suche, Auswahl des Absender-Kontos, Ausblenden, Trennen, Speicherung.
+
+### Datenmodell (neu)
+- `accounts[]`: `{ id, cat: 'mail'|'kalender'|'kontakte'|'telefon'|'nachrichten'|'dateien', prov (Anbieter-Schlüssel), label (Adresse, Nummer oder Name), on (in Ansichten sichtbar), at (verbunden seit ISO) }`
+- Anbieter-Katalog `PROV` (hub.js): Name, Kürzel fürs Kennzeichen, Farbton, welche Kategorien er liefert. Enthalten: Gmail, Outlook, iCloud Mail, GMX, WEB.DE, eigener IMAP-Server; Google/Outlook/iCloud Kalender; Google/Outlook Kontakte, Handy-Adressbuch, LinkedIn, Messe-Modus, vCard-Import; Handy, Festnetz, Teams, Zoom; WhatsApp, Signal, Slack, Teams, SMS, LinkedIn; Google Drive, OneDrive, Dropbox, iCloud Drive; ORDO selbst (Firmenarchiv, eigene Kontakte).
+- Jeder Datensatz bekommt `acc` (Konto-ID): `mail[].acc`, `events[].acc` (ohne Angabe: erster Kalender), `calls[] {acc, who, num, dir in|out|missed, at, dur}`, `chats[] {acc, with, msgs[] {me, t, at}, read}`, `files[] {acc, name, kind, size, at, path, text}`.
+- Kontakte: `contacts[].src` = Liste der Konto-IDs, aus denen der Kontakt stammt (ein Kontakt kann aus mehreren Quellen zusammengeführt sein). Fehlt `src`, wird sie abgeleitet: ORDO immer, Messe bei `event`, vCard-Import bei Schlagwort „Import“, Handy bei Telefonnummer, LinkedIn bei Profil-Link usw. (`contactSrc`).
+
+### Herkunfts-Kennzeichen
+Kleines Pastell-Kästchen mit Kürzel (z. B. „G“, „O“, „WA“, „in“), Tooltip und Screenreader-Text „aus Anbieter · Konto“ (`srcBadge`). Steht bei jeder Mail, jedem Termin, jedem Kontakt (alle Quellen nebeneinander), jedem Anruf, jeder Unterhaltung, jeder Datei und in jedem Filter-Chip. Keine Original-Logos (Markenrecht); die richtige App kann lizenzierte Icons nutzen.
+
+### Verbindungen-App (`:verbindungen`, Widget „Verbindungen“)
+- Pro Kategorie die verbundenen Konten mit Kennzeichen, Adresse und „seit“.
+- **Konto verbinden**: Anbieter wählen → Adresse/Name angeben → Schleuse („Lesezugriff auf … bei …“, „ORDO schickt nichts an …, außer du gibst es einzeln frei“) → Konto angelegt, Protokolleintrag. Richtige App: hier startet OAuth bzw. die Zugangsdaten-Abfrage beim Anbieter; die Schleuse kommt **vor** der Anmeldung.
+- **sichtbar** (Schalter): Konto bleibt verbunden, erscheint aber nicht in den Ansichten (Mail, Kalender auch in Widgets, Kontakte-Kennzeichen …).
+- **Trennen** (mit Rückfrage): entfernt das Konto und alles, was nur von dort kam; eigene Notizen/Aufgaben bleiben. ORDO-eigene Quellen und der Messe-Modus sind nicht trennbar.
+
+### Mail (über alle Postfächer)
+- Posteingang, Wichtig, Gesendet, Entwürfe über **alle** sichtbaren Postfächer zusammen, neueste zuerst.
+- Filter: Plattform (Chips: Outlook, Gmail, …) und Adresse (Chips je Postfach); Suche über Absender, Empfänger, Betreff und Text aller Postfächer.
+- Lesen zeigt Postfach + Absender. Aktionen: Antworten, Weiterleiten, Als Aufgabe, Aufs Whiteboard, Termin daraus, Kontakt, Wichtig, Löschen.
+- **Schreiben**: Feld „Von“ mit allen verbundenen Postfächern. Antworten/Weiterleiten nehmen automatisch das Postfach, in dem die Mail ankam; „Neue Mail“ nimmt das gefilterte Postfach, sonst das erste. Senden → Schleuse mit Absender-Postfach in „Nicht enthalten“/Ziel → Protokoll → Gesendet.
+- Fundstelle: `mailApp`, `composeMail`, `sendMail`, `mailVisible` in hub.js (ersetzen die Fassungen aus apps.js).
+
+### Kalender (über alle Kalender)
+- Jeder Termin zeigt seinen Kalender. Filter-Chips je Kalender in der Kopfzeile (nur in der Kalender-App; ausgeblendete Kalender verschwinden überall).
+- Neuer/geänderter Termin: Feld „Kalender“ (alle verbundenen). Fundstelle: `eventsOn`, `evBtn`, `calNav`, `eventDialog` (umhüllt) in hub.js.
+
+### Kontakte (alle Adressbücher)
+- Liste zeigt bei jedem Kontakt die Kennzeichen aller Quellen; Filter-Chips nach Quelle (ORDO, Google, Outlook, Handy, LinkedIn, Messe). Detailansicht: „Aus …“ mit allen Quellen ausgeschrieben.
+- Richtige App: Kontakte aus mehreren Quellen werden zu **einem** Kontakt zusammengeführt (gleicher Name oder gleiche E-Mail, wie beim vCard-Import), `src` sammelt die Quellen. Fundstelle: `contactSrc`, `srcBadges`, `contactSrcFilter` (hub.js), Liste/Detail in panels.js.
+
+### Telefon (`:telefon`)
+- Reiter: Anrufliste, Verpasst (mit Zahl), Favoriten (wichtige Kontakte und Kontakte mit Nummer), Tastenfeld. Filter nach Leitung (Handy, Festnetz, Teams …).
+- Jeder Anruf: Kennzeichen der Leitung, Richtung, Dauer, Zeit; „Zurückrufen …“, „Als Kontakt“ für unbekannte Nummern (Quelle wird gesetzt).
+- **Anrufen** (Liste, Favoriten, Tastenfeld, Kopfzeile „Anrufen …“ mit Name oder Nummer): Leitung wählen (bei mehreren) → Schleuse → Eintrag „Ausgehend“, Kontakt „zuletzt“ + Notiz „Anruf über …“. Fundstelle: `phoneApp`, `placeCall` (hub2.js).
+
+### Nachrichten (`:nachrichten`)
+- Alle Unterhaltungen aus WhatsApp, Slack, Teams, SMS, LinkedIn … in einer Liste, neueste zuerst, ungelesene fett, Kennzeichen je Dienst. Filter nach Plattform, Suche über Namen und Texte.
+- Unterhaltung lesen, antworten („Antwort über WhatsApp …“) → Schleuse → Nachricht erscheint. „Neue Nachricht“: Dienst wählen, Empfänger (Vorschläge aus Kontakten), Text → Schleuse. Aktionen: Als Aufgabe, Aufs Whiteboard, Kontakt.
+- Am Handy: Liste und Unterhaltung im Wechsel (Vollbild). Fundstelle: `chatApp`, `sendChat`, `newChat` (hub2.js).
+
+### Dateien (`:dateien`)
+- Dateien aller Speicher (OneDrive, Google Drive, Dropbox …) **plus Firmenarchiv** in einer Liste, mit Ordner, Speicher, Größe, Datum. Filter nach Speicher, Suche über Name, Ordner und Inhalt.
+- Vorschau; „Aufs Whiteboard“ (Verknüpfung, Original bleibt im Speicher), „Ins Firmenarchiv“ (Ordner wählen, Kopie mit Aufbewahrung 10 Jahre), „Teilen …“ (Empfänger → Schleuse mit „Gültig bis“ in 14 Tagen). Fundstelle: `filesApp`, `allFiles`, `fileAct` (hub2.js).
+
+### Überall
+- Neue `:`-Befehle: `:telefon`, `:nachrichten`, `:dateien`, `:verbindungen` (mit Synonymen wie „whatsapp“, „drive“, „konten“). Neue Widgets in der Galerie: Telefon, Nachrichten, Dateien, Verbindungen.
+- Test: `tests/test-hub.js` (40 Prüfungen inkl. Handy).
+
 
 ## Lauf 20.12.2026, Teil 2 (Wunschliste vom Vormittag)
 

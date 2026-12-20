@@ -11,7 +11,7 @@ if ! curl -s -o /dev/null "http://127.0.0.1:$PORT/"; then
   for i in $(seq 1 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.3; done
 fi
 total=0
-for t in test-full test-new test-mobile test-ai test-v2; do
+for t in test-full test-new test-mobile test-ai test-v2 test-hub; do
   echo "== $t"
   out=$(node "tests/$t.js" "$PORT" 2>&1)
   echo "$out" | grep -E '^FAIL |ERRS|FAILS [0-9]+' || true

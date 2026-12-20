@@ -32,10 +32,11 @@ Daten liegen in dieser Testversion nur im Browser (localStorage). Es gibt keinen
 | `ordo/extras.js` | Dateien, Texterkennung, Sprache, Messe-Modus, Start |
 | `ordo/more.js` | Präsentieren, Aufgaben aus Calls, Nachfassen nach der Messe |
 | `ordo/tutorial.js` | Interaktive Kurzeinführung und große Einrichtung mit der KI |
+| `ordo/hub.js`, `hub2.js` | Verbindungen aller Konten; Mail, Kalender, Kontakte, Telefon, Nachrichten und Dateien über alle Konten mit Herkunfts-Kennzeichen und Filtern |
 | `ordo/qr.js` | qrcode-generator 1.4.4 (MIT) |
-| `ordo/app.css`, `app2.css` | Gestaltung |
+| `ordo/app.css`, `app2.css`, `hub.css` | Gestaltung |
 
-Reihenfolge der Skripte: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial.
+Reihenfolge der Skripte: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial, hub, hub2.
 
 ## Bauen und testen
 
@@ -56,5 +57,5 @@ damit sie sich in die richtige ORDO-App übertragen lässt. `docs/NOTIZEN.md` en
 
 ## Was simuliert ist
 
-Senden, Teilen, Integrationen (Mail, Kalender, LinkedIn), Calls mit anderen Menschen und Delegieren sind nachgestellt.
+Senden, Teilen, Anrufen, alle Verbindungen (Mail, Kalender, Kontakte, Telefon, Messenger, Cloud-Speicher, LinkedIn), Calls mit anderen Menschen und Delegieren sind nachgestellt.
 Die Abläufe und die Schleuse davor sind echt. Die KI arbeitet mit festen Regeln, nicht mit einem Sprachmodell.
