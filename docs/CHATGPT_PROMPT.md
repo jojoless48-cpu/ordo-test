@@ -405,3 +405,26 @@ Jeder Meilenstein ist fertig, wenn: Funktion gebaut, Tests grün (alle!), `UEBER
 ```
 
 Beginne jede neue Aufgabe damit, die betroffenen Dateien anzufordern bzw. zu lesen, und stelle **höchstens eine** Rückfrage, wenn eine Entscheidung wirklich offen ist (z. B. M3.2). Sonst arbeite los.
+
+---
+
+## 18. Geschäftliches und Entscheidungen (zum Verständnis, nicht zum Bauen)
+
+- **Team:** Gründer (Ideengeber, Produkt) und Viktor (Entwicklung). Repos: `jojoless48-cpu/ordo-test` (Testversion + echte App), `Viktor230623-M/ordo` (Viktors Repo; dort nichts überschreiben, Änderungen nur als eigener Zweig + Pull Request).
+- **Firma:** Bis zur Volljährigkeit des Gründers läuft die Firma über den Vater (Vertretung durch die Eltern, ggf. § 112 BGB / Familiengericht). Rechtliches vor dem Start mit Anwalt/Steuerberater klären.
+- **Preis:** 25 € pro Person und Monat, ein einziger Preis. **Offen:** ob es zusätzlich eine kostenlose private Stufe ohne KI gibt (wurde früher überlegt, später nicht mehr erwähnt) – nicht bauen, bis entschieden.
+- **Ziele:** Start Juni 2027 weltweit verfügbar, Werbung zuerst in Deutschland, dann schnell international. 2.000 Abonnenten / 50.000 € Monatsumsatz bis Dezember 2027. Bis Juni 2029 **mindestens** 1 Mio. € Monatsumsatz (≈ 40.000 Nutzer), Ziel 50.000 Nutzer / 1,25 Mio. €.
+- **Marke:** Name ORDO, Claim „Clarity • Flow • Trust“, Instagram auf Englisch, Profilbild in drei Varianten (hell, dunkel, nur Zeichen) liegt als Entwurf vor.
+- **KI-Betrieb:** eigener KI-Server statt fremder KI-Anbieter (z. B. Hetzner GEX45, ca. 214 €/Monat + 209 € Einrichtung). Zum Testen vorher Ollama auf einem eigenen Rechner. Das Modell ist jederzeit austauschbar.
+- **Offene Entscheidungen (nicht ohne Freigabe bauen):**
+  1. iCloud, GMX, WEB.DE, eigene Mailserver: Durchreichen über den Server (Passwort fließt kurz durch, wird nie gespeichert) oder weglassen.
+  2. Google dauerhaft ohne stündliche Neuanmeldung (braucht Server-Austausch mit Google-Geheimnis).
+  3. Kostenlose Stufe ja/nein.
+  4. Teilnahme an fremden Meetings (Zoom, Teams, Meet) aus ORDO heraus: nur Link öffnen oder tiefer einbinden.
+  5. Bezahlanbieter (erst bei M7).
+
+---
+
+## Anhang
+
+Wenn diese Datei als `ORDO_KOMPLETT.md` vorliegt, folgen unten die vollständige Funktionsbeschreibung (`UEBERTRAGUNG.md`) und die bekannten Eigenheiten (`NOTIZEN.md`). Sie gehören zum Auftrag.
