@@ -46,7 +46,11 @@ Schon die echte Umsetzung; die Testversion behält ihre simulierten Anrufe (call
 - Oberfläche (Menü oben rechts → „Personen & Anrufe …“): eigene Sicherheitsnummer, Person per E-Mail einladen (legt beim ersten Mal eine Team-Fläche „Team“ an), Liste mit „Video“ / „Anruf“.
   Eingehend: „X ruft an“ mit Annehmen / Nur Ton / Ablehnen. Im Anruf: Video groß, eigenes Bild klein, Mikro, Kamera, Auflegen, Status und Sicherheitscode. Keine Antwort nach 45 s → beendet. Läuft schon ein Anruf, wird ein zweiter automatisch abgelehnt.
 - Gruppen: jeder mit jedem, sinnvoll bis etwa 6 Personen. Für größere Runden später ein Verteiler (SFU) mit zusätzlicher Ende-zu-Ende-Verschlüsselung der Medien.
-- Noch offen: Anrufe aus Kontakte/Telefon-App heraus starten (dort sind es noch die simulierten), Bildschirm teilen im echten Anruf, Anrufliste.
+- Verknüpft (echte App): „Anrufen“ bei einem Kontakt ruft per ORDO an, wenn die E-Mail des Kontakts zu einer Person im Team gehört. Sonst: Telefonnummer → das Gerät wählt selbst (`tel:`); nur E-Mail ohne ORDO-Konto → Hinweis und „Personen“ mit vorausgefüllter E-Mail.
+  „Call starten“ ohne Kontakt öffnet „Personen“. Telefon-App „Anrufen …“ und Wahltasten wählen über das Gerät. Jeder Anruf steht in der Anrufliste (S.calls, Konto t0 „ORDO-Anrufe“: ausgehend, eingehend, verpasst, Dauer in Sekunden).
+  Der Ausschnitt-Teilen-Ablauf der Teamfläche nutzt bis auf Weiteres den simulierten Call (`openCallSim`).
+- Server: `docker compose --profile anrufe` startet coturn mit; ORDO_DOMAIN + TURN_SECRET reichen.
+- Noch offen: Bildschirm/Ausschnitt im echten Anruf teilen, Gruppenanrufe in der Oberfläche (Kern kann es).
 
 Tests: `app/tests/call.test.ts` (nur Mitglieder, verschlüsselt, Manipulation, Wiederholung, Außenstehende selbst mit gestohlenem Schlüssel, TURN-Zugang), `app/tests/e2e-call.mjs` (echte WebRTC-Verbindung mit Testkamera), `app/tests/e2e-call-ui.mjs` (Oberfläche Ende zu Ende).
 

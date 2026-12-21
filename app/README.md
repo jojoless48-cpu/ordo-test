@@ -50,7 +50,8 @@ npm run dev       # Server + Web-App auf http://127.0.0.1:8780, Daten in ./data
 Ton und Bild laufen direkt zwischen den Geräten. In vielen Firmen- und Mobilfunknetzen braucht es dafür einen TURN-Server,
 der die (verschlüsselten, für ihn unlesbaren) Pakete weiterreicht. Empfehlung: coturn auf demselben Server.
 
-- coturn: `use-auth-secret`, `static-auth-secret=<geheim>`, `realm=ordo.deine-domain.de`, Ports 3478 (UDP/TCP) und 5349 (TLS) öffnen.
+- Einfachster Weg: `ORDO_DOMAIN=ordo.deine-domain.de TURN_SECRET=$(openssl rand -hex 32) docker compose --profile anrufe up -d` (startet coturn mit, Firewall: 3478 UDP/TCP und 49160–49200 UDP öffnen).
+- Von Hand: coturn mit `use-auth-secret`, `static-auth-secret=<geheim>`, `realm=ordo.deine-domain.de`, Ports 3478 (UDP/TCP) und 5349 (TLS) öffnen.
 - ORDO: `ORDO_STUN=stun:ordo.deine-domain.de:3478`, `ORDO_TURN=turn:ordo.deine-domain.de:3478?transport=udp,turns:ordo.deine-domain.de:5349?transport=tcp`, `ORDO_TURN_SECRET=<geheim>`.
 - Ohne TURN funktionieren Anrufe im selben Netz und bei den meisten Heimanschlüssen, aber nicht überall.
 

@@ -49,10 +49,22 @@ await A.screenshot({ path: '/tmp/e2e-call.png' });
 await A.click('#ocMic'); ok(await A.evaluate(() => document.querySelector('#ocMic').getAttribute('aria-pressed') === 'true'), 'Mikro stumm schalten');
 await B.click('#ocEnd');
 ok(await A.waitForFunction(() => document.getElementById('ordoCall').hidden, null, { timeout: 8000 }).then(() => true, () => false) && await B.evaluate(() => document.getElementById('ordoCall').hidden), 'Auflegen schließt den Anruf auf beiden Seiten');
+ok(await A.evaluate(() => S.calls.length === 1 && S.calls[0].dir === 'out' && S.calls[0].dur >= 0 && S.calls[0].acc === 't0') && await B.evaluate(() => S.calls.length === 1 && S.calls[0].dir === 'in'), 'Anrufliste auf beiden Seiten (ausgehend / eingehend)');
+// Anruf direkt aus einem Kontakt
+await B.evaluate(() => { S.contacts.push({ id: uid(), name: 'Anna Kollegin', firm: '', role: '', branch: '', kind: 'geschäftlich', event: '', date: isoDay(), where: '', email: 'anna@ordo.test', phone: '', link: '', tags: [], keep: 0, last: isoDay(), notes: [] }); save(); });
+await B.evaluate(() => openCall(S.contacts.find((c) => c.name === 'Anna Kollegin')));
+await A.waitForSelector('#ocYes', { timeout: 10000 }).then(() => ok(true, 'Anruf aus dem Kontakt klingelt bei der Person'), () => ok(false, 'Anruf aus dem Kontakt klingelt bei der Person'));
+await A.click('#ocNo'); await B.waitForFunction(() => document.getElementById('ordoCall').hidden, null, { timeout: 8000 }).catch(() => {});
+await B.evaluate(() => { S.contacts.push({ id: uid(), name: 'Ohne Konto', email: 'fremd@example.org', phone: '', notes: [], tags: [] }); save(); openCall(S.contacts.find((c) => c.name === 'Ohne Konto')); });
+await B.waitForSelector('#dlg:not([hidden])', { timeout: 5000 }).then(() => ok(true, 'Kontakt ohne ORDO-Konto: Hinweis statt Anruf'), () => ok(false, 'Kontakt ohne ORDO-Konto: Hinweis statt Anruf'));
+await B.click('#dlgActs .btn-dark'); await B.waitForSelector('#ocInv');
+ok(await B.inputValue('#ocInv [name=e]') === 'fremd@example.org', '„Personen“ öffnet sich mit der E-Mail vorausgefüllt'); await B.click('#ocClose');
 // Ablehnen
 await A.click('#meBtn'); await A.click('[data-ogm="people"]'); await A.waitForSelector('.oc-list [data-v="0"]'); await A.click('.oc-list [data-v="0"]');
 await B.waitForSelector('#ocNo', { timeout: 10000 }); await B.click('#ocNo');
 ok(await A.waitForFunction(() => document.getElementById('ordoCall').hidden, null, { timeout: 8000 }).then(() => true, () => false), 'Ablehnen beendet den Anruf beim Anrufer');
+await A.evaluate(() => { const g = document.getElementById('ordoCall'); g.hidden = true; openApp('telefon'); }); await A.waitForTimeout(400);
+ok(/Ausgehend/.test(await A.textContent('#appview')) && /ben@ordo\.test/.test(await A.textContent('#appview')), 'Telefon-App zeigt die echten Anrufe');
 console.log('ERRS', errs); console.log('FAILS', fails);
 await b.close(); await app.close(); await db.close();
 process.exit(fails ? 1 : 0);

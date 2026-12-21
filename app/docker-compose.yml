@@ -1,5 +1,8 @@
 # Start auf dem eigenen Server:  ORDO_SECRET=$(openssl rand -base64 48) POSTGRES_PASSWORD=$(openssl rand -base64 24) docker compose up -d
 # Davor gehört ein Reverse-Proxy mit HTTPS (z. B. Caddy), siehe README.
+# Anrufe in schwierigen Netzen: zusätzlich ORDO_DOMAIN=ordo.deine-domain.de TURN_SECRET=$(openssl rand -hex 32) setzen und
+#   docker compose --profile anrufe up -d   (startet coturn; Firewall: 3478 UDP/TCP und 49160-49200 UDP öffnen)
+# Microsoft-Verbindung: ORDO_MS_CLIENT_ID=<Anwendungs-ID aus Microsoft Entra>
 services:
   db:
     image: postgres:17-alpine
@@ -16,6 +19,31 @@ services:
     environment:
       DATABASE_URL: postgres://ordo:${POSTGRES_PASSWORD}@db:5432/ordo
       ORDO_SECRET: ${ORDO_SECRET:?ORDO_SECRET setzen}
+      ORDO_DOMAIN: ${ORDO_DOMAIN:-}
+      ORDO_TURN_SECRET: ${TURN_SECRET:-}
+      ORDO_MS_CLIENT_ID: ${ORDO_MS_CLIENT_ID:-}
     ports: [ "127.0.0.1:8780:8780" ]
+  turn:
+    # Reicht nur verschlüsselte Anruf-Pakete weiter, kann sie nicht lesen. Zugang nur mit kurzlebigen Schlüsseln vom ORDO-Server.
+    image: coturn/coturn:4.6
+    profiles: [ "anrufe" ]
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - --listening-port=3478
+      - --min-port=49160
+      - --max-port=49200
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET:?TURN_SECRET setzen}
+      - --realm=${ORDO_DOMAIN:?ORDO_DOMAIN setzen}
+      - --fingerprint
+      - --no-cli
+      - --no-multicast-peers
+      - --no-tlsv1
+      - --no-tlsv1_1
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
 volumes:
   pgdata:

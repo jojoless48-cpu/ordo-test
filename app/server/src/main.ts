@@ -13,7 +13,13 @@ if (process.env.NODE_ENV === 'production' && secret.length < 32) {
 const db = process.env.DATABASE_URL ? await openPostgres(process.env.DATABASE_URL) : await openPglite(process.env.ORDO_DATA ?? './data');
 /* Anrufe: ORDO_STUN / ORDO_TURN = Adressen mit Komma getrennt, ORDO_TURN_SECRET = static-auth-secret von coturn */
 const list = (v?: string) => (v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-const ice = { stun: list(process.env.ORDO_STUN), turn: list(process.env.ORDO_TURN), turnSecret: process.env.ORDO_TURN_SECRET };
+/* Kurzform: ORDO_DOMAIN + ORDO_TURN_SECRET reichen, wenn coturn auf demselben Server läuft (docker compose --profile anrufe) */
+const dom = process.env.ORDO_DOMAIN, hasTurn = !!process.env.ORDO_TURN_SECRET;
+const ice = {
+  stun: list(process.env.ORDO_STUN ?? (dom && hasTurn ? `stun:${dom}:3478` : '')),
+  turn: list(process.env.ORDO_TURN ?? (dom && hasTurn ? `turn:${dom}:3478?transport=udp,turn:${dom}:3478?transport=tcp` : '')),
+  turnSecret: process.env.ORDO_TURN_SECRET || undefined,
+};
 /* Verbindungen: ORDO_MS_CLIENT_ID = Anwendungs-ID aus Microsoft Entra (Typ „Single-Page-Anwendung“, Umleitung https://<domain>/oauth.html) */
 const providers = process.env.ORDO_MS_CLIENT_ID ? { microsoft: { clientId: process.env.ORDO_MS_CLIENT_ID } } : {};
 const app = await buildApp({ db, serverSecret: secret || 'nur-fuer-entwicklung-nicht-in-produktion', logger: true, ice, providers });

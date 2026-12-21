@@ -94,6 +94,7 @@ async function start() {
   }
   await loadOrdo(key);
   calls = new Calls(client);
+  calls.hookUi();
   installConnect(location.origin, () => client.token ?? '');
   hookUi();
   // Was der Server schon hat, gilt als gesendet; alles andere (neues Konto, Offline-Änderungen) wird jetzt hochgeladen
@@ -234,7 +235,7 @@ function emptySeed() {
     /* Apps, die sich sonst beim ersten Öffnen mit Beispielen füllen, starten ebenfalls leer */
     for (const k of ['mail', 'calls', 'chats', 'files', 'events', 'contacts', 'reminders']) s[k] = [];
     const day = new Date().toISOString().slice(0, 10);
-    s.accounts = [{ id: 'c0', cat: 'kontakte', prov: 'ordo', label: 'ORDO', on: true, at: day }, { id: 'd0', cat: 'dateien', prov: 'ordo', label: 'ORDO-Dateien', on: true, at: day }];
+    s.accounts = [{ id: 'c0', cat: 'kontakte', prov: 'ordo', label: 'ORDO', on: true, at: day }, { id: 't0', cat: 'telefon', prov: 'ordo', label: 'ORDO-Anrufe', on: true, at: day }, { id: 'd0', cat: 'dateien', prov: 'ordo', label: 'ORDO-Dateien', on: true, at: day }];
     s.real = true;
     return s;
   };

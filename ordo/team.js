@@ -143,7 +143,7 @@ markBar.addEventListener('click', function (e) {
 function shareSnipInCall(R, ids) {
   var go = function () {
     var f = frameFromRect(R, ids, 'Geteilt ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }));
-    if (!CS) openCall(); CS.frame = f; CS.share = true; $('#call').hidden = false; document.body.classList.add('in-call'); renderCall();
+    if (!CS) (window.openCallSim || openCall)(); CS.frame = f; CS.share = true; $('#call').hidden = false; document.body.classList.add('in-call'); renderCall();
     toast('Ausschnitt wird im Call geteilt. Die Teilnehmenden sehen nur diesen Ausschnitt.');
   };
   openGate({ title: 'Ausschnitt im Call teilen', what: 'Ausschnitt mit ' + plural(ids.length, 'Objekt', 'Objekten') + (ids.length ? ': ' + ids.map(byId).filter(Boolean).slice(0, 4).map(headingOf).join(', ') : ''), dest: 'Call', who: CS ? CS.people.join(', ') : 'die Teilnehmenden des Calls', notIn: 'Nur dieser Ausschnitt, solange du teilst. Nichts außerhalb.', okMsg: 'Freigegeben.', onYes: go });
