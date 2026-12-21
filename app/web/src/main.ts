@@ -2,6 +2,7 @@
 import { OrdoClient, OrdoError, SpaceSync } from '../../client/src/client.js';
 import { split, join, type Piece } from './bridge.js';
 import { Calls } from './calls.js';
+import { installConnect } from './connect.js';
 let calls: Calls | null = null;
 async function onEvent(ev: { type: string; space?: string; version?: number }) { calls?.route(ev); if (ev.type === 'changed') await pullRemote(false, ev.version); }
 
@@ -93,6 +94,7 @@ async function start() {
   }
   await loadOrdo(key);
   calls = new Calls(client);
+  installConnect(location.origin, () => client.token ?? '');
   hookUi();
   // Was der Server schon hat, gilt als gesendet; alles andere (neues Konto, Offline-Änderungen) wird jetzt hochgeladen
   lastSent = serverState();

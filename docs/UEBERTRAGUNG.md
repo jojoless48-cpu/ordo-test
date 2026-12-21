@@ -21,6 +21,18 @@ Datenmodell der Testversion (Kurzform, alles in einem Zustand `S`):
 
 ---
 
+## Lauf 21.12.2026: Erste echte Verbindung – Microsoft 365 / Outlook (app/web/src/connect.ts) – nur echte App
+
+- „Konto verbinden“ → Outlook / Outlook Kalender / Outlook Kontakte: zuerst die Schleuse („Nur lesen: Kontakte aus deinem Microsoft-Konto“, nicht enthalten, sichtbar für Microsoft), dann eigenes Anmeldefenster direkt bei Microsoft (OAuth 2 mit PKCE, Rücksprung auf `/oauth.html`).
+- Zugang (Access/Refresh-Token) liegt in `S.secrets[<Konto-ID>]` und wird wie alles andere Ende-zu-Ende verschlüsselt synchronisiert. Der ORDO-Server sieht weder Passwort noch Zugang.
+- Abgleich sofort und alle 10 Minuten, solange ORDO offen ist (`window.ordoSyncNow()` für sofort). Jeder Eintrag hat `acc` (Konto) und `ext` (ID bei Microsoft): Geändertes wird aktualisiert, Neues angelegt, bei Microsoft Gelöschtes entfernt, nichts doppelt.
+- Felder: Kontakte → name, firm, role, email, phone, notes, src ['c0', Konto]; Termine (−7 bis +90 Tage) → day, time, end, t, who, where; Mails (Posteingang, neueste 50) → from, addr, sub, body (Text), at, read, box 'in'.
+- In der echten App legt keine Verbindung mehr Beispieldaten an. Andere Anbieter melden ehrlich „wird als Nächstes gebaut“.
+- Einrichtung beim Betreiber: siehe app/README.md („Verbindungen einrichten“). Nötig ist nur die Anwendungs-ID aus Microsoft Entra.
+- Noch offen: Google, iCloud (CalDAV/CardDAV), IMAP; Senden (nur über die Schleuse); Abgleich, während ORDO geschlossen ist.
+
+---
+
 ## Lauf 21.12.2026: Eigenes Anrufsystem (app/client/src/call.ts, app/web/src/calls.ts) – nur echte App
 
 Schon die echte Umsetzung; die Testversion behält ihre simulierten Anrufe (call.js), bis die echte App sie ablöst.

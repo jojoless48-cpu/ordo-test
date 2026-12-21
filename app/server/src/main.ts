@@ -14,5 +14,7 @@ const db = process.env.DATABASE_URL ? await openPostgres(process.env.DATABASE_UR
 /* Anrufe: ORDO_STUN / ORDO_TURN = Adressen mit Komma getrennt, ORDO_TURN_SECRET = static-auth-secret von coturn */
 const list = (v?: string) => (v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 const ice = { stun: list(process.env.ORDO_STUN), turn: list(process.env.ORDO_TURN), turnSecret: process.env.ORDO_TURN_SECRET };
-const app = await buildApp({ db, serverSecret: secret || 'nur-fuer-entwicklung-nicht-in-produktion', logger: true, ice });
+/* Verbindungen: ORDO_MS_CLIENT_ID = Anwendungs-ID aus Microsoft Entra (Typ „Single-Page-Anwendung“, Umleitung https://<domain>/oauth.html) */
+const providers = process.env.ORDO_MS_CLIENT_ID ? { microsoft: { clientId: process.env.ORDO_MS_CLIENT_ID } } : {};
+const app = await buildApp({ db, serverSecret: secret || 'nur-fuer-entwicklung-nicht-in-produktion', logger: true, ice, providers });
 await app.listen({ port, host: process.env.HOST ?? '127.0.0.1' });

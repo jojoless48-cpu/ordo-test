@@ -18,7 +18,10 @@ const EMAIL = z.string().trim().toLowerCase().email().max(254);
 
 /* Anruf-Netz: STUN für direkte Verbindungen, optional eigener TURN-Server (coturn, „use-auth-secret“), der nur verschlüsselte Pakete weiterreicht */
 export interface IceOptions { stun?: string[]; turn?: string[]; turnSecret?: string; ttlSeconds?: number }
-export interface AppOptions { db: Db; serverSecret: string; logger?: boolean; now?: () => number; ice?: IceOptions }
+/* Verbindungen zu Anbietern: nur öffentliche Kennungen. Die Anmeldung beim Anbieter läuft direkt im Browser (PKCE),
+   Zugangsschlüssel des Anbieters erreichen den ORDO-Server nie unverschlüsselt. */
+export interface ProviderOptions { microsoft?: { clientId: string; authority?: string; api?: string } }
+export interface AppOptions { db: Db; serverSecret: string; logger?: boolean; now?: () => number; ice?: IceOptions; providers?: ProviderOptions }
 
 type Sock = { send: (s: string) => void; readyState: number };
 
@@ -280,6 +283,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     if (out.accepted.length) await notify(id, out.version);
     return out;
   });
+
+  app.get('/api/config', async () => ({ providers: opts.providers ?? {} }));
 
   /* Anrufe: Verbindungsdaten für WebRTC. TURN-Zugang ist kurzlebig und an den Nutzer gebunden. */
   app.get('/api/call/ice', async (req) => {

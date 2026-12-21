@@ -21,6 +21,7 @@ Hier entsteht die echte ORDO-App. Die Testversion im Hauptordner bleibt die Vorl
 | `server/src/db.ts`, `schema.sql` | PostgreSQL (Produktion) oder PGlite (Entwicklung/Tests) |
 | `client/src/crypto.ts` | Verschlüsselung (WebCrypto + Argon2id) |
 | `client/src/call.ts`, `web/src/calls.ts` | Eigenes Anrufsystem: WebRTC direkt von Gerät zu Gerät, Verbindungsaufbau Ende-zu-Ende verschlüsselt, Sicherheitscode; Oberfläche „Personen & Anrufe“ |
+| `web/src/connect.ts` | Echte Verbindungen: Microsoft 365 / Outlook (Mail, Kalender, Kontakte), Anmeldung direkt beim Anbieter (PKCE), nur lesen |
 | `client/src/client.ts` | Client für Web, App und Node: Anmeldung, Flächen, Sync |
 | `web/src/main.ts`, `bridge.ts` | Web-App: Anmeldung, Wiederherstellung, ORDO-Oberfläche mit verschlüsseltem Sync |
 | `ai/` | KI: Aktionen, Grundsatz-Prüfung, austauschbares Modell (OpenAI-kompatibel: llama.cpp, vLLM, Ollama), Regel-KI ohne Modell. `npm run build:ki` baut daraus `../ordo/ki-core.js` |
@@ -54,3 +55,14 @@ der die (verschlüsselten, für ihn unlesbaren) Pakete weiterreicht. Empfehlung:
 - Ohne TURN funktionieren Anrufe im selben Netz und bei den meisten Heimanschlüssen, aber nicht überall.
 
 Tests: `npm run test:call` (Signale, echte Verbindung mit Testkamera, Oberfläche: einladen, anrufen, annehmen, ablehnen, auflegen).
+
+## Verbindungen einrichten (Microsoft 365 / Outlook)
+
+1. https://entra.microsoft.com → App-Registrierungen → Neue Registrierung. Kontotypen: „Konten in allen Organisationsverzeichnissen und persönliche Microsoft-Konten“.
+2. Plattform „Single-Page-Anwendung“, Umleitungs-URI `https://<deine-domain>/oauth.html`.
+3. API-Berechtigungen (delegiert): `User.Read`, `Mail.Read`, `Calendars.Read`, `Contacts.Read`, `offline_access`.
+4. Anwendungs-ID (Client-ID) als `ORDO_MS_CLIENT_ID` setzen. Kein geheimer Schlüssel nötig und keiner erwünscht.
+
+Google (Gmail, Kalender, Kontakte) folgt. Wichtig für die Planung: Gmail-Leserechte gelten bei Google als „eingeschränkt“; für eine öffentliche App verlangt Google dafür eine kostenpflichtige Sicherheitsprüfung. Kalender und Kontakte sind einfacher.
+
+Test: `npm run test:connect` (gegen einen nachgebauten Microsoft-Server: Anmeldung mit PKCE, Kontakte über mehrere Seiten, Termine, Mails, erneuter Abgleich ohne Doppelte, Zugang nur verschlüsselt beim ORDO-Server).
