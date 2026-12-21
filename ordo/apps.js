@@ -307,7 +307,7 @@ function appClick(e) {
   if ((b = t.closest('[data-av]'))) { var a = b.getAttribute('data-av'); if (a === 'close') closeApp(); if (a === 'split') { var nm = AV.app; closeApp(); openSplit({ kind: 'app', app: nm }); } return; }
   if ((b = t.closest('[data-cv]'))) { AV.view = b.getAttribute('data-cv'); rerenderApps(); return; }
   if ((b = t.closest('[data-cnav]'))) { var n = +b.getAttribute('data-cnav'), d = new Date(AV.day + 'T12:00:00'); if (!n) AV.day = isoDay(); else { if (AV.view === 'monat') d.setMonth(d.getMonth() + n); else d.setDate(d.getDate() + n * (AV.view === 'woche' ? 7 : 1)); AV.day = isoDay(d); } rerenderApps(); return; }
-  if ((b = t.closest('[data-evid]'))) { var ev = S.events.find(function (x) { return x.id === b.getAttribute('data-evid'); }); if (ev) eventDialog(ev); return; }
+  if ((b = t.closest('[data-evid]'))) { var ev = S.events.find(function (x) { return x.id === b.getAttribute('data-evid'); }); if (ev) eventDialog(ev, b.getAttribute('data-evday')); return; }
   if ((b = t.closest('[data-cnew]'))) { var dd = b.getAttribute('data-cnew'); eventDialog(null, dd && dd !== '1' ? dd : AV.day); return; }
   if ((b = t.closest('[data-cday]'))) { AV.day = b.getAttribute('data-cday'); AV.view = 'tag'; rerenderApps(); return; }
   if ((b = t.closest('[data-cplan]'))) { planDay(AV.day); return; }

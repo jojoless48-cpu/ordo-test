@@ -21,6 +21,49 @@ Datenmodell der Testversion (Kurzform, alles in einem Zustand `S`):
 
 ---
 
+## Lauf 21.12.2026: Terminserien (serien.js)
+
+Bisher galt jede Änderung an einem wiederkehrenden Termin für die ganze Serie, einzelne Termine ließen sich nicht verschieben. Jetzt verhält es sich wie in gängigen Kalendern.
+
+### Verhalten
+- **Termin-Fenster:** Klick auf einen Serientermin zeigt den **angeklickten** Tag und das Feld „Gilt für“: Nur diesen Termin (Vorgabe) · Diesen und alle folgenden · Alle Termine der Serie. Speichern und Löschen richten sich danach. „Wiederholt“ (Nie, Täglich, Wöchentlich) und „Endet am“ erscheinen nur, wenn mehr als ein Termin gemeint ist.
+- **Neuer Termin:** „Wiederholt“ und „Endet am“ gibt es jetzt auch beim Anlegen von Hand (vorher nur per Satz und ohne Ende).
+- **Ausgefallene Tage** stehen im Serien-Fenster als kleine Knöpfe („Fällt aus, antippen holt zurück“, höchstens die nächsten sechs).
+- **Herausgelöster Termin:** trägt im Kalender „aus Serie gelöst“, das Fenster nennt Serie und ursprünglichen Tag, „Zurück in die Serie“ macht die Änderung ungeschehen.
+- Nach jeder Änderung: Meldung mit „Rückgängig“.
+
+### Sätze (`serienAi`, läuft vor den anderen Befehlen)
+- „Verschiebe den Standup morgen auf 10 Uhr“, „Verschiebe die Teamrunde am Montag auf Dienstag“ → nur dieser Termin.
+- „Verschiebe den Standup ab 15.1. auf 7 Uhr“ → dieser und alle folgenden. „Verschiebe alle Termine Teamrunde auf Donnerstag“, „… immer auf 9 Uhr“ → alle.
+- „Verschiebe den Standup auf 9 Uhr“ (kein Tag genannt) → Rückfrage: Nur heute · Ab heute · Alle (Bezug ist der nächste Termin der Serie).
+- „Standup am Freitag fällt aus“, „Übermorgen fällt der Standup aus“, „Lass den Standup morgen ausfallen“, „Sag den Standup am 12.1. ab“, „Lösche den Termin Standup am Montag“ → fällt aus. Ohne Tag: Rückfrage.
+- „Standup am Freitag findet doch statt“ → zurück in die Serie.
+- „Jeden Montag 9 Uhr Teamrunde bis 31.3.“, „Beende die Serie Teamrunde am 22.1.“, „Teamrunde endet am 22.1.“ → Ende setzen. „Welche Serien habe ich?“ → Liste.
+- Gibt es am genannten Tag keinen Termin der Serie, sagt ORDO das und nennt den Rhythmus, statt zu raten.
+
+### Regeln
+- Ein bloßer Wochentag als Ziel meint die **Woche des verschobenen Termins** (Montag → „auf Dienstag“ = der Tag danach), nie einen vergangenen Tag. Nur eine Uhrzeit als Ziel lässt den Tag stehen.
+- „Ab hier“ teilt die Serie: Die alte endet am Vortag, eine neue mit eigener ID beginnt. Ausfalltage und herausgelöste Termine ab diesem Tag gehen an die neue Serie. Ist es der erste Termin, wird einfach die ganze Serie geändert.
+- „Alle“ mit neuem Wochentag verschiebt Beginn und Ausfalltage mit. Tägliche Serien behalten bei „Alle“ ihre Tage. Bereits herausgelöste Termine bleiben, wie sie sind.
+- Ganze Serie löschen (Rückfrage bei Sätzen) entfernt auch herausgelöste Termine. Einen herausgelösten Termin löschen lässt den Tag in der Serie ausgefallen.
+- Teilnehmer werden nicht benachrichtigt. In der richtigen App: Nachricht nur über die Schleuse.
+
+### Datenfelder an `events[]`
+- Serie: `rep 'd'|'w'`, `wd` (Wochentag 0–6, nur bei 'w'), `day` (Beginn), **neu** `ex[]` (ISO-Tage ohne Termin), **neu** `until` (letzter möglicher Tag, einschließlich).
+- Herausgelöster Termin: normaler Termin ohne `rep`, **neu** `sid` (ID der Serie), `sday` (ursprünglicher Tag).
+- Entspricht iCalendar: `ex` = EXDATE, `until` = UNTIL in der RRULE, `sid`/`sday` = gleiche UID mit RECURRENCE-ID. Alte Daten brauchen keine Umstellung.
+
+### Fundstelle
+- Regeln ohne Oberfläche (direkt übernehmbar): `seriesHas`, `seriesNext`, `seriesSkip`, `seriesRestore`, `seriesDetach`, `seriesChange`, `seriesSplit`, `seriesDelete`, `seriesApply`. Fenster: `eventForm`, `eventDialog`. Sätze: `serTarget` (Name, Tag, Reichweite), `serFind`, `serGoal`, `serienAi`.
+- Alle Ansichten lesen weiter über `eventsOn(tag)`; dort werden Ausfalltage und Ende berücksichtigt (Kalender, Heute, Woche, Tagesplan, freie Zeiten, Erinnerungen).
+- Nebenbei behoben: Ein vorausgefüllter neuer Termin („Termin daraus“ in einer Mail) öffnete zwar das Fenster, wurde beim Speichern aber nicht angelegt. Das Kalender-Kennzeichen ist in Tag- und Wochenansicht kein breiter Balken mehr.
+- Tests: `tests/test-serien.js` (mit fester Uhr).
+
+### Simuliert bzw. offen
+- Nichts wird an echte Kalender übertragen (Verbindungen sind weiter nachgestellt). Rhythmen gibt es nur täglich und wöchentlich.
+
+---
+
 ## Lauf 20.12.2026, Teil 4: Ausschnitt, Teamfläche, Notizen, Test-Login, Fenster (team.js, meet.html, notes.js, auth.js, ui.js)
 
 ### Ausschnitt (Snipping-Tool) – team.js, flaeche.js

@@ -15,6 +15,7 @@
 .m-it:has(.src) > b, .m-it:has(.src) > span { grid-column: 2; min-width: 0; }
 .m-it:has(.src) > small { grid-column: 3; }
 .ev .src, .m-read .src { margin-right: 6px; }
+.ev .src { align-self: flex-start; }
 .conn { margin: 18px 0 26px; max-width: 760px; }
 .conn h3 { display: flex; align-items: center; gap: 10px; font-size: 15px; margin: 0 0 8px; }
 .conn-it { display: grid; grid-template-columns: 28px 1fr 100px 84px; grid-template-rows: auto auto; align-items: center; gap: 0 12px; }

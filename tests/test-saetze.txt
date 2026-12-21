@@ -178,3 +178,13 @@ Füge der Mindmap Reise einen Zweig Budget hinzu
 Benenne Reise um in Dienstreise
 Feierabend
 Gute Nacht
+Jeden Montag 9 Uhr Teamrunde bis 31.3.
+Teamrunde am Montag fällt aus
+Teamrunde am Montag findet doch statt
+Verschiebe die Teamrunde am Montag auf Dienstag 10 Uhr
+Verschiebe die Teamrunde auf 11 Uhr
+Lass die Teamrunde am 11.1. ausfallen
+Teamrunde endet am 28.2.
+Beende die Serie Teamrunde am 21.2.
+Lösche alle Termine Teamrunde
+Welche Serien habe ich?

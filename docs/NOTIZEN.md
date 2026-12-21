@@ -1,5 +1,5 @@
 ORDO Testversion · Arbeitsnotizen für spätere Läufe
-Stand: 20.12.2026 (nächtlicher Lauf)
+Stand: 21.12.2026 (nächtlicher Lauf: Terminserien)
 
 DATEIEN (Reihenfolge in index.html, alles klassische Skripte im globalen Bereich)
   core.js    Kern: Daten, Whiteboard, Mindmap, Schleuse, Dialoge (Quelle in core.1 + core.2)
@@ -24,8 +24,10 @@ DATEIEN (Reihenfolge in index.html, alles klassische Skripte im globalen Bereich
   auth.js    (neu, direkt nach core.js) Test-Login, Daten je Konto (setzt KEY vor boot)
   team.js    (neu) Ausschnitt im Call teilen, Teamflächen, Echtzeit per BroadcastChannel; meet.html + meet.js + meet.css = Gast-Seite
   notes.js   (neu) Notizen an Zweigen nur bei offenem Zweig sichtbar, Notizen-App/-Widget
+  serien.js  (neu) Terminserien: Ausfalltage (ex), Ende (until), herausgelöste Termine (sid/sday); umhüllt eventsOn, evBtn, aiPre
+             und ersetzt eventDialog aus apps.js/hub.js. Regeln (series…) sind frei von Oberfläche.
   ui.js      (neu) Greifen an Knöpfen, Fenster an allen Kanten aufziehen
-  Reihenfolge in index.html: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial, hub, hub2, team, notes, ui (auth direkt nach core).
+  Reihenfolge in index.html: core, items, ai, ai2, panels, call, flaeche, apps, ai3, extras, more, tutorial, hub, hub2, team, notes, serien, ui (auth direkt nach core).
   CSS zusätzlich hub.css.
   Wichtig: S existiert erst nach boot() in extras.js. Neue Dateien greifen auf S nur in Funktionen zu
   (UI(), DEV(), SU()) oder nach DOMContentLoaded.
@@ -39,7 +41,7 @@ BAUEN
   Jede Datei unter 64 KB (core.js min. ca. 62 KB: Neues lieber in ai2.js/more.js oder neue Datei).
 
 TESTEN (Playwright, Port als 1. Argument)
-  test-full.js, test-new.js, test-mobile.js, test-ai.js, test-v2.js, test-hub.js, test-team.js, test-notes.js müssen 0 FAILS haben.
+  test-full.js, test-new.js, test-mobile.js, test-ai.js, test-v2.js, test-hub.js, test-team.js, test-notes.js, test-serien.js müssen 0 FAILS haben.
   Achtung: test-ai.js „Nächster Schritt“ hängt von der Uhrzeit ab (schlägt z. B. zwischen ca. 14:30 und 15:00 fehl, weil dann „15:00 Gespräch Produktdesign“ zuerst kommt). Kein Fehler im Code.
   test-audit.js gibt nur Antworten aus (Sichtprüfung). Dialoge in Tests über den Hintergrund
   schließen (p.mouse.click(4,450)), nicht über den ersten Knopf: in Rückfragen steht die
@@ -47,7 +49,9 @@ TESTEN (Playwright, Port als 1. Argument)
   Pfade in den Tests sind relativ zu tests/: D=tests/shots/v3/ (foto.jpg, notiz.txt eine Ebene
   höher in tests/shots/, kontakte.vcf in tests/shots/ und tests/shots/v3/). Bildschirmfotos der
   Tests landen ebenfalls in tests/shots/v3/ und gehören nicht ins Repository.
-  Im GitHub-Repository: npm test startet den Server selbst und prüft alle fünf Tests.
+  Im GitHub-Repository: npm test startet den Server selbst und prüft alle neun Tests.
+  test-serien.js stellt die Uhr fest (p.clock.install, Mittwoch 6.1.2027, 7 Uhr): Vorbild für alle Tests, die vom Datum abhängen.
+  Neue Befehlswörter am Satzanfang in VOCAB (ai.js) aufnehmen, sonst macht fixTypos z. B. aus „beende“ „blende“.
 
 HOCHLADEN
   write_file public/index.html, public/ordo/*.js, public/ordo/app.css (sha256:<hash>:<pfad>,
@@ -68,7 +72,8 @@ REGELN (vom Nutzer)
 OFFENE IDEEN
   - Verbindungen echt anbinden (OAuth je Anbieter über Backend), Synchronisation, Kontakt-Dubletten aus mehreren Quellen zusammenführen
   - Weitere Dienste: Notion, Trello/Asana (Aufgaben), Zoom-Kalender, Instagram/Facebook-Nachrichten, Banking nur lesend
-  - Einzelne Termine einer Serie verschieben (heute nur ganze Serie / Hinweis)
+  - Serien: alle zwei Wochen, monatlich, mehrere Wochentage; Dauer von Terminen (heute überall 1 Stunde angenommen)
+  - Serien: Teilnehmer über Verschiebung oder Ausfall informieren (Entwurf, dann Schleuse)
   - Präsentieren: Reihenfolge der Bereiche selbst festlegen, Notizen pro Bereich
   - Kontakte: Dubletten-Vorschlag beim Anlegen per Satz mit Ähnlichkeitssuche
   - Tagesplan: Pausen und Fahrzeiten berücksichtigen, Plan in Kalender-Widget übernehmen

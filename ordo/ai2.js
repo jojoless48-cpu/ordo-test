@@ -364,7 +364,7 @@ function aiPre(raw, q) {
   if (!creating && (m = q.match(/^(?:verschieb|verschiebe)\s+(?:den|das)\s+(?:termin|meeting|call)\s+(.+?)\s+(?:auf|nach)\s+/)) && !eventByName(m[1])) { toast('Welchen Termin? „' + m[1] + '“ finde ich nicht.'); return true; }
   if (!creating && (m = q.match(/^(?:verschieb|verschiebe|leg|lege)\s+(?:den\s+|das\s+)?(?:termin|meeting|call)?\s*(.+?)\s+(?:auf|nach|zu)\s+(.+)$/)) && (e = eventByName(m[1]))) {
     var nw = parseWhen(m[2].replace(/^den\s+/, 'am ')) || parseWhen('am ' + m[2]); if (!nw) { toast('Auf wann? Zum Beispiel „auf Donnerstag 14 Uhr“.'); return true; }
-    if (e.rep) { toast('„' + e.t + '“ wiederholt sich. Einzelne Termine einer Serie kann die Testversion noch nicht verschieben.'); return true; }
+    if (e.rep) return false; // Serien: serienAi() in serien.js
     e.day = nw.day; if (nw.time) e.time = nw.time; save(); render(); lastEventRef = e;
     var cl = eventsOn(e.day).filter(function (y) { return y !== e && y.time === e.time; });
     toast('Verschoben: ' + e.t + ' auf ' + dayWord(e.day) + ', ' + e.time + ' Uhr.' + (cl.length ? ' Achtung: Da ist schon „' + cl[0].t + '“.' : ''), { act: undo }); return true;
