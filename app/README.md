@@ -10,6 +10,8 @@ Hier entsteht die echte ORDO-App. Die Testversion im Hauptordner bleibt die Vorl
 - **Rechte:** Besitzer, Bearbeiten, Lesen. Entfernte Mitglieder verlieren den Zugriff sofort.
 - **Sync ohne stilles Überschreiben:** Jede Änderung trägt die Version, auf der sie beruht. Bei Konflikten wird nichts überschrieben.
 - **Echtzeit:** Der WebSocket meldet nur „Fläche hat sich geändert“, nie Inhalte.
+- **Wiederherstellung:** Beim Anlegen entsteht ein Wiederherstellungsschlüssel (13 Vierergruppen). Nur damit lässt sich bei vergessenem Passwort ein neues setzen. Ohne ihn sind die Daten verloren, weil niemand sonst sie entschlüsseln kann.
+- **Sitzung auf dem Gerät:** Schlüssel liegen als nicht exportierbare CryptoKeys in IndexedDB. Die ORDO-Daten liegen zusätzlich im Browser-Speicher des Geräts, damit die App auch offline startet.
 
 ## Aufbau
 
@@ -19,7 +21,9 @@ Hier entsteht die echte ORDO-App. Die Testversion im Hauptordner bleibt die Vorl
 | `server/src/db.ts`, `schema.sql` | PostgreSQL (Produktion) oder PGlite (Entwicklung/Tests) |
 | `client/src/crypto.ts` | Verschlüsselung (WebCrypto + Argon2id) |
 | `client/src/client.ts` | Client für Web, App und Node: Anmeldung, Flächen, Sync |
-| `tests/` | automatische Tests (`npm test`) |
+| `web/src/main.ts`, `bridge.ts` | Web-App: Anmeldung, Wiederherstellung, ORDO-Oberfläche mit verschlüsseltem Sync |
+| `web/build.mjs` | baut `web/public` aus der ORDO-Oberfläche (Hauptordner) und dem Sync |
+| `tests/` | automatische Tests (`npm test`, Browser-Test `npm run test:web`) |
 
 ## Starten
 
@@ -27,7 +31,8 @@ Hier entsteht die echte ORDO-App. Die Testversion im Hauptordner bleibt die Vorl
 cd app
 npm install
 npm test          # alle Tests
-npm run dev       # Server auf http://127.0.0.1:8780, Daten in ./data
+npm run build:web # Web-App bauen
+npm run dev       # Server + Web-App auf http://127.0.0.1:8780, Daten in ./data
 ```
 
 ## Eigener Server (z. B. Hetzner, Standort Deutschland)

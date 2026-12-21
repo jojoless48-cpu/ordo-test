@@ -2,6 +2,9 @@
    Grundsatz: Der Server sieht nie Klartext und nie einen Schlüssel. Er prüft nur, WER etwas lesen/schreiben darf. */
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 import websocket from '@fastify/websocket';
+import fastifyStatic from '@fastify/static';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { z } from 'zod';
@@ -22,6 +25,15 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const now = opts.now ?? Date.now;
   const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 4 * 1024 * 1024 });
   await app.register(websocket);
+  /* Web-App ausliefern (gebaut mit npm run build:web), mit strengen Sicherheits-Headern */
+  const pub = fileURLToPath(new URL('../../web/public', import.meta.url));
+  if (existsSync(pub)) await app.register(fastifyStatic, { root: pub, index: ['index.html'] });
+  app.addHook('onSend', async (_req, reply) => {
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('referrer-policy', 'no-referrer');
+    reply.header('x-frame-options', 'DENY');
+    reply.header('permissions-policy', 'camera=(self), microphone=(self), geolocation=()');
+  });
 
   /* ---------- Hilfen ---------- */
   const sha = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -90,6 +102,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     kdf: z.object({ alg: z.literal('argon2id'), salt: B64.min(16), m: z.number().int().min(8192).max(1 << 20), t: z.number().int().min(1).max(10), p: z.number().int().min(1).max(4) }),
     nameCt: B64.max(4000), encDataKey: B64, publicKey: B64, encPrivKey: B64,
     personal: z.object({ id: ID, metaCt: B64, wrappedKey: B64 }),
+    recovery: z.object({ authKey: B64.min(40), encDataKey: B64 }),
     device: z.string().max(80).default('Gerät'),
   });
   app.post('/api/auth/register', async (req, reply) => {
@@ -98,8 +111,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     if (exists.length) return reply.code(409).send({ error: 'email_taken' });
     const id = newId();
     await db.tx(async (q) => {
-      await q.query('INSERT INTO users (id,email,name_ct,auth_hash,kdf,enc_data_key,public_key,enc_priv_key,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-        [id, b.email, b.nameCt, await hashAuth(b.authKey), JSON.stringify(b.kdf), b.encDataKey, b.publicKey, b.encPrivKey, now()]);
+      await q.query('INSERT INTO users (id,email,name_ct,auth_hash,kdf,enc_data_key,public_key,enc_priv_key,created_at,rec_hash,enc_data_key_rec) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
+        [id, b.email, b.nameCt, await hashAuth(b.authKey), JSON.stringify(b.kdf), b.encDataKey, b.publicKey, b.encPrivKey, now(), await hashAuth(b.recovery.authKey), b.recovery.encDataKey]);
       await q.query("INSERT INTO spaces (id,kind,owner_id,meta_ct,created_at) VALUES ($1,'personal',$2,$3,$4)", [b.personal.id, id, b.personal.metaCt, now()]);
       await q.query("INSERT INTO members (space_id,user_id,role,wrapped_key,added_at) VALUES ($1,$2,'owner',$3,$4)", [b.personal.id, id, b.personal.wrappedKey, now()]);
     });
@@ -114,6 +127,26 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     if (!r || !(await checkAuth(b.authKey, r.auth_hash))) { fail(b.email); return reply.code(401).send({ error: 'wrong_login' }); }
     fails.delete(b.email);
     return { token: await newSession(r.id, b.device), userId: r.id, keys: { encDataKey: r.enc_data_key, publicKey: r.public_key, encPrivKey: r.enc_priv_key, nameCt: r.name_ct } };
+  });
+
+  /* Passwort vergessen: Wer den Wiederherstellungsschlüssel hat, setzt ein neues Passwort. Alle Sitzungen enden. */
+  const KdfZ = z.object({ alg: z.literal('argon2id'), salt: B64.min(16), m: z.number().int().min(8192).max(1 << 20), t: z.number().int().min(1).max(10), p: z.number().int().min(1).max(4) });
+  app.post('/api/auth/recover/start', async (req, reply) => {
+    const b = z.object({ email: EMAIL, recAuthKey: B64.min(40) }).parse(req.body);
+    if (tooMany('rec:' + b.email)) return reply.code(429).send({ error: 'too_many_attempts' });
+    const r = (await db.query<{ rec_hash: string | null; enc_data_key_rec: string | null }>('SELECT rec_hash, enc_data_key_rec FROM users WHERE email = $1', [b.email]))[0];
+    if (!r?.rec_hash || !(await checkAuth(b.recAuthKey, r.rec_hash))) { fail('rec:' + b.email); return reply.code(401).send({ error: 'wrong_recovery' }); }
+    return { encDataKeyRec: r.enc_data_key_rec };
+  });
+  app.post('/api/auth/recover/finish', async (req, reply) => {
+    const b = z.object({ email: EMAIL, recAuthKey: B64.min(40), authKey: B64.min(40), kdf: KdfZ, encDataKey: B64, device: z.string().max(80).default('Gerät') }).parse(req.body);
+    if (tooMany('rec:' + b.email)) return reply.code(429).send({ error: 'too_many_attempts' });
+    const r = (await db.query<{ id: string; rec_hash: string | null }>('SELECT id, rec_hash FROM users WHERE email = $1', [b.email]))[0];
+    if (!r?.rec_hash || !(await checkAuth(b.recAuthKey, r.rec_hash))) { fail('rec:' + b.email); return reply.code(401).send({ error: 'wrong_recovery' }); }
+    await db.query('UPDATE users SET auth_hash = $2, kdf = $3, enc_data_key = $4 WHERE id = $1', [r.id, await hashAuth(b.authKey), JSON.stringify(b.kdf), b.encDataKey]);
+    await db.query('DELETE FROM sessions WHERE user_id = $1', [r.id]);
+    fails.delete(b.email); fails.delete('rec:' + b.email);
+    return { ok: true };
   });
 
   app.post('/api/auth/logout', async (req) => {
@@ -135,6 +168,21 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   app.get('/api/me', async (req) => {
     const r = (await db.query<{ email: string; name_ct: string; public_key: string }>('SELECT email, name_ct, public_key FROM users WHERE id = $1', [uid(req)]))[0];
     return { userId: uid(req), email: r?.email, nameCt: r?.name_ct, publicKey: r?.public_key };
+  });
+
+  /* Passwort ändern: altes bestätigen; der Datenschlüssel bleibt gleich, nur neu verpackt. Andere Sitzungen enden. */
+  app.post('/api/account/password', async (req, reply) => {
+    const b = z.object({ oldAuthKey: B64.min(40), authKey: B64.min(40), kdf: KdfZ, encDataKey: B64 }).parse(req.body);
+    const r = (await db.query<{ auth_hash: string }>('SELECT auth_hash FROM users WHERE id = $1', [uid(req)]))[0];
+    if (!r || !(await checkAuth(b.oldAuthKey, r.auth_hash))) return reply.code(401).send({ error: 'wrong_login' });
+    await db.query('UPDATE users SET auth_hash = $2, kdf = $3, enc_data_key = $4 WHERE id = $1', [uid(req), await hashAuth(b.authKey), JSON.stringify(b.kdf), b.encDataKey]);
+    const tok = (req.headers.authorization ?? '').slice(7);
+    await db.query('DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2', [uid(req), sha(tok)]);
+    return { ok: true };
+  });
+  app.get('/api/account/kdf', async (req) => {
+    const r = (await db.query<{ kdf: string; enc_data_key: string }>('SELECT kdf, enc_data_key FROM users WHERE id = $1', [uid(req)]))[0];
+    return { kdf: r ? JSON.parse(r.kdf) : null, encDataKey: r?.enc_data_key ?? null };
   });
 
   /* Öffentlichen Schlüssel eines Kontakts holen, um ihm eine Fläche zu verschlüsseln */

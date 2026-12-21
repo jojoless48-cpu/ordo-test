@@ -85,3 +85,27 @@ export async function fingerprint(publicKey: string): Promise<string> {
   const h = new Uint8Array(await subtle.digest('SHA-256', bs(unb64(publicKey))));
   return Array.from(h.slice(0, 10), (x) => x.toString(16).padStart(2, '0')).join('').toUpperCase().match(/.{4}/g)!.join(' ');
 }
+
+/* Wiederherstellungsschlüssel: 32 Zufallsbytes, lesbar als 13 Vierergruppen (Crockford-Base32, ohne I, L, O, U).
+   Daraus entstehen per HKDF ein Anmeldeschlüssel für die Wiederherstellung und ein Schlüssel, der den Datenschlüssel verpackt. */
+const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+export function newRecoveryKey(): string {
+  const bytes = randomBytes(32); let bits = 0, val = 0, out = '';
+  for (const x of bytes) { val = (val << 8) | x; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+  if (bits > 0) out += B32[(val << (5 - bits)) & 31];
+  return out.match(/.{1,4}/g)!.join('-');
+}
+function recoveryBytes(key: string): Uint8Array {
+  const s = key.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  if (s.length !== 52) throw new Error('Wiederherstellungsschlüssel unvollständig');
+  let bits = 0, val = 0; const out: number[] = [];
+  for (const ch of s) { const i = B32.indexOf(ch); if (i < 0) throw new Error('Ungültiges Zeichen im Schlüssel'); val = (val << 5) | i; bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } }
+  return new Uint8Array(out.slice(0, 32));
+}
+export async function deriveFromRecovery(key: string): Promise<{ authKey: string; wrapKey: CryptoKey }> {
+  const hk = await subtle.importKey('raw', bs(recoveryBytes(key)), 'HKDF', false, ['deriveBits', 'deriveKey']);
+  const salt = bs(enc.encode('ordo-recovery-v1'));
+  const auth = new Uint8Array(await subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info: bs(enc.encode('auth')) }, hk, 256));
+  const wrapKey = await subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: bs(enc.encode('wrap')) }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  return { authKey: b64(auth), wrapKey };
+}

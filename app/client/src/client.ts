@@ -16,6 +16,7 @@ export class OrdoClient {
   private privateKey: CryptoKey | null = null;
   publicKey: string | null = null;
   name = '';
+  email = '';
   private spaces = new Map<string, Space>();
 
   constructor(private base: string, private opts: { kdf?: Partial<C.Kdf>; device?: string; WebSocket?: new (url: string) => WS } = {}) {}
@@ -32,8 +33,11 @@ export class OrdoClient {
   }
 
   /* ---------- Konto ---------- */
-  async register(email: string, password: string, name: string): Promise<void> {
+  /* Gibt den Wiederherstellungsschlüssel zurück: einmal anzeigen, der Nutzer muss ihn aufschreiben. */
+  async register(email: string, password: string, name: string): Promise<{ recoveryKey: string }> {
     if (password.length < 10) throw new OrdoError(400, 'password_too_short');
+    const recoveryKey = C.newRecoveryKey();
+    const rec = await C.deriveFromRecovery(recoveryKey);
     const kdf = C.newKdf(this.opts.kdf);
     const { authKey, masterKey } = await C.deriveFromPassword(password, kdf);
     const dataRaw = C.newAesRaw(), dataKey = await C.importAes(dataRaw);
@@ -46,10 +50,46 @@ export class OrdoClient {
       publicKey: kp.publicKey,
       encPrivKey: await C.seal(dataKey, kp.privatePkcs8, 'privkey'),
       personal: { id: personalId, metaCt: await C.sealJson(personalKey, { name: 'Meine Fläche' }, 'meta:' + personalId), wrappedKey: await C.wrapSpaceKey(personalRaw, kp.publicKey, personalId) },
+      recovery: { authKey: rec.authKey, encDataKey: await C.seal(rec.wrapKey, dataRaw, 'datakey-rec') },
       device: this.opts.device ?? 'Gerät',
     });
-    kp.privatePkcs8.fill(0);
-    this.token = r.token; this.userId = r.userId; this.dataKey = dataKey; this.privateKey = kp.privateKey; this.publicKey = kp.publicKey; this.name = name;
+    kp.privatePkcs8.fill(0); dataRaw.fill(0);
+    this.token = r.token; this.userId = r.userId; this.dataKey = dataKey; this.privateKey = kp.privateKey; this.publicKey = kp.publicKey; this.name = name; this.email = email.trim().toLowerCase();
+    return { recoveryKey };
+  }
+
+  /* Passwort vergessen: mit Wiederherstellungsschlüssel ein neues Passwort setzen, danach normal anmelden. */
+  async recover(email: string, recoveryKey: string, newPassword: string): Promise<void> {
+    if (newPassword.length < 10) throw new OrdoError(400, 'password_too_short');
+    const rec = await C.deriveFromRecovery(recoveryKey);
+    const st = await this.call<{ encDataKeyRec: string }>('POST', '/api/auth/recover/start', { email, recAuthKey: rec.authKey });
+    const dataRaw = await C.open(rec.wrapKey, st.encDataKeyRec, 'datakey-rec');
+    const kdf = C.newKdf(this.opts.kdf);
+    const { authKey, masterKey } = await C.deriveFromPassword(newPassword, kdf);
+    await this.call('POST', '/api/auth/recover/finish', { email, recAuthKey: rec.authKey, authKey, kdf, encDataKey: await C.seal(masterKey, dataRaw, 'datakey'), device: this.opts.device ?? 'Gerät' });
+    dataRaw.fill(0);
+    await this.login(email, newPassword);
+  }
+
+  /* Passwort ändern (angemeldet). Andere Geräte werden abgemeldet. */
+  async changePassword(oldPassword: string, newPassword: string): Promise<void> {
+    if (newPassword.length < 10) throw new OrdoError(400, 'password_too_short');
+    const acc = await this.call<{ kdf: C.Kdf; encDataKey: string }>('GET', '/api/account/kdf');
+    const old = await C.deriveFromPassword(oldPassword, acc.kdf);
+    let dataRaw: Uint8Array;
+    try { dataRaw = await C.open(old.masterKey, acc.encDataKey, 'datakey'); } catch { throw new OrdoError(401, 'wrong_login'); }
+    const kdf = C.newKdf(this.opts.kdf);
+    const fresh = await C.deriveFromPassword(newPassword, kdf);
+    await this.call('POST', '/api/account/password', { oldAuthKey: old.authKey, authKey: fresh.authKey, kdf, encDataKey: await C.seal(fresh.masterKey, dataRaw, 'datakey') });
+    dataRaw.fill(0);
+  }
+
+  /* Sitzung auf dem Gerät behalten: Schlüssel sind nicht exportierbar und werden als CryptoKey in IndexedDB abgelegt. */
+  exportSession(): { token: string; userId: string; email: string; name: string; publicKey: string; dataKey: CryptoKey; privateKey: CryptoKey } {
+    return { token: this.need(this.token), userId: this.need(this.userId), email: this.email, name: this.name, publicKey: this.need(this.publicKey), dataKey: this.need(this.dataKey), privateKey: this.need(this.privateKey) };
+  }
+  restoreSession(s: ReturnType<OrdoClient['exportSession']>): void {
+    this.token = s.token; this.userId = s.userId; this.email = s.email; this.name = s.name; this.publicKey = s.publicKey; this.dataKey = s.dataKey; this.privateKey = s.privateKey;
   }
 
   async login(email: string, password: string): Promise<void> {
@@ -60,7 +100,7 @@ export class OrdoClient {
     this.dataKey = await C.importAes(dataRaw);
     const pk = await C.open(this.dataKey, r.keys.encPrivKey, 'privkey');
     this.privateKey = await C.importPrivate(pk); pk.fill(0); dataRaw.fill(0);
-    this.publicKey = r.keys.publicKey; this.token = r.token; this.userId = r.userId;
+    this.publicKey = r.keys.publicKey; this.token = r.token; this.userId = r.userId; this.email = email.trim().toLowerCase();
     this.name = await C.openJson<string>(this.dataKey, r.keys.nameCt, 'name');
   }
 

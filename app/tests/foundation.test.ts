@@ -146,3 +146,26 @@ describe('Sync und Echtzeit', () => {
     expect(r.status).toBe(400);
   });
 });
+
+describe('Wiederherstellung und Passwort', () => {
+  it('Passwort vergessen: mit Wiederherstellungsschlüssel neues Passwort, Daten bleiben lesbar', async () => {
+    const a = mk();
+    const { recoveryKey } = await a.register('dora@ordo.test', PW, 'Dora');
+    expect(recoveryKey).toMatch(/^([0-9A-Z]{4}-){12}[0-9A-Z]{4}$/);
+    const sp = await a.personalSpace();
+    await a.push(sp.id, [{ id: 'notiz-dora-001', baseVersion: 0, data: { t: 'bleibt erhalten' } }]);
+    const b = mk();
+    await expect(b.recover('dora@ordo.test', recoveryKey.replace(/^.{4}/, 'ZZZZ'), 'neues-passwort-123')).rejects.toBeTruthy();
+    await b.recover('dora@ordo.test', recoveryKey.toLowerCase(), 'neues-passwort-123');
+    expect((await b.pull<{ t: string }>((await b.personalSpace()).id)).items[0]?.data?.t).toBe('bleibt erhalten');
+    await expect(mk().login('dora@ordo.test', PW)).rejects.toMatchObject({ status: 401 });
+    expect((await fetch(base + '/api/spaces', { headers: { authorization: 'Bearer ' + a.token } })).status).toBe(401); // alte Sitzung beendet
+  });
+  it('Passwort ändern: altes muss stimmen, neues funktioniert', async () => {
+    const a = mk(); await a.register('emil@ordo.test', PW, 'Emil');
+    await expect(a.changePassword('falsches-passwort-1', 'zweites-passwort-1')).rejects.toMatchObject({ status: 401 });
+    await a.changePassword(PW, 'zweites-passwort-1');
+    await mk().login('emil@ordo.test', 'zweites-passwort-1');
+    await expect(mk().login('emil@ordo.test', PW)).rejects.toMatchObject({ status: 401 });
+  });
+});

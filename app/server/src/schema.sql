@@ -45,3 +45,6 @@ CREATE TABLE IF NOT EXISTS items (
   PRIMARY KEY (space_id, id)
 );
 CREATE INDEX IF NOT EXISTS items_by_version ON items (space_id, version);
+-- Wiederherstellung: Datenschlüssel zusätzlich mit dem Wiederherstellungsschlüssel verschlüsselt (nur das Gerät kennt ihn)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS rec_hash TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS enc_data_key_rec TEXT;
