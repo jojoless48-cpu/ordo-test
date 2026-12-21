@@ -21,8 +21,7 @@ Regeln für deine Arbeit:
 5. **Ehrlich berichten:** Am Ende jeder Antwort: was fertig ist, was simuliert/vereinfacht ist, was fehlt, welche Tests liefen. Nie „fertig“ sagen, wenn etwas nur angenähert ist.
 6. **Gib vollständige Dateien oder eindeutige Diffs** (Dateipfad + kompletter neuer Inhalt oder Patch). Keine „…Rest bleibt gleich“-Lücken in Code, der eingefügt werden soll.
 7. **Sprache:** Oberfläche, Kommentare und Doku auf Deutsch, in einfachen Worten. Code-Bezeichner englisch oder wie im Bestand.
-8. **Arbeitsweise nach `AGENTS.md`** (Ponytail-Regeln): kleinste vollständige Änderung, nichts Unnötiges, aber nie bei Sicherheit, Tests, Barrierefreiheit oder Datenschutz sparen.
-9. **Nichts mit Geld bauen**, bevor es ausdrücklich beauftragt wird (kein Abo, keine Zahlung, kein Stripe).
+8. **Nichts mit Geld bauen**, bevor es ausdrücklich beauftragt wird (kein Abo, keine Zahlung, kein Stripe).
 
 ---
 
