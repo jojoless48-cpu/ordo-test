@@ -103,7 +103,7 @@ function loadOrdo(key: string): Promise<void> {
     const next = (i: number) => {
       if (i >= list.length) return done();
       const s = document.createElement('script'); s.src = list[i]!; s.async = false;
-      s.onload = () => { if (list[i]!.endsWith('/core.js')) (window as unknown as { KEY: string }).KEY = key; next(i + 1); };
+      s.onload = () => { if (list[i]!.endsWith('/core.js')) { (window as unknown as { KEY: string }).KEY = key; emptySeed(); } next(i + 1); };
       s.onerror = () => { setStatus('Ein Teil der App konnte nicht geladen werden.', false); next(i + 1); };
       document.body.appendChild(s);
     };
@@ -211,3 +211,24 @@ function changePw() {
   if (s) { client.restoreSession(s); await start(); }
   else gate('login');
 })();
+
+/* Echte Konten starten leer: keine Beispiel-Kontakte, -Mails, -Termine oder simulierten Verbindungen.
+   Übrig bleiben nur die Grundeinstellungen und zwei leere Start-Widgets (Heute, Aufgaben). */
+function emptySeed() {
+  const w = window as unknown as { seed: () => Record<string, unknown> };
+  const orig = w.seed;
+  if (typeof orig !== 'function') return;
+  w.seed = () => {
+    const s = orig();
+    for (const [k, v] of Object.entries(s)) if (Array.isArray(v)) s[k] = [];
+    const items = (orig().items as { type: string; tasks?: unknown[] }[]).filter((i) => i.type === 'today' || i.type === 'tasks');
+    for (const i of items) if (i.type === 'tasks') i.tasks = [];
+    s.items = items;
+    /* Apps, die sich sonst beim ersten Öffnen mit Beispielen füllen, starten ebenfalls leer */
+    for (const k of ['mail', 'calls', 'chats', 'files', 'events', 'contacts', 'reminders']) s[k] = [];
+    const day = new Date().toISOString().slice(0, 10);
+    s.accounts = [{ id: 'c0', cat: 'kontakte', prov: 'ordo', label: 'ORDO', on: true, at: day }, { id: 'd0', cat: 'dateien', prov: 'ordo', label: 'ORDO-Dateien', on: true, at: day }];
+    s.real = true;
+    return s;
+  };
+}

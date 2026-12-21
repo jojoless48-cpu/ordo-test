@@ -21,6 +21,43 @@ Datenmodell der Testversion (Kurzform, alles in einem Zustand `S`):
 
 ---
 
+## Lauf 21.12.2026: KI, die die App selbst anpasst (app/ai, ordo/ki-core.js, ordo/ki.js)
+
+Diese Funktion ist **schon die echte**: Der Kern liegt in `app/ai/` (TypeScript, getestet) und wird für die Testversion
+zu `ordo/ki-core.js` gebaut (`cd app && npm run build:ki`). Testversion und echte App nutzen denselben Code; übertragen heißt hier nur: nicht von Hand nachbauen.
+
+Ablauf für jeden Satz:
+1. Ein Modell schlägt Aktionen vor. Ohne Modell: eingebaute Regel-KI (`app/ai/rules.ts`) für häufige Sätze.
+   Mit eigenem KI-Server: jeder Server mit OpenAI-kompatibler Schnittstelle (llama.cpp, vLLM, Ollama) über `OpenAICompatibleEngine`;
+   Adresse und Modell in „KI & Automationen“, nur `https://` (oder localhost). Kein Anbieter ist fest eingebaut.
+2. Jede vorgeschlagene Aktion wird gegen ihr Schema geprüft (`app/ai/schema.ts`, eigene kleine Prüfung). Unbekannte Aktionen und ungültige Angaben werden nie ausgeführt; fremde Felder werden verworfen.
+3. Grundsatz-Prüfung (`app/ai/principles.ts`), unabhängig vom Modell:
+   - **ok** → ausführen, Meldung mit „Rückgängig“.
+   - **Hinweis** (leichter Verstoß) → Dialog „Kurzer Hinweis“ mit Begründung, nur nach „Trotzdem ausführen“. Beispiele: Automation schickt etwas nach außen (bereitet nur vor, Schleuse jedes Mal), Filter/Automation löschen, sehr viele Filter.
+   - **Nicht möglich** (schwerer Verstoß) → Dialog „Das ist nicht möglich“ mit Begründung, Eintrag im Protokoll. Beispiele: Verschlüsselung, zweiten Faktor oder Schleuse abschalten; Nutzungsdaten senden; Teilen standardmäßig offen; Automation sendet ohne Bestätigung; heimliches Überwachen von Personen.
+4. Ausführen ändert nur Einstellungen in `S.cfg` (kein Code wird erzeugt). Alles wird verschlüsselt synchronisiert wie der Rest.
+
+Aktionen (Name · Felder):
+- `contacts_add_filter` {name, rules[] {field: name|firm|role|branch|kind|event|where|email|phone|tags|date|last|vip, op: ist|enthält|nicht|vor|nach|leer|nicht_leer, value}} → `S.cfg.contactFilters[]`. Erscheint als Chip-Zeile in den Kontakten, Tippen filtert (UND), × entfernt (mit Hinweis).
+- `contacts_remove_filter` {name}
+- `voice_set` {style ruhig|neutral|lebhaft, rate 0.6–1.6, pitch 0.5–1.5, lang de-DE|en-US|en-GB} → `S.cfg.voice`, gilt für jede Sprachausgabe.
+- `automation_create` {name, when {trigger kontakt_neu|termin_neu|aufgabe_erledigt|täglich|mail_neu, time HH:MM, filter}, then {action aufgabe_anlegen|notiz_anlegen|erinnern|kontakt_markieren|mail_entwurf|mail_senden|nachricht_senden|teilen, text mit Platzhaltern {name} {firma} {ereignis} {betreff} {aufgabe}, to, confirmEachTime}} → `S.cfg.automations[]` (+ on, runs, last). Nach außen gehende Aktionen öffnen jedes Mal die Schleuse.
+- `automation_toggle` {name, mode an|aus|löschen}
+- `view_set` {app, sort, group, density kompakt|normal|luftig} → `S.cfg.views` (Testversion: Dichte der Kontaktliste)
+- `setting_set` {key, value} → `S.settings` (Sicherheits-Schlüssel sind durch die Grundsätze geschützt)
+
+Beispielsätze (Regel-KI): „In meinen Kontakten will ich einen Filter für Kontakte von der Messe Brüssel aus Hamburg“, „Mach die Stimme ruhiger“,
+„Wenn ein neuer Kontakt dazukommt, dann erstelle eine Aufgabe zum Nachfassen“ (→ Aufgabe „Nachfassen: {name}“), „Wenn jeden Morgen um 7 dann erinnere mich an die Tagesplanung“,
+„Schalte die Verschlüsselung aus“ (→ nicht möglich), „automationen“ (Übersicht: an/aus, Filter, Stimme, KI-Server, Grundsätze).
+
+Auslöser der Automationen: Vergleich des Zustands nach jedem Speichern (neue Kontakt-, Termin-, Mail-IDs, neu erledigte Aufgaben); „täglich“ prüft alle 30 s gegen die Uhrzeit, höchstens einmal pro Tag.
+
+Echte App zusätzlich: Neue Konten starten **leer** (keine Beispielkontakte, -mails, -termine, keine simulierten Verbindungen). „Konto verbinden“ legt in der echten App keine Beispieldaten an, sondern meldet, dass die echte Verbindung gebaut wird.
+
+Tests: `app/tests/ai.test.ts` (Kern), `tests/test-ki.js` (Testversion im Browser), `app/tests/e2e-web.mjs` (echte App: leeres Konto, KI-Filter, Ablehnung, Filter kommt verschlüsselt aufs zweite Gerät).
+
+---
+
 ## Lauf 21.12.2026: Terminserien (serien.js)
 
 Bisher galt jede Änderung an einem wiederkehrenden Termin für die ganze Serie, einzelne Termine ließen sich nicht verschieben. Jetzt verhält es sich wie in gängigen Kalendern.

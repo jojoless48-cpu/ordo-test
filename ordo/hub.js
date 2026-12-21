@@ -79,6 +79,9 @@ function connectAccount(cat) {
   askChoice((HUBCATS.find(function (c) { return c[0] === cat; }) || [0, cat])[1] + ': Konto verbinden', 'Wähle den Dienst. Der Zugang läuft über die Schleuse.', list.map(function (p) { return { label: PROV[p].n, run: function () { connectProv(cat, p); } }; }));
 }
 function connectProv(cat, p) {
+  /* Echte App: Verbindungen laufen über echte Anmeldung beim Anbieter (Etappe 2), keine Beispieldaten */
+  if (S.real && typeof window.ordoConnect === 'function') { window.ordoConnect(cat, p); return; }
+  if (S.real) { toast(PROV[p].n + ': Die echte Verbindung wird gerade gebaut. Bis dahin legt ORDO keine Beispieldaten an.'); return; }
   askText(PROV[p].n + ' verbinden', '', cat === 'mail' || cat === 'dateien' ? 'Adresse, z. B. name@beispiel.example' : 'Name oder Nummer des Kontos').then(function (label) {
     if (label == null) return; label = String(label).trim() || PROV[p].n;
     openGate({ title: PROV[p].n + ' verbinden', what: 'Lesezugriff auf ' + (HUBCATS.find(function (c) { return c[0] === cat; }) || [0, cat])[1] + ' bei ' + PROV[p].n + ' (' + label + ')', dest: 'Integration ' + PROV[p].n, who: PROV[p].n,
@@ -123,7 +126,7 @@ function connApp() {
 var seedMail0 = seedMail;
 seedMail = function () {
   seedMail0(); ensureAccounts();
-  if (S.mail.some(function (m) { return m.acc; })) return;
+  if (S.real || S.mail.some(function (m) { return m.acc; })) return;
   S.mail.forEach(function (m) { m.acc = /privat|winkler/i.test(m.addr + m.from) ? 'm2' : 'm1'; });
   var d = function (n, h) { var x = addDays(-n); x.setHours(h, 40, 0, 0); return x.getTime(); };
   S.mail.push(

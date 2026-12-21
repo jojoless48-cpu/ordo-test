@@ -215,3 +215,20 @@ body.resizing, body.resizing * { user-select: none !important; }
 .hist button:disabled { opacity: .35; cursor: default; }
 .hist svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 720px) { .hist { margin-right: 0; } .hist button { width: 32px; height: 32px; } }
+
+/* KI: Vorschläge, eigene Filter, Dichte */
+.ki-row { display: block; padding: 10px 12px; border: 1px solid var(--line, #e5e5e5); border-radius: 12px; margin: 8px 0; }
+.ki-row b { font-weight: 600; }
+.ki-lv { float: right; font-size: 12px; opacity: .7; }
+.ki-warn { border-color: #d9b44a; }
+.ki-block { border-color: #c9524a; }
+.ki-row p { margin: 6px 0 0; }
+.ki-h { margin: 16px 0 4px; font-size: 13px; font-weight: 600; }
+.ki-pr { margin: 4px 0 0 18px; padding: 0; font-size: 13px; opacity: .8; }
+.ki-chips { margin-top: 6px; }
+.ki-chip { display: inline-flex; align-items: center; gap: 2px; padding: 0; }
+.ki-chip > button { background: none; border: 0; font: inherit; color: inherit; padding: 6px 4px 6px 12px; cursor: pointer; }
+.ki-chip > .ki-x { padding: 6px 10px 6px 4px; opacity: .5; }
+.ki-chip > .ki-x:hover { opacity: 1; }
+.dens-kontakte-kompakt .list.big .li { padding-top: 6px; padding-bottom: 6px; }
+.dens-kontakte-luftig .list.big .li { padding-top: 16px; padding-bottom: 16px; }

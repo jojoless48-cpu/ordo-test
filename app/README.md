@@ -22,6 +22,7 @@ Hier entsteht die echte ORDO-App. Die Testversion im Hauptordner bleibt die Vorl
 | `client/src/crypto.ts` | Verschlüsselung (WebCrypto + Argon2id) |
 | `client/src/client.ts` | Client für Web, App und Node: Anmeldung, Flächen, Sync |
 | `web/src/main.ts`, `bridge.ts` | Web-App: Anmeldung, Wiederherstellung, ORDO-Oberfläche mit verschlüsseltem Sync |
+| `ai/` | KI: Aktionen, Grundsatz-Prüfung, austauschbares Modell (OpenAI-kompatibel: llama.cpp, vLLM, Ollama), Regel-KI ohne Modell. `npm run build:ki` baut daraus `../ordo/ki-core.js` |
 | `web/build.mjs` | baut `web/public` aus der ORDO-Oberfläche (Hauptordner) und dem Sync |
 | `tests/` | automatische Tests (`npm test`, Browser-Test `npm run test:web`) |
 

@@ -6,11 +6,12 @@
   "description": "ORDO – echte App: Server, Ende-zu-Ende-verschlüsselte Daten, Sync",
   "scripts": {
     "dev": "tsx watch server/src/main.ts",
-    "build:web": "node web/build.mjs",
+    "build:web": "node ai/build-core.mjs && node web/build.mjs",
     "start": "tsx server/src/main.ts",
     "test": "vitest run",
     "test:web": "npm run build:web && tsx tests/e2e-web.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:ki": "node ai/build-core.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
