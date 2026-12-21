@@ -1,0 +1,30 @@
+{
+  "name": "ordo-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ORDO – echte App: Server, Ende-zu-Ende-verschlüsselte Daten, Sync",
+  "scripts": {
+    "dev": "tsx watch server/src/main.ts",
+    "start": "tsx server/src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@fastify/websocket": "^11.3.8",
+    "fastify": "^5.12.10",
+    "hash-wasm": "^4.13.0",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "ws": "^8.23.4"
+  }
+}

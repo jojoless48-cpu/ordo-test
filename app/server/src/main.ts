@@ -1,0 +1,15 @@
+/* Startet den ORDO-Server.
+   DATABASE_URL gesetzt → PostgreSQL, sonst eingebettetes Postgres (PGlite) im Ordner ./data.
+   ORDO_SECRET muss in Produktion gesetzt sein (zufällige 32+ Zeichen). */
+import { buildApp } from './app.js';
+import { openPglite, openPostgres } from './db.js';
+
+const port = Number(process.env.PORT ?? 8780);
+const secret = process.env.ORDO_SECRET ?? '';
+if (process.env.NODE_ENV === 'production' && secret.length < 32) {
+  console.error('ORDO_SECRET fehlt oder ist zu kurz (mindestens 32 Zeichen).');
+  process.exit(1);
+}
+const db = process.env.DATABASE_URL ? await openPostgres(process.env.DATABASE_URL) : await openPglite(process.env.ORDO_DATA ?? './data');
+const app = await buildApp({ db, serverSecret: secret || 'nur-fuer-entwicklung-nicht-in-produktion', logger: true });
+await app.listen({ port, host: process.env.HOST ?? '127.0.0.1' });
