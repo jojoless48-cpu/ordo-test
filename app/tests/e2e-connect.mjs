@@ -39,12 +39,23 @@ ms.get('/v1.0/me/contacts', async (req, rep) => {
 });
 ms.get('/v1.0/me/calendarview', async (req, rep) => auth(req, rep) && { value: [{ id: 'e1', subject: 'Angebot besprechen', start: { dateTime: new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T10:30:00' }, end: { dateTime: 'x T11:00:00' }, isAllDay: false, attendees: [{ emailAddress: { name: 'Erika Muster' } }] }] });
 ms.get('/v1.0/me/mailFolders/inbox/messages', async (req, rep) => auth(req, rep) && { value: [{ id: 'm1', subject: 'Rückfrage Angebot', from: { emailAddress: { name: 'Erika Muster', address: 'erika@muster.example' } }, receivedDateTime: new Date().toISOString(), isRead: false, body: { content: 'Hallo, kurze Rückfrage.' } }] });
+/* nachgebautes Google (Token-Verfahren, Kontakte über zwei Seiten, Kalender) */
+const gAuth = (req, rep) => { if (req.headers.authorization !== 'Bearer G-ZUGANG-456') { rep.code(401).send({}); return false; } return true; };
+ms.get('/g/auth', async (req, rep) => { const q = req.query; if (q.client_id !== 'g-client' || q.response_type !== 'token') return rep.code(400).send('bad'); return rep.redirect(q.redirect_uri + '#access_token=G-ZUGANG-456&token_type=Bearer&expires_in=3599&state=' + encodeURIComponent(q.state)); });
+ms.get('/g/userinfo', async (req, rep) => gAuth(req, rep) && { email: 'du@gmail.example' });
+ms.get('/g/people/v1/people/me/connections', async (req, rep) => gAuth(req, rep) && (req.query.pageToken === 'p2'
+  ? { connections: [{ resourceName: 'people/c3', names: [{ displayName: 'Mia Google' }], emailAddresses: [{ value: 'mia@gmail.example' }] }] }
+  : { connections: [{ resourceName: 'people/c1', names: [{ displayName: 'Tom Google' }], organizations: [{ name: 'Tom AG', title: 'Chef' }], phoneNumbers: [{ value: '+49 151 9' }] }], nextPageToken: 'p2' }));
+ms.get('/g/cal/calendars/primary/events', async (req, rep) => gAuth(req, rep) && { items: [
+  { id: 'ge1', status: 'confirmed', summary: 'Zahnarzt', start: { dateTime: new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10) + 'T08:15:00+01:00' }, end: { dateTime: new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10) + 'T09:00:00+01:00' } },
+  { id: 'ge2', status: 'confirmed', summary: 'Urlaub', start: { date: '2027-01-05' }, end: { date: '2027-01-10' } },
+  { id: 'ge3', status: 'cancelled', summary: 'Abgesagt', start: { date: '2027-01-02' } }] });
 await ms.listen({ port: 0, host: '127.0.0.1' });
 const MSU = 'http://127.0.0.1:' + ms.server.address().port;
 
 /* ---- ORDO ---- */
 const db = await openPglite();
-const app = await buildApp({ db, serverSecret: 'e2e-secret-e2e-secret-e2e-secret', providers: { microsoft: { clientId: 'test-client', authority: MSU + '/common', api: MSU + '/v1.0' } } });
+const app = await buildApp({ db, serverSecret: 'e2e-secret-e2e-secret-e2e-secret', providers: { microsoft: { clientId: 'test-client', authority: MSU + '/common', api: MSU + '/v1.0' }, google: { clientId: 'g-client', auth: MSU + '/g/auth', people: MSU + '/g/people', calendar: MSU + '/g/cal', userinfo: MSU + '/g/userinfo' } } });
 await app.listen({ port: 0, host: '127.0.0.1' });
 const U = 'http://127.0.0.1:' + app.server.address().port;
 const b = await chromium.launch(); const errs = [];
@@ -58,7 +69,7 @@ if (await A.isVisible('#tourSkip')) await A.click('#tourSkip');
 async function connect(cat, prov) {
   await A.evaluate(([c, p]) => window.ordoConnect(c, p), [cat, prov]);
   await A.waitForSelector('#gate:not([hidden])');
-  ok(/Microsoft/.test(await A.textContent('#gateBody')), 'Schleuse zeigt vorher, was ' + prov + ' bekommt');
+  ok(/Microsoft|Google/.test(await A.textContent('#gateBody')), 'Schleuse zeigt vorher, was ' + prov + ' bekommt');
   const [pop] = await Promise.all([ctx.waitForEvent('page'), A.click('#gateYes')]);
   await pop.waitForEvent('close', { timeout: 10000 }).catch(() => {});
 }
@@ -78,9 +89,20 @@ ok(await A.evaluate(() => S.contacts.length === 2 && S.events.length === 1 && S.
 // Mail-App zeigt das echte Konto
 await A.evaluate(() => openApp('mail')); await A.waitForTimeout(400);
 ok(/Rückfrage Angebot/.test(await A.textContent('#appview')), 'Mail-App zeigt die echte Mail');
+// Google
+await connect('kontakte', 'gcon');
+ok(await A.waitForFunction(() => S.contacts.filter((c) => c.where === 'Google').length === 2, null, { timeout: 10000 }).then(() => true, () => false), 'Google-Kontakte eingelesen (2, über zwei Seiten)');
+ok(await A.evaluate(() => { const t = S.contacts.find((c) => c.name === 'Tom Google'); return t && t.firm === 'Tom AG' && t.role === 'Chef' && t.phone === '+49 151 9'; }), 'Google-Kontaktfelder richtig');
+await connect('kalender', 'gcal');
+ok(await A.waitForFunction(() => S.events.some((e) => e.t === 'Zahnarzt' && e.time === '08:15' && e.end === '09:00') && S.events.some((e) => e.t === 'Urlaub' && e.day === '2027-01-05' && e.time === '') && !S.events.some((e) => e.t === 'Abgesagt'), null, { timeout: 10000 }).then(() => true, () => false), 'Google-Termine: Uhrzeit, ganztägig, Abgesagtes weggelassen');
+await A.evaluate(() => window.ordoConnect('mail', 'gmail')); await A.waitForTimeout(300);
+ok(/Gmail kommt später/.test(await A.textContent('#toastText')), 'Gmail: ehrlicher Hinweis statt Scheinverbindung');
+await A.evaluate(() => { const a = S.accounts.find((x) => x.prov === 'gcal'); S.secrets[a.id].exp = Date.now() - 1000; });
+await A.evaluate(() => window.ordoSyncNow()); await A.waitForTimeout(600);
+ok(/neu verbinden/.test(await A.textContent('#toastText')) && await A.evaluate(() => S.events.some((e) => e.t === 'Zahnarzt')), 'Abgelaufener Google-Zugang: Bitte um neue Anmeldung, Daten bleiben');
 await A.waitForTimeout(2500);
 const dump = JSON.stringify(await db.query('SELECT * FROM items'));
-ok(dump.length > 1000 && !dump.includes('GEHEIMER-ZUGANG') && !dump.includes('Erika') && !dump.includes('Rückfrage'), 'ORDO-Server speichert Zugang und Daten nur verschlüsselt');
+ok(dump.length > 1000 && !dump.includes('GEHEIMER-ZUGANG') && !dump.includes('G-ZUGANG') && !dump.includes('Erika') && !dump.includes('Zahnarzt') && !dump.includes('Rückfrage'), 'ORDO-Server speichert Zugang und Daten nur verschlüsselt');
 console.log('ERRS', errs); console.log('FAILS', fails);
 await b.close(); await app.close(); await ms.close(); await db.close();
 process.exit(fails ? 1 : 0);

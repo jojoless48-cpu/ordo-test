@@ -20,7 +20,7 @@ const EMAIL = z.string().trim().toLowerCase().email().max(254);
 export interface IceOptions { stun?: string[]; turn?: string[]; turnSecret?: string; ttlSeconds?: number }
 /* Verbindungen zu Anbietern: nur öffentliche Kennungen. Die Anmeldung beim Anbieter läuft direkt im Browser (PKCE),
    Zugangsschlüssel des Anbieters erreichen den ORDO-Server nie unverschlüsselt. */
-export interface ProviderOptions { microsoft?: { clientId: string; authority?: string; api?: string } }
+export interface ProviderOptions { microsoft?: { clientId: string; authority?: string; api?: string }; google?: { clientId: string; auth?: string; people?: string; calendar?: string; userinfo?: string } }
 export interface AppOptions { db: Db; serverSecret: string; logger?: boolean; now?: () => number; ice?: IceOptions; providers?: ProviderOptions }
 
 type Sock = { send: (s: string) => void; readyState: number };

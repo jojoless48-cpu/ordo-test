@@ -22,6 +22,7 @@ services:
       ORDO_DOMAIN: ${ORDO_DOMAIN:-}
       ORDO_TURN_SECRET: ${TURN_SECRET:-}
       ORDO_MS_CLIENT_ID: ${ORDO_MS_CLIENT_ID:-}
+      ORDO_GOOGLE_CLIENT_ID: ${ORDO_GOOGLE_CLIENT_ID:-}
     ports: [ "127.0.0.1:8780:8780" ]
   turn:
     # Reicht nur verschlüsselte Anruf-Pakete weiter, kann sie nicht lesen. Zugang nur mit kurzlebigen Schlüsseln vom ORDO-Server.

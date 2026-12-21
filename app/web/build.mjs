@@ -19,8 +19,9 @@ html = html.replace('</body>', `  <script>window.ORDO_SCRIPTS = ${JSON.stringify
 writeFileSync(join(out, 'index.html'), html);
 /* Rücksprung nach der Anmeldung beim Anbieter: gibt Code und state an ORDO zurück und schließt sich */
 writeFileSync(join(out, 'oauth.html'), `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>ORDO · Anmeldung</title><meta name="referrer" content="no-referrer"></head><body style="font:15px system-ui;padding:24px">Anmeldung abgeschlossen. Dieses Fenster schließt sich.<script>
-var q = new URLSearchParams(location.search);
-if (window.opener) window.opener.postMessage({ type: 'ordo-oauth', code: q.get('code'), state: q.get('state'), error: q.get('error') }, location.origin);
+var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+var g = function (k) { return q.get(k) || h.get(k); };
+if (window.opener) window.opener.postMessage({ type: 'ordo-oauth', code: g('code'), access_token: h.get('access_token'), expires_in: h.get('expires_in'), state: g('state'), error: g('error') }, location.origin);
 history.replaceState(null, '', location.pathname); setTimeout(function () { window.close(); }, 300);
 </script></body></html>`);
 

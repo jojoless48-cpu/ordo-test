@@ -64,6 +64,13 @@ Tests: `npm run test:call` (Signale, echte Verbindung mit Testkamera, Oberfläch
 3. API-Berechtigungen (delegiert): `User.Read`, `Mail.Read`, `Calendars.Read`, `Contacts.Read`, `offline_access`.
 4. Anwendungs-ID (Client-ID) als `ORDO_MS_CLIENT_ID` setzen. Kein geheimer Schlüssel nötig und keiner erwünscht.
 
-Google (Gmail, Kalender, Kontakte) folgt. Wichtig für die Planung: Gmail-Leserechte gelten bei Google als „eingeschränkt“; für eine öffentliche App verlangt Google dafür eine kostenpflichtige Sicherheitsprüfung. Kalender und Kontakte sind einfacher.
+## Verbindungen einrichten (Google Kalender und Kontakte)
+
+1. https://console.cloud.google.com → neues Projekt → „Google Calendar API“ und „People API“ aktivieren.
+2. OAuth-Zustimmungsbildschirm: extern, App-Name ORDO, Bereiche `calendar.readonly` und `contacts.readonly` (beide „sensibel“, nicht „eingeschränkt“: Google prüft die App kurz, ohne kostenpflichtiges Gutachten). Bis zur Prüfung funktionieren bis zu 100 Testnutzer.
+3. Anmeldedaten → OAuth-Client-ID → Webanwendung; autorisierter JavaScript-Ursprung `https://<deine-domain>`, Weiterleitungs-URI `https://<deine-domain>/oauth.html`.
+4. Client-ID als `ORDO_GOOGLE_CLIENT_ID` setzen. Den geheimen Schlüssel braucht ORDO nicht.
+
+Google-Zugänge gelten im reinen Browser-Verfahren etwa eine Stunde. Danach bittet ORDO beim nächsten Abgleich um eine kurze neue Anmeldung; die Daten bleiben. Dauerhafter Abgleich ohne erneutes Anmelden geht nur über den Server und kommt, wenn ihr das wollt. Gmail: Leserechte gelten bei Google als „eingeschränkt“; für eine öffentliche App verlangt Google dafür eine kostenpflichtige Sicherheitsprüfung. Kalender und Kontakte sind einfacher.
 
 Test: `npm run test:connect` (gegen einen nachgebauten Microsoft-Server: Anmeldung mit PKCE, Kontakte über mehrere Seiten, Termine, Mails, erneuter Abgleich ohne Doppelte, Zugang nur verschlüsselt beim ORDO-Server).

@@ -21,6 +21,10 @@ const ice = {
   turnSecret: process.env.ORDO_TURN_SECRET || undefined,
 };
 /* Verbindungen: ORDO_MS_CLIENT_ID = Anwendungs-ID aus Microsoft Entra (Typ „Single-Page-Anwendung“, Umleitung https://<domain>/oauth.html) */
-const providers = process.env.ORDO_MS_CLIENT_ID ? { microsoft: { clientId: process.env.ORDO_MS_CLIENT_ID } } : {};
+/* ORDO_GOOGLE_CLIENT_ID = OAuth-Client-ID aus der Google Cloud Console (Typ „Webanwendung“, Weiterleitung https://<domain>/oauth.html) */
+const providers = {
+  ...(process.env.ORDO_MS_CLIENT_ID ? { microsoft: { clientId: process.env.ORDO_MS_CLIENT_ID } } : {}),
+  ...(process.env.ORDO_GOOGLE_CLIENT_ID ? { google: { clientId: process.env.ORDO_GOOGLE_CLIENT_ID } } : {}),
+};
 const app = await buildApp({ db, serverSecret: secret || 'nur-fuer-entwicklung-nicht-in-produktion', logger: true, ice, providers });
 await app.listen({ port, host: process.env.HOST ?? '127.0.0.1' });
