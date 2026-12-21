@@ -1,6 +1,9 @@
 /* ORDO Web-App: Anmeldung, Wiederherstellung, dann die ORDO-Oberfläche mit Ende-zu-Ende-verschlüsseltem Sync. */
 import { OrdoClient, OrdoError, SpaceSync } from '../../client/src/client.js';
 import { split, join, type Piece } from './bridge.js';
+import { Calls } from './calls.js';
+let calls: Calls | null = null;
+async function onEvent(ev: { type: string; space?: string; version?: number }) { calls?.route(ev); if (ev.type === 'changed') await pullRemote(false, ev.version); }
 
 declare global { interface Window { ORDO_SCRIPTS: string[]; S: Record<string, unknown>; [k: string]: unknown } }
 
@@ -89,12 +92,13 @@ async function start() {
     online = false; setStatus('Offline – Änderungen bleiben auf diesem Gerät', false);
   }
   await loadOrdo(key);
+  calls = new Calls(client);
   hookUi();
   // Was der Server schon hat, gilt als gesendet; alles andere (neues Konto, Offline-Änderungen) wird jetzt hochgeladen
   lastSent = serverState();
   if (!online) return retryLater();
   await push();
-  client.connect(async (ev) => { if (ev.type === 'changed') await pullRemote(false, ev.version); });
+  client.connect(onEvent);
 }
 
 function loadOrdo(key: string): Promise<void> {
@@ -148,7 +152,7 @@ function retryLater() {
     try {
       if (!sync) { const sp = await client.personalSpace(); sync = new SpaceSync<Piece>(client, sp.id); }
       await sync.pull(); if (!lastSent.size) lastSent = serverState(); await push();
-      client.connect(async (ev) => { if (ev.type === 'changed') await pullRemote(false, ev.version); });
+      client.connect(onEvent);
     } catch { retryLater(); }
   }, 10_000);
 }
@@ -183,11 +187,12 @@ function hookUi() {
   w.save = function (n?: boolean) { orig(n); schedulePush(); };
   const m = document.querySelector('#meMenu');
   if (m) {
-    m.insertAdjacentHTML('afterbegin', `<div class="og-me"><b>${esc(client.name)}</b><small>${esc(client.email)} · verschlüsselt</small></div><button type="button" data-ogm="pw">Passwort ändern …</button><button type="button" data-ogm="out">Abmelden</button><hr>`);
+    m.insertAdjacentHTML('afterbegin', `<div class="og-me"><b>${esc(client.name)}</b><small>${esc(client.email)} · verschlüsselt</small></div><button type="button" data-ogm="people">Personen &amp; Anrufe …</button><button type="button" data-ogm="pw">Passwort ändern …</button><button type="button" data-ogm="out">Abmelden</button><hr>`);
     m.addEventListener('click', async (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ogm]'); if (!b) return;
       e.stopPropagation(); (m as HTMLElement).hidden = true;
-      if (b.dataset.ogm === 'out') { await push(); await client.logout().catch(() => {}); await dropSession(); location.reload(); }
+      if (b.dataset.ogm === 'people') void calls?.people();
+      if (b.dataset.ogm === 'out') { await calls?.end(); await push(); await client.logout().catch(() => {}); await dropSession(); location.reload(); }
       if (b.dataset.ogm === 'pw') changePw();
     }, true);
   }

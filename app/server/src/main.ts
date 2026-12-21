@@ -11,5 +11,8 @@ if (process.env.NODE_ENV === 'production' && secret.length < 32) {
   process.exit(1);
 }
 const db = process.env.DATABASE_URL ? await openPostgres(process.env.DATABASE_URL) : await openPglite(process.env.ORDO_DATA ?? './data');
-const app = await buildApp({ db, serverSecret: secret || 'nur-fuer-entwicklung-nicht-in-produktion', logger: true });
+/* Anrufe: ORDO_STUN / ORDO_TURN = Adressen mit Komma getrennt, ORDO_TURN_SECRET = static-auth-secret von coturn */
+const list = (v?: string) => (v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+const ice = { stun: list(process.env.ORDO_STUN), turn: list(process.env.ORDO_TURN), turnSecret: process.env.ORDO_TURN_SECRET };
+const app = await buildApp({ db, serverSecret: secret || 'nur-fuer-entwicklung-nicht-in-produktion', logger: true, ice });
 await app.listen({ port, host: process.env.HOST ?? '127.0.0.1' });

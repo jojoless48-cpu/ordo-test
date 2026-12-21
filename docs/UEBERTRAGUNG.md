@@ -21,6 +21,25 @@ Datenmodell der Testversion (Kurzform, alles in einem Zustand `S`):
 
 ---
 
+## Lauf 21.12.2026: Eigenes Anrufsystem (app/client/src/call.ts, app/web/src/calls.ts) – nur echte App
+
+Schon die echte Umsetzung; die Testversion behält ihre simulierten Anrufe (call.js), bis die echte App sie ablöst.
+
+- Medien: WebRTC direkt Gerät ↔ Gerät, DTLS-SRTP. Der ORDO-Server ist nie im Medienweg. TURN (coturn) reicht nur verschlüsselte Pakete weiter.
+- Verbindungsaufbau („Signale“: ring, accept, decline, desc, cand, bye) ist mit dem Schlüssel der gemeinsamen Fläche verschlüsselt (AES-GCM, AAD `signal:<Fläche>:<von>:<an>`, Zeitstempel ±2 min, Einmal-Nummer gegen Wiederholung).
+  Der Server leitet nur zwischen zwei Mitgliedern derselben Fläche weiter (Prüfung in der Datenbank, Mengenbegrenzung pro Verbindung) und sieht keinen Inhalt.
+  Weil auch die DTLS-Fingerabdrücke in den verschlüsselten Signalen stecken, kann sich der Server nicht dazwischenschalten.
+- Sicherheitscode: 3 Zahlenpaare aus beiden DTLS-Fingerabdrücken, auf beiden Seiten gleich. Zum Vergleichen am Telefon.
+- Sicherheitsnummer pro Person (Fingerabdruck des öffentlichen Schlüssels) in „Personen“: einmal vergleichen, dann ist klar, dass die Einladung an die richtige Person ging.
+- Oberfläche (Menü oben rechts → „Personen & Anrufe …“): eigene Sicherheitsnummer, Person per E-Mail einladen (legt beim ersten Mal eine Team-Fläche „Team“ an), Liste mit „Video“ / „Anruf“.
+  Eingehend: „X ruft an“ mit Annehmen / Nur Ton / Ablehnen. Im Anruf: Video groß, eigenes Bild klein, Mikro, Kamera, Auflegen, Status und Sicherheitscode. Keine Antwort nach 45 s → beendet. Läuft schon ein Anruf, wird ein zweiter automatisch abgelehnt.
+- Gruppen: jeder mit jedem, sinnvoll bis etwa 6 Personen. Für größere Runden später ein Verteiler (SFU) mit zusätzlicher Ende-zu-Ende-Verschlüsselung der Medien.
+- Noch offen: Anrufe aus Kontakte/Telefon-App heraus starten (dort sind es noch die simulierten), Bildschirm teilen im echten Anruf, Anrufliste.
+
+Tests: `app/tests/call.test.ts` (nur Mitglieder, verschlüsselt, Manipulation, Wiederholung, Außenstehende selbst mit gestohlenem Schlüssel, TURN-Zugang), `app/tests/e2e-call.mjs` (echte WebRTC-Verbindung mit Testkamera), `app/tests/e2e-call-ui.mjs` (Oberfläche Ende zu Ende).
+
+---
+
 ## Lauf 21.12.2026: KI, die die App selbst anpasst (app/ai, ordo/ki-core.js, ordo/ki.js)
 
 Diese Funktion ist **schon die echte**: Der Kern liegt in `app/ai/` (TypeScript, getestet) und wird für die Testversion

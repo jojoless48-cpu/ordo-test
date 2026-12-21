@@ -7,7 +7,7 @@ export interface Item<T = unknown> { id: string; version: number; deleted: boole
 export interface PushResult { version: number; accepted: { id: string; version: number }[]; conflicts: { id: string; version: number }[] }
 export class OrdoError extends Error { constructor(public status: number, public code: string) { super(code); } }
 
-type WS = { onmessage: ((e: { data: unknown }) => void) | null; onclose: (() => void) | null; close: () => void };
+type WS = { onmessage: ((e: { data: unknown }) => void) | null; onclose: (() => void) | null; close: () => void; send?: (s: string) => void; readyState?: number };
 
 export class OrdoClient {
   token: string | null = null;
@@ -163,6 +163,29 @@ export class OrdoClient {
     const ws = new W(url); this.ws = ws;
     ws.onmessage = (e) => { try { onEvent(JSON.parse(String(e.data))); } catch { /* ungültige Nachricht ignorieren */ } };
     return () => ws.close();
+  }
+
+  /* ---------- Anruf-Signale (Ende-zu-Ende verschlüsselt mit dem Flächen-Schlüssel) ---------- */
+  private seenSignals = new Map<string, number>();
+  async sendSignal(spaceId: string, to: string, data: unknown): Promise<void> {
+    const sp = await this.space(spaceId), me = this.need(this.userId);
+    const ct = await C.sealJson(sp.key, { d: data, t: Date.now(), n: C.randomId() }, 'signal:' + spaceId + ':' + me + ':' + to);
+    if (!this.ws?.send || this.ws.readyState !== 1) throw new OrdoError(503, 'offline');
+    this.ws.send(JSON.stringify({ type: 'signal', space: spaceId, to, ct }));
+  }
+  /* Entschlüsselt ein Signal. Wirft bei Manipulation, falschem Absender, alten oder doppelten Nachrichten. */
+  async openSignal(e: { space: string; from: string; ct: string }): Promise<unknown> {
+    const sp = await this.space(e.space), me = this.need(this.userId);
+    const x = await C.openJson<{ d: unknown; t: number; n: string }>(sp.key, e.ct, 'signal:' + e.space + ':' + e.from + ':' + me);
+    const age = Date.now() - x.t;
+    if (age > 120_000 || age < -30_000) throw new OrdoError(400, 'signal_stale');
+    if (this.seenSignals.has(x.n)) throw new OrdoError(400, 'signal_replay');
+    this.seenSignals.set(x.n, x.t);
+    if (this.seenSignals.size > 5000) for (const [n, t] of this.seenSignals) if (Date.now() - t > 120_000) this.seenSignals.delete(n);
+    return x.d;
+  }
+  async iceServers(): Promise<{ urls: string[]; username?: string; credential?: string }[]> {
+    return (await this.call<{ iceServers: { urls: string[]; username?: string; credential?: string }[] }>('GET', '/api/call/ice')).iceServers;
   }
 
   private async space(id: string): Promise<Space> {

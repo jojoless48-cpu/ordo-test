@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:web": "npm run build:web && tsx tests/e2e-web.mjs",
     "typecheck": "tsc --noEmit",
-    "build:ki": "node ai/build-core.mjs"
+    "build:ki": "node ai/build-core.mjs",
+    "test:call": "tsx tests/e2e-call.mjs && npm run build:web && tsx tests/e2e-call-ui.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

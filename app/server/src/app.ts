@@ -16,7 +16,9 @@ const B64 = z.string().max(200_000).regex(/^[A-Za-z0-9+/=_-]*$/);
 const ID = z.string().regex(/^[A-Za-z0-9_-]{8,64}$/);
 const EMAIL = z.string().trim().toLowerCase().email().max(254);
 
-export interface AppOptions { db: Db; serverSecret: string; logger?: boolean; now?: () => number }
+/* Anruf-Netz: STUN für direkte Verbindungen, optional eigener TURN-Server (coturn, „use-auth-secret“), der nur verschlüsselte Pakete weiterreicht */
+export interface IceOptions { stun?: string[]; turn?: string[]; turnSecret?: string; ttlSeconds?: number }
+export interface AppOptions { db: Db; serverSecret: string; logger?: boolean; now?: () => number; ice?: IceOptions }
 
 type Sock = { send: (s: string) => void; readyState: number };
 
@@ -279,14 +281,41 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     return out;
   });
 
-  /* Echtzeit-Kanal: meldet nur „Fläche x hat sich geändert“, nie Inhalte. */
+  /* Anrufe: Verbindungsdaten für WebRTC. TURN-Zugang ist kurzlebig und an den Nutzer gebunden. */
+  app.get('/api/call/ice', async (req) => {
+    const s = { userId: uid(req) };
+    const ice = opts.ice ?? {}, out: { urls: string[]; username?: string; credential?: string }[] = [];
+    if (ice.stun?.length) out.push({ urls: ice.stun });
+    if (ice.turn?.length && ice.turnSecret) {
+      const username = Math.floor(now() / 1000 + (ice.ttlSeconds ?? 3600)) + ':' + s.userId;
+      out.push({ urls: ice.turn, username, credential: createHmac('sha1', ice.turnSecret).update(username).digest('base64') });
+    }
+    return { iceServers: out };
+  });
+
+  /* Echtzeit-Kanal: meldet nur „Fläche x hat sich geändert“, nie Inhalte.
+     Außerdem Anruf-Signale: Ende-zu-Ende verschlüsselt mit dem Schlüssel der Fläche. Der Server sieht nur
+     „Nutzer A schickt Nutzer B in Fläche X ein Signal“ und leitet es nur zwischen Mitgliedern derselben Fläche weiter. */
   app.get('/api/ws', { websocket: true }, async (sock, req) => {
     const s = await session(req);
     if (!s) { sock.close(4401, 'no_session'); return; }
     const set = sockets.get(s.userId) ?? new Set<Sock>();
     set.add(sock as unknown as Sock); sockets.set(s.userId, set);
     sock.on('close', () => { set.delete(sock as unknown as Sock); if (!set.size) sockets.delete(s.userId); });
-    sock.send(JSON.stringify({ type: 'hello' }));
+    let budget = 200, last = now();
+    sock.on('message', async (raw: unknown) => {
+      const t = now(); budget = Math.min(200, budget + ((t - last) / 1000) * 40); last = t;
+      if (budget < 1) return; budget--;
+      let m: { type?: unknown; space?: unknown; to?: unknown; ct?: unknown };
+      try { m = JSON.parse(String(raw)); } catch { return; }
+      if (m.type !== 'signal' || typeof m.space !== 'string' || typeof m.to !== 'string' || typeof m.ct !== 'string') return;
+      if (m.space.length > 64 || m.to.length > 64 || m.ct.length > 65536 || m.to === s.userId) return;
+      const rows = await db.query<{ user_id: string }>('SELECT user_id FROM members WHERE space_id = $1 AND user_id IN ($2, $3)', [m.space, s.userId, m.to]);
+      if (rows.length !== 2) return;
+      const msg = JSON.stringify({ type: 'signal', space: m.space, from: s.userId, ct: m.ct });
+      for (const r of sockets.get(m.to) ?? []) if (r.readyState === 1) r.send(msg);
+    });
+    sock.send(JSON.stringify({ type: 'hello', userId: s.userId }));
   });
 
   app.setErrorHandler((err, _req, reply) => {

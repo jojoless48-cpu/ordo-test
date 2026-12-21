@@ -20,6 +20,7 @@ Hier entsteht die echte ORDO-App. Die Testversion im Hauptordner bleibt die Vorl
 | `server/src/app.ts` | API: Konten, Flächen, Mitglieder, Objekte, Echtzeit |
 | `server/src/db.ts`, `schema.sql` | PostgreSQL (Produktion) oder PGlite (Entwicklung/Tests) |
 | `client/src/crypto.ts` | Verschlüsselung (WebCrypto + Argon2id) |
+| `client/src/call.ts`, `web/src/calls.ts` | Eigenes Anrufsystem: WebRTC direkt von Gerät zu Gerät, Verbindungsaufbau Ende-zu-Ende verschlüsselt, Sicherheitscode; Oberfläche „Personen & Anrufe“ |
 | `client/src/client.ts` | Client für Web, App und Node: Anmeldung, Flächen, Sync |
 | `web/src/main.ts`, `bridge.ts` | Web-App: Anmeldung, Wiederherstellung, ORDO-Oberfläche mit verschlüsseltem Sync |
 | `ai/` | KI: Aktionen, Grundsatz-Prüfung, austauschbares Modell (OpenAI-kompatibel: llama.cpp, vLLM, Ollama), Regel-KI ohne Modell. `npm run build:ki` baut daraus `../ordo/ki-core.js` |
@@ -42,3 +43,14 @@ npm run dev       # Server + Web-App auf http://127.0.0.1:8780, Daten in ./data
 2. `ORDO_SECRET=$(openssl rand -base64 48) POSTGRES_PASSWORD=$(openssl rand -base64 24) docker compose up -d`
 3. Davor Caddy als HTTPS-Proxy: `ordo.deine-domain.de { reverse_proxy 127.0.0.1:8780 }`
 4. Backups der Datenbank einrichten. Inhalte sind verschlüsselt, Zugangsdaten und Rechte aber nicht.
+
+## Anrufe im Betrieb
+
+Ton und Bild laufen direkt zwischen den Geräten. In vielen Firmen- und Mobilfunknetzen braucht es dafür einen TURN-Server,
+der die (verschlüsselten, für ihn unlesbaren) Pakete weiterreicht. Empfehlung: coturn auf demselben Server.
+
+- coturn: `use-auth-secret`, `static-auth-secret=<geheim>`, `realm=ordo.deine-domain.de`, Ports 3478 (UDP/TCP) und 5349 (TLS) öffnen.
+- ORDO: `ORDO_STUN=stun:ordo.deine-domain.de:3478`, `ORDO_TURN=turn:ordo.deine-domain.de:3478?transport=udp,turns:ordo.deine-domain.de:5349?transport=tcp`, `ORDO_TURN_SECRET=<geheim>`.
+- Ohne TURN funktionieren Anrufe im selben Netz und bei den meisten Heimanschlüssen, aber nicht überall.
+
+Tests: `npm run test:call` (Signale, echte Verbindung mit Testkamera, Oberfläche: einladen, anrufen, annehmen, ablehnen, auflegen).
