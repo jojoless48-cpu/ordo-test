@@ -1,0 +1,25 @@
+/* ORDO Gestaltung: kühles Papier, Tinte, und EIN roter Faden. Rot gehört nur dem Faden (jetzt, verbunden, wichtig als Nächstes). */
+:root {
+  color-scheme: light;
+  --grund: #EEF0F1; --blatt: #FFFFFF; --blatt-2: #F7F8F8;
+  --tinte: #14191F; --tinte-2: #55606B; --tinte-3: #6B7680; --linie: #DDE1E4;
+  --faden: #D43A26; --faden-weich: #F3D5CF;
+  --warnung: #7A5200;
+  --butter: #F6E9BD; --salbei: #D3E0CF; --himmel: #CFDEEB; --rose: #F1D6CF; --flieder: #DCD5EA;
+  --r-s: 8px; --r-m: 14px; --r-l: 22px;
+  --schatten: 0 1px 1px rgb(20 25 31 / .05), 0 6px 18px -8px rgb(20 25 31 / .16);
+  --schatten-hoch: 0 2px 3px rgb(20 25 31 / .06), 0 24px 48px -16px rgb(20 25 31 / .28);
+  /* Bewegung: wie Papier und Schnur, nie wie Gummi. kurz = Antwort auf einen Finger, mittel = etwas kommt/geht, lang = Ortswechsel */
+  --kurz: 120ms; --mittel: 260ms; --lang: 420ms;
+  --sanft: cubic-bezier(.2, .7, .2, 1); --legen: cubic-bezier(.16, 1, .3, 1);
+  --schrift: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+:root[data-dark='1'] {
+  color-scheme: dark;
+  --grund: #101417; --blatt: #1A2025; --blatt-2: #151A1E;
+  --tinte: #ECEFF1; --tinte-2: #A6B0B9; --tinte-3: #8C97A1; --linie: #2B333A;
+  --faden: #F0634D; --faden-weich: #4A2620; --warnung: #E3B65C;
+  --butter: #4A4225; --salbei: #2F4031; --himmel: #293C4C; --rose: #4B312C; --flieder: #3A3450;
+  --schatten: 0 1px 1px rgb(0 0 0 / .3), 0 6px 18px -8px rgb(0 0 0 / .5); --schatten-hoch: 0 24px 48px -16px rgb(0 0 0 / .7);
+}
+@media (prefers-reduced-motion: reduce) { :root { --kurz: 1ms; --mittel: 1ms; --lang: 1ms; } }
