@@ -9,6 +9,7 @@ const ERFOLG: Record<string, [string, string]> = {
 // ANNAHME (vom Auftraggeber zu bestätigen), Text steht in index.html unter dem Formular:
 // Das E-Mail-Abo ist jederzeit kündbar. Die 3 Gratismonate enden automatisch, wenn man nichts tut; keine automatische Verlängerung.
 export function formular() {
+  if (!document.getElementById('formular')) return; // Versand noch nicht eingerichtet
   const f = $<HTMLFormElement>('formular'), mail = $<HTMLInputElement>('mail'), ja = $<HTMLInputElement>('ja'), knopf = $<HTMLButtonElement>('senden'), m = $('meldung');
   const melde = (art: '' | 'fehler' | 'erfolg', titel = '', text = '') => {
     m.replaceChildren(); m.dataset.art = art; if (!art) return;

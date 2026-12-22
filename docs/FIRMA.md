@@ -6,7 +6,7 @@ produkt (Oberfläche), ki, anruf, sicherheit, website, pruefer (unabhängige Abn
 ## Engpässe, wichtigster zuerst
 1. **TURN fehlt.** In manchen Mobilfunk- und Firmennetzen verbindet sich ein Anruf nur mit Umleitung. Der Actor ist vorbereitet: Geheimnisse `TURN_KEY_ID` und `TURN_KEY_TOKEN` (Cloudflare Realtime) in Base44 setzen.
 2. **Browser-KI noch nie mit echtem Modell gelaufen** (Netz der Bauumgebung sperrt den Download). Braucht einen Versuch auf einem echten Rechner.
-3. **Impressum und Datenschutz** fehlen: davor geht die Website nicht online und der Newsletter sammelt keine Adressen.
+3. **Impressum**: Angaben liegen in `website/rechtliches.json` (absichtlich nicht im öffentlichen Repo). Der Datenschutztext ist nicht anwaltlich geprüft.
 4. **Newsletter-Versand** braucht einen Dienst und eine eigene Domain.
 5. **Konten und Abgleich** brauchen den eigenen Server (Miete, Domain).
 6. **Echte Geräte**: iPhone, Android, Safari, Firefox ungetestet.
