@@ -15,3 +15,6 @@ produkt (Oberfläche), ki, anruf, sicherheit, website, pruefer (unabhängige Abn
 - Am Tisch kann ein Mitglied einen Knoten unter fremdem Namen knüpfen.
 - Ein bösartiger ORDO-Server kann bei Team-Flächen eine falsche Rolle „Besitzer“ behaupten; vor der Freigabe von Konten prüfen (Skript-Befund „rolle-besitzer“).
 - Der eigene Server hält WebSocket-Verbindungen zu unbekannten Pfaden offen.
+
+## Nach jeder Sitzung
+Immer sagen: was neu ist und wo man es ansehen kann (Link und genauer Weg).

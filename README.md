@@ -16,7 +16,7 @@ Der rote Faden durch deinen Tag: Notizen, Listen, Kalender, Kontakte, eine lokal
 Der volle alte Stand liegt im Zweig `voll-2026-12-22`.
 
 ## Veröffentlichen
-Auf Base44 (App-Kennung 6b2aeb0230df19a80ca86a07): in der App `bash bauen.sh grundversion`, danach Checkpoint und Deploy. Das Skript holt den Quelltext von hier, baut und legt ihn nach `public/`.
+Auf Base44 (App-Kennung 6b2aeb0230df19a80ca86a07): in der App `bash bauen.sh main`, danach Checkpoint und Deploy. Das Skript holt den Quelltext von hier, baut und legt ihn nach `public/`.
 
 ## Auf dem eigenen Rechner
 `app/starten.command` (Mac), `app/starten.bat` (Windows) oder `app/starten.sh`. Mehr in `app/README.md`.
