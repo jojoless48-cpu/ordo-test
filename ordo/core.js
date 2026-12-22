@@ -232,7 +232,9 @@ function headingOf(k) {
   t = t.trim();
   return t.length > 28 ? t.slice(0, 27) + '…' : t;
 }
-function eventsOn(d) { var wd = new Date(d + 'T12:00:00').getDay(); return S.events.filter(function (e) { return (!e.rep && e.day === d) || (e.rep === 'd' && e.day <= d) || (e.rep === 'w' && e.wd === wd && e.day <= d); }).sort(function (a, b) { return a.time.localeCompare(b.time); }); }
+/* Findet der wiederkehrende Termin e an Tag d statt? Einfache Grundregel; serien.js ersetzt sie durch seriesHas (Rhythmen, Ausfälle, Ende) */
+function repeatsOn(e, d) { return e.day <= d && (e.rep === 'd' || (e.rep === 'w' && e.wd === new Date(d + 'T12:00:00').getDay())); }
+function eventsOn(d) { return S.events.filter(function (e) { return e.rep ? repeatsOn(e, d) : e.day === d; }).sort(function (a, b) { return a.time.localeCompare(b.time); }); }
 function kw(d) { d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); var n = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - n); var y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return Math.ceil(((d - y) / 864e5 + 1) / 7); }
 function todayEvents() { return eventsOn(isoDay()); }
 function contactList(f) {

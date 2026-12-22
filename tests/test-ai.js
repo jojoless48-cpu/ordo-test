@@ -1,6 +1,8 @@
 const {chromium}=require('playwright');const PORT=process.argv[2]||8771;let fails=0;
 function ok(c,m){console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;}
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+// Feste Uhr (Montag, 4.1.2027, 7 Uhr): „morgen“ ist Dienstag, „Donnerstag“ nie morgen oder übermorgen
+await p.clock.install({time:new Date(2027,0,4,7,0,0)});
 p.on('console',m=>{if(m.type()==='error'&&!/TUNNEL|fonts|Failed to load/.test(m.text()))errs.push(m.text())});
 await p.goto('http://127.0.0.1:'+PORT+'/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(400);
 await p.click('[data-role="Geschäftsführung"]');await p.click('#obGo');await p.waitForTimeout(1200);await p.click('#tourSkip');await p.waitForTimeout(700);

@@ -36,7 +36,7 @@ Daten liegen in dieser Testversion nur im Browser (localStorage). Es gibt keinen
 | `ordo/auth.js` | Test-Login, Daten je Konto |
 | `ordo/team.js`, `meet.html` | Ausschnitt im Call teilen, Teamflächen, Gast-Seite „ORDO Meet“ |
 | `ordo/notes.js` | Notizen-App, Notizen an Zweigen |
-| `ordo/serien.js` | Terminserien: einzelne Termine ändern oder ausfallen lassen, ab einem Tag ändern, Serie beenden; Termin-Fenster |
+| `ordo/serien.js` | Terminserien: Rhythmen (täglich, alle n Wochen, mehrere Wochentage, werktags, monatlich, vierteljährlich), einzelne Termine ändern oder ausfallen lassen, ab einem Tag ändern, Serie beenden; Termin-Fenster |
 | `ordo/ui.js` | Leichter verschieben, Fenster an allen Kanten aufziehen |
 | `ordo/qr.js` | qrcode-generator 1.4.4 (MIT) |
 | `ordo/app.css`, `app2.css`, `hub.css` | Gestaltung |

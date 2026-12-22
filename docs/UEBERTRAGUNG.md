@@ -21,6 +21,56 @@ Datenmodell der Testversion (Kurzform, alles in einem Zustand `S`):
 
 ---
 
+## Lauf 22.12.2026: Serien-Rhythmen – alle zwei Wochen, mehrere Wochentage, werktags, monatlich, vierteljährlich (serien.js)
+
+Verhalten
+- Serien können jetzt mehr als „täglich“ und „jeden Montag“: alle n Tage, alle n Wochen, mehrere Wochentage (auch werktags = Mo–Fr), monatlich an einem Tag im Monat, alle n Monate (vierteljährlich = alle 3 Monate).
+- Gibt es den Monatstag nicht (31. im Februar, April …), findet der Termin am letzten Tag dieses Monats statt. Der nächste Monat nimmt wieder den eigentlichen Tag (31.).
+- Bei „alle n Wochen/Monate“ zählt der Abstand ab der Woche (Montag bis Sonntag) bzw. dem Monat des ersten Termins. Beim Verschieben aller Termine auf einen anderen Wochentag bleibt dieser Takt erhalten (Termin am Dienstag alle zwei Wochen → Donnerstag derselben Wochen).
+- Alles Bisherige gilt unverändert für jeden Rhythmus: einzelne Termine verschieben oder ausfallen lassen, ab einem Tag ändern, Serie beenden, zurückholen, Rückgängig.
+- Termin-Fenster: „Wiederholt“ hat Nie, Täglich, Wöchentlich, Alle zwei Wochen, Monatlich, Vierteljährlich (seltenere Abstände aus Sätzen erscheinen als eigene Zeile, z. B. „Alle drei Wochen“). Bei wöchentlichen Rhythmen erscheint „An diesen Tagen“ mit sieben Tagen Mo–So zum Antippen; vorgewählt ist der Wochentag des Termins, und er wandert mit, wenn man den Tag ändert (solange nur ein Tag gewählt ist). Bei Serien erscheinen Rhythmus und Tage nur bei „Diesen und alle folgenden“ bzw. „Alle Termine der Serie“.
+- Die Regelzeile im Fenster und in Meldungen nennt den Rhythmus in Worten: „Jeden Dienstag und Donnerstag, 18:00 Uhr“, „alle zwei Wochen am Dienstag, 10:00 Uhr“, „werktags, 08:30 Uhr“, „monatlich am 31., 10:00 Uhr, bis 31.01.2027“.
+- Neue Serie per Satz meldet zusätzlich den ersten Termin („Zuerst Dienstag, 12.01.“).
+
+Auslöser und Beispielsätze
+- Neu anlegen: „Alle zwei Wochen Dienstag 10 Uhr Jour fixe“, „Jede zweite Woche freitags 14 Uhr Review bis 31.1.“, „Alle 14 Tage freitags …“, „zweiwöchentlich …“, „Jeden Montag und Mittwoch 9 Uhr Sport“, „montags, mittwochs und freitags 7 Uhr Laufen“, „Werktags 8:30 Standup“ (auch „wochentags“, „jeden Werktag“, „montags bis freitags“), „Monatlich am 15. 10 Uhr Abrechnung“, „Jeden 1. um 9 Uhr Miete prüfen“, „Vierteljährlich am 15. Bericht“, „Alle 3 Monate am 1. …“, „Alle zwei Tage Blumen gießen“.
+- Rhythmus einer bestehenden Serie ändern: „Stelle den Sport auf alle zwei Wochen um“ (Wochentage bleiben), „Mach den Sport montags und donnerstags“, „Ändere die Abrechnung auf monatlich am 1.“.
+- Nicht als Serie verstanden (absichtlich): „Montag und Mittwoch …“ ohne „jeden“ und ohne Plural, sowie Plural ohne „jeden“ und ohne Uhrzeit („montags habe ich frei“).
+- „jeden Montag 9 Uhr Teamrunde“ (ein Wochentag) und „täglich um 8 …“ laufen wie bisher.
+
+Regeln (frei von Oberfläche, für die echte App direkt übernehmbar)
+- seriesHas(e, d): findet die Serie e am Tag d statt? Prüft Beginn, Ende (until), Ausfalltage (ex) und den Rhythmus:
+  d: (Tage seit Beginn) mod iv = 0 · w: Wochentag in wds (sonst wd) und (Wochen zwischen den Montagen von Beginn und d) mod iv = 0 · m: (Monate seit Beginn) mod iv = 0 und d = Monatstag md (bzw. letzter Tag des Monats).
+- core.js fragt Serien nur noch über repeatsOn(e, d) ab (Grundregel täglich/wöchentlich); serien.js ersetzt repeatsOn durch seriesHas. Damit lesen Kalender, Heute, Woche, Tagesplan, freie Zeiten und Erinnerungen automatisch jeden Rhythmus.
+- seriesParseRhythm(text, any): erkennt den Rhythmus am Satzanfang → { rep, iv, wds, md, len }; seriesFromSentence(raw) legt daraus die Serie an (Uhrzeit und Titel aus dem Rest, „bis …“ als Ende). rhythmStart(r, from) liefert den ersten passenden Tag.
+- seriesSetRhythm(e, r, day) setzt Rhythmusfelder und den Bezugstag; sameRhythm(e, r) vergleicht. seriesChange() wechselt Rhythmus bzw. verschiebt Wochentage (wds wandern mit) und Monatstag (md, Beginn per monthShift).
+- seriesRhythm(e) / seriesRule(e): Text für Meldungen und Fenster. rhythmOptions(e) / rhythmFromForm(f): Auswahl im Fenster ↔ Rhythmus.
+- Abstand 1–12, Monatstag 1–31; anderes wird nicht als Rhythmus erkannt.
+
+Datenfelder (S.events[], zusätzlich zu Teil „Terminserien“)
+- rep: 'd' | 'w' | 'm' (neu: 'm' = monatlich)
+- iv: Abstand in Tagen/Wochen/Monaten (fehlt = 1)
+- wd: ein Wochentag (0 = Sonntag), bleibt für Kompatibilität gesetzt; wds: mehrere Wochentage, z. B. [2, 4] (nur wenn mehr als einer)
+- md: Tag im Monat (1–31) bei 'm'
+- day: erster Tag; bei iv > 1 und bei 'm' der Bezugspunkt für den Abstand
+- Alte Daten ({ rep: 'w', wd } ohne iv/wds) funktionieren unverändert.
+
+Fundstelle im Code
+- ordo/core.js: repeatsOn(), eventsOn()
+- ordo/serien.js, Teil 1 (Regeln): isoWeekStart, monthsBetween, monthShift, seriesWds, monthDay, seriesHas, seriesRhythm, seriesRule, seriesSetRhythm, sameRhythm, seriesChange, seriesParseRhythm, rhythmStart
+- ordo/serien.js, Teil 2 (Fenster): rhythmOptions, rhythmFromForm, eventForm („An diesen Tagen“, data-evwds), eventDialog
+- ordo/serien.js, Teil 3 (KI): seriesFromSentence, Rhythmus ändern in serienAi
+- ordo/app2.css: .ev-wds, .chip.ev-wd
+- Tests: tests/test-rhythmus.js (feste Uhr Mittwoch 6.1.2027, 7 Uhr), Sätze in tests/test-saetze.txt
+
+Was simuliert ist / offen
+- Nichts verlässt den Account: Serien bleiben lokal, Teilnehmer werden nicht benachrichtigt (wie bisher, steht in den Meldungen).
+- Nicht verbundene Kalender (Outlook/Google) bekommen den Rhythmus in der Testversion nicht. In der echten App entspricht er RRULE (RFC 5545): d → FREQ=DAILY;INTERVAL=iv · w → FREQ=WEEKLY;INTERVAL=iv;BYDAY=… · m → FREQ=MONTHLY;INTERVAL=iv;BYMONTHDAY=md (für „letzter Tag, falls es den Tag nicht gibt“ zusätzlich BYMONTHDAY=-1 mit BYSETPOS bzw. die Regel beim Abgleich anwenden) · ex → EXDATE · until → UNTIL.
+- Noch nicht: „jeden ersten Montag im Monat“ (n-ter Wochentag), jährlich, Dauer von Terminen.
+- Beim Umstellen auf „alle n …“ oder „monatlich“ für alle Termine beginnt der Takt beim bearbeiteten Termin; frühere Termine der Serie entfallen dadurch in der Ansicht.
+
+---
+
 ## Lauf 21.12.2026: Echte Verbindungen – Microsoft 365 / Outlook und Google Kalender/Kontakte (app/web/src/connect.ts) – nur echte App
 
 - „Konto verbinden“ → Outlook / Outlook Kalender / Outlook Kontakte: zuerst die Schleuse („Nur lesen: Kontakte aus deinem Microsoft-Konto“, nicht enthalten, sichtbar für Microsoft), dann eigenes Anmeldefenster direkt bei Microsoft (OAuth 2 mit PKCE, Rücksprung auf `/oauth.html`).

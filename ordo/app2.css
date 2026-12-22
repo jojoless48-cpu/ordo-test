@@ -75,7 +75,8 @@ body.resizing, body.resizing * { user-select: none !important; }
 .wgal { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 12px; }
 .wgal button { border: 0; background: var(--bg); border-radius: 12px; padding: 12px; text-align: left; font: inherit; font-size: 13.5px; color: var(--ink); cursor: pointer; }
 .wgal button:hover { background: var(--accent-soft); }
-.f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.f2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.f2 .field input, .f2 .field select { min-width: 0; width: 100%; box-sizing: border-box; }
 .rk.rk-li { transform: translate(0, -50%) translate(var(--x), var(--y)); text-align: left; }
 .rk.rk-li.rk-left { transform: translate(-100%, -50%) translate(var(--x), var(--y)); text-align: right; }
 
@@ -232,3 +233,9 @@ body.resizing, body.resizing * { user-select: none !important; }
 .ki-chip > .ki-x:hover { opacity: 1; }
 .dens-kontakte-kompakt .list.big .li { padding-top: 6px; padding-bottom: 6px; }
 .dens-kontakte-luftig .list.big .li { padding-top: 16px; padding-bottom: 16px; }
+
+/* Terminserien: Wochentage im Termin-Fenster */
+.ev-wds { flex-wrap: nowrap; }
+.chip.ev-wd { position: relative; flex: 1 1 0; min-width: 0; padding: 6px 0; text-align: center; user-select: none; }
+.chip.ev-wd input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.chip.ev-wd:has(input:focus-visible) { outline: 2px solid var(--accent-soft); }
