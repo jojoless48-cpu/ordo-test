@@ -6,7 +6,10 @@ Stand 22.12.2026. Die KI läuft vollständig auf deinem Rechner. Es gibt keinen 
 1. **Ohne Modell** (immer da): Feste Regeln verstehen klare Sätze sofort, zum Beispiel „Zahnarzt morgen halb drei“, „Milch auf die Einkaufsliste“, „Verschieb den Zahnarzt auf Freitag“, „Wann habe ich Zeit?“, „Ruf Mira an“.
 2. **Mit Modell** (freiwillig): Was die Regeln nicht sicher verstehen, geht an ein Modell auf diesem Rechner. Klare Sätze laufen weiter über die Regeln.
 
-## Modell einrichten
+## Am einfachsten: im Browser
+Einstellungen → „Sprachmodell benutzen“ → „Im Browser“ → „Laden“. Kostenlos, ohne Installation, danach auch ohne Internet. Geht mit aktuellem Chrome, Edge oder Safari am Computer. „Klein“ (Qwen3 1.7B, etwa 1 GB) oder „Gut“ (Qwen3 4B, etwa 2,3 GB). Die Modelldatei kommt einmal von huggingface.co, das ausführbare Stück liefert ORDO selbst. Code: `app/ai/browser.ts`, `app/web/src/ki/arbeiter.ts`. Mit einem echten Modell noch ungeprüft.
+
+## Mit Ollama
 | Arbeitsspeicher | Modell | Laden | Download | Lizenz |
 |---|---|---|---|---|
 | 8 GB | Qwen 3.5, 4B | `ollama pull qwen3.5:4b` | 3,3–4,0 GB | Apache 2.0, auch geschäftlich erlaubt |

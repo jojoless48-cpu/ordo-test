@@ -22,6 +22,7 @@ main { position: relative; z-index: 1; }
 
 .kopf { position: fixed; z-index: 3; inset: 0 0 auto; height: var(--kopf); padding: 0 var(--rand); display: flex; align-items: center; justify-content: space-between; background: rgb(230 234 236 / .97); /* nicht ganz deckend: sonst beschneidet Chromium die Leinwand dahinter falsch */ border-bottom: 1px solid #D3DADE; }
 .marke { font: 400 24px/44px var(--gross); text-decoration: none; }
+.kopf nav .meet { display: inline-flex; align-items: center; min-height: 44px; }
 .kopf nav { display: flex; gap: 22px; align-items: center; }
 #ansicht { color: var(--tinte); font-size: 15px; line-height: 44px; text-decoration: none; }
 #ansicht:hover { text-decoration: underline; }
@@ -79,7 +80,7 @@ form { display: grid; gap: 12px; }
 .fehler { color: var(--warnung); font-size: 15px; font-weight: 500; margin-top: -4px; }
 .meldung:empty { display: none; } .meldung { font-size: 16.5px; } .meldung h3 { font: 400 24px/1.15 var(--gross); margin: 0 0 6px; } .meldung[data-art='fehler'] { color: var(--warnung); font-weight: 500; }
 .fuss { position: relative; z-index: 2; padding: 26px var(--rand) max(26px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; align-items: center; background: var(--tinte); color: #E9EDEF; font-size: 15px; }
-.fuss nav { display: flex; gap: 24px; } .fuss a { line-height: 44px; } .fuss :focus-visible { outline-color: #fff; }
+.fuss nav { display: flex; gap: 24px; flex-wrap: wrap; } .fuss a { line-height: 44px; } .fuss :focus-visible { outline-color: #fff; }
 .ohne { position: relative; z-index: 2; padding: 16px var(--rand); background: var(--butter); }
 
 /* Ruhige Fassung: Bild und Text im normalen Fluss */
@@ -105,7 +106,7 @@ html:not(.raum) .kopf { position: absolute; border: 0; }
   .karte { max-width: none; }
   .raum section { padding-left: 10px; padding-right: 10px; height: 235svh; padding-bottom: 60svh; } .raum .schluss { padding-bottom: 10px; }
   .raum .karte { width: auto; padding: 18px 18px 16px; gap: 11px; border-radius: 12px; }
-  .raum .auftakt { padding-left: 20px; padding-right: 20px; } .auftakt .link { padding: 0; } .auftakt .reihe { gap: 10px 16px; } .auftakt .knopf { padding: 11px 14px; font-size: 15.5px; } .auftakt .link { font-size: 15.5px; } .kopf nav { gap: 14px; } .knoten span { display: none; } .raum .auftakt .karte { width: auto; gap: 14px; }
+  .raum .auftakt { padding-left: 20px; padding-right: 20px; } .auftakt .link { padding: 0; } .auftakt .reihe { gap: 10px 16px; } .auftakt .knopf { padding: 11px 14px; font-size: 15.5px; } .auftakt .link { font-size: 15.5px; } .kopf nav { gap: 14px; } .kopf nav #ansicht { display: none; } .knoten span { display: none; } .raum .auftakt .karte { width: auto; gap: 14px; }
   .raum .karte h2 { font-size: 25px; } .raum .karte p:not(.klein):not(.antwort) { font-size: 15.5px; line-height: 1.42; }
   .raum .klein { font-size: 13.5px; } .raum .plan button { min-height: 44px; padding: 4px 2px; }
   .raum .saetze { display: flex; overflow-x: auto; margin: 0 -18px; padding: 2px 18px; scrollbar-width: none; scroll-snap-type: x proximity; } .raum .saetze button { flex: 0 0 74%; scroll-snap-align: center; }

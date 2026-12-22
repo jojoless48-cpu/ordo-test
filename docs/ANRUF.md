@@ -2,10 +2,12 @@
 
 Stand 22.12.2026. Code: `app/client/src/call*.ts` (Technik), `app/web/src/call/` (Oberfläche), `app/server/src/rooms.ts` (Relais).
 
+**Auf Base44** vermittelt der Actor `base44/actors/Tisch` (gleiches Protokoll, je Tisch einer). Dort darf jeder einen Tisch öffnen, ohne Konto. ORDO Meet: `/meet`. STUN: Cloudflare und Nextcloud (sehen die IP-Adresse); TURN, sobald Zugangsdaten hinterlegt sind.
+
 ## Ablauf
 1. **Tisch öffnen.** Das Gerät würfelt einen Raumschlüssel (32 Byte) und ein Schlüsselpaar für dieses Gespräch. Der Server erfährt nur, was daraus abgeleitet ist: Raum-ID und Beitritts-Nachweis. Öffnen geht nur mit Konto.
 2. **Kontakt anrufen.** Klingeln läuft über `OrdoClient.sendSignal` in einer eigenen Fläche „ORDO Anruf“ pro Paar. Beim allerersten Mal gibt der Anrufende die Schleuse frei und der Angerufene erlaubt es einmal. Das Klingeln enthält Raumschlüssel und einen Einmal-Ausweis; damit wird die Person ohne Nachfrage hereingelassen. Es wird alle 6 s wiederholt, höchstens 45 s.
-3. **Gast per Link.** `…/gast#<64 Zeichen>`: Raumschlüssel (32 Byte) und Kennung des Gastgebers (16 Byte). Der Teil hinter `#` verlässt den Browser nicht und verschwindet sofort aus der Adresszeile. Der Gast nennt seinen Namen, klopft an und wartet.
+3. **Gast per Link.** `…/meet#<64 Zeichen>`: Raumschlüssel (32 Byte) und Kennung des Gastgebers (16 Byte). Der Teil hinter `#` verlässt den Browser nicht und verschwindet sofort aus der Adresszeile. Der Gast nennt seinen Namen, klopft an und wartet.
 4. **Einlass.** Der Gastgeber verschickt eine neue Gästeliste. Nur zu Personen auf dieser Liste baut ein Gerät eine Verbindung auf. Zu Wartenden gibt es keine Leitung, also weder Ton noch Bild noch Tischinhalte.
 5. **Gespräch.** Jeder ist direkt mit jedem verbunden (bis 6 Personen). Fällt der Server aus, läuft es weiter; nur dazukommen kann dann niemand.
 6. **Gehen.** Geräte werden freigegeben, Verbindungen und Tonkontext geschlossen. Knoten und gemeinsam geschriebene Zettel werden erst nach Bestätigung in einem einzigen `store.change` übernommen.
@@ -53,7 +55,7 @@ Für „neu geladen“ liegen Raumschlüssel, eigener Gesprächsschlüssel und G
 - Schreiben zwei im selben Moment auf denselben Zettel, gewinnt die letzte Änderung des ganzen Texts. Solange jemand schreibt, ist der Zettel für andere gesperrt.
 - Ist der Gastgeber weg, kann niemand Neues herein. Sind alle weg oder laden gleichzeitig neu, ist der Tischstand verloren.
 - Bei direkter Verbindung sehen die Personen am Tisch gegenseitig ihre IP-Adresse.
-- Kein Klingelton (Bauplan: keine Töne), nur Anzeige und Fenstertitel. Ist ORDO geschlossen, klingelt nichts.
+- Klopfen und Klingeln haben einen kurzen Ton. Ist ORDO geschlossen, klingelt nichts.
 
 ## Einbauen
 `mountCall(root, { ...CallDeps, client })`; ohne `client` gehen nur Gast-Links. Alle Ereignisse aus `OrdoClient.connect` an `onEvent` geben, auch `hello` und `spaces`. Gast-Seite: `gast.html` nach `public/`, `gast.ts` als `gast.js` mit `gast.css` bündeln; `/gast` liefert `rooms.ts` aus.
