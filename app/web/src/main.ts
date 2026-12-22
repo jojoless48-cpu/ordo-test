@@ -22,6 +22,7 @@ import { Shell } from './ui/shell.js';
 import { Surface } from './ui/surface.js';
 import { Thread } from './ui/thread.js';
 import { freieTische } from './core/ort.js';
+import { pruefe } from './core/pruefe.js';
 
 const IDLE = 15 * 60_000, DARK = 'ordo-dunkel';
 const base = new URL('.', location.href).href.replace(/\/$/, '');
@@ -54,7 +55,7 @@ const deviceName = () => { const u = navigator.userAgent; return (/iPhone|iPad/.
 
 function start(o: Opened, hooks: { trust: () => void }): void {
   const store = new Store(), { vault, recs } = o; let password = o.password;
-  store.load([...recs].filter(([, r]) => r.e).map(([id, r]) => ({ id, e: r.e })));
+  store.load([...recs].filter(([, r]) => r.e).flatMap(([id, r]) => { const e = pruefe(r.e); return e && e.id === id ? [{ id, e }] : []; }));
   const defaults: Settings = { k: 'settings', id: 'settings', created: Date.now(), name: o.name, dark: 'auto', ai: { on: false, url: STANDARD_ADRESSE, model: '' } };
   let undoing = '';
 

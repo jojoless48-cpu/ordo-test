@@ -15,7 +15,7 @@ if (ki) {
   const k = await build({ entryPoints: { ki: join(src, 'ki/arbeiter.ts') }, bundle: true, format: 'esm', target: ['es2022', 'chrome113', 'safari26'], minify: true, metafile: true, outdir: tmp, legalComments: 'none', entryNames: '[name]-[hash]', external: ['url', 'fs', 'path', 'module', 'ws', 'perf_hooks', 'worker_threads'], logLevel: 'error' });
   arbeiter = './' + basename(Object.keys(k.metafile.outputs)[0]); cpSync(kiDir, join(tmp, 'ki'), { recursive: true });
 }
-const CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' https://*.base44.app wss://*.base44.app https://*.base44.com wss://*.base44.com http://127.0.0.1:* http://localhost:* https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' blob: data:; media-src blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' wss://actors.base44-realtime.dev http://127.0.0.1:* http://localhost:* https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' blob: data:; media-src blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
 const csp = base44 ? `<meta http-equiv="Content-Security-Policy" content="${CSP}">\n` : '';
 const r = await build({
   entryPoints: { ordo: join(src, 'main.ts'), stil: join(src, 'design/stil.css'), gast: join(src, 'call/gast.ts'), schrift: join(src, 'design/schrift.css') },

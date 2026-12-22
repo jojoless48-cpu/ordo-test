@@ -1,6 +1,7 @@
 /* Tresor: alles auf diesem Gerät liegt nur verschlüsselt vor.
      Passwort --Argon2id--> masterKey --öffnet--> Zufallsschlüssel --öffnet--> jedes Objekt einzeln (AES-256-GCM, an seine id gebunden)
    Ein neues Passwort verpackt nur den Zufallsschlüssel neu. Nach dem Sperren gibt es im Arbeitsspeicher keinen Schlüssel mehr. */
+import { pruefe } from './pruefe.js';
 import * as C from '../../../client/src/crypto.js';
 import type { Entity, Id } from './model.js';
 
@@ -96,9 +97,9 @@ export class Vault {
     return { ordo: 'sicherung', v: 1, made: Date.now(), kdf: this.meta.kdf, key: this.meta.key, rows: (await this.db.rows()).filter((r) => !r.id.startsWith(HIDDEN)) };
   }
   static async openBackup(b: Backup, password: string): Promise<Entity[]> {
-    if (b?.ordo !== 'sicherung' || b.v !== 1 || !Array.isArray(b.rows)) throw new Error('no_backup');
+    if (b?.ordo !== 'sicherung' || b.v !== 1 || !Array.isArray(b.rows) || b.rows.length > 200_000 || !(b.kdf?.m >= 8192 && b.kdf.m <= 262_144 && b.kdf.t >= 1 && b.kdf.t <= 10 && b.kdf.p >= 1 && b.kdf.p <= 4)) throw new Error('no_backup');
     const raw = await unwrap(password, b), key = await C.importAes(raw); raw.fill(0);
-    return (await Promise.all(b.rows.map((r) => C.openJson<Rec>(key, r.ct, aad(r.id))))).flatMap((r) => (r.e ? [r.e] : []));
+    return (await Promise.all(b.rows.map((r) => C.openJson<Rec>(key, r.ct, aad(r.id))))).flatMap((r) => { const e = pruefe(r?.e); return e ? [e] : []; });
   }
   /** Danach schreibt dieser Tresor nichts mehr */
   async close(): Promise<void> { await this.flush(); this.closed = true; }

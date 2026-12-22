@@ -12,6 +12,7 @@
     "test:web": "npm run build:web && tsx tests/e2e-web.mjs",
     "typecheck": "tsc --noEmit",
     "ki:pruefen": "tsx ai/pruefen.mjs",
+    "test:meet": "tsx tests/e2e-meet.mjs",
     "test:call": "vitest run tests/call.test.ts && tsx tests/e2e-call.mjs",
     "test:connect": "npm run build:web && tsx tests/e2e-connect.mjs"
   },

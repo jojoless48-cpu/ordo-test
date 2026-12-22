@@ -388,7 +388,7 @@ export class Room {
   }
   private takeList(m: Record<string, unknown>): void {
     const v = Number(m.v);
-    if (!Array.isArray(m.people) || !(v >= this.version || this.phase !== 'seated')) return;
+    if (!Array.isArray(m.people) || !(v >= this.version)) return; // auch nach dem Neuladen nie eine ältere Gästeliste
     const list: Seat[] = [];
     for (const p of (m.people as Seat[]).slice(0, SEATS)) if (typeof p?.id === 'string' && typeof p.pub === 'string') list.push({ id: p.id.slice(0, 40), pub: p.pub.slice(0, 120), name: cleanName(p.name) || 'Gast' });
     if (!list.some((p) => p.id === this.id)) { if (this.phase === 'seated') this.end('removed'); return; }

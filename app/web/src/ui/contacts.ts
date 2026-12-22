@@ -1,4 +1,5 @@
 /* Kontakte: links die Liste, rechts eine Karte. Die Karte ist immer beschreibbar; einen Bearbeiten-Modus gibt es nicht. */
+import { pruefe } from '../core/pruefe.js';
 import { addDays, dayWords, nextOccurrence, timeOf } from '../core/calendar.js';
 import { newId, type Contact, type Id } from '../core/model.js';
 import type { App } from './app.js';
@@ -47,7 +48,7 @@ export class ContactsView {
   private take(text: string): void {
     const found = parseVcards(text), have = new Set(this.app.store.all('contact').map((c) => fold(c.name) + '|' + fold(c.email ?? '') + '|' + (c.phone ?? '').replace(/\D/g, ''))), fresh = found.filter((c) => { const k = fold(c.name) + '|' + fold(c.email ?? '') + '|' + (c.phone ?? '').replace(/\D/g, ''); if (have.has(k)) return false; have.add(k); return true; });
     if (!found.length) { this.app.ui.toast('In dieser Datei sind keine Kontakte. Gebraucht wird eine .vcf-Datei.'); return; }
-    if (fresh.length) this.app.store.change('Kontakte übernommen', (t) => { for (const c of fresh) t.put({ k: 'contact', id: newId(), created: Date.now(), ...c }); });
+    if (fresh.length) this.app.store.change('Kontakte übernommen', (t) => { for (const c of fresh) { const e = pruefe({ ...c, k: 'contact', id: newId(), created: Date.now() }); if (e) t.put(e); } });
     this.app.ui.toast(`${fresh.length} übernommen${found.length > fresh.length ? `, ${found.length - fresh.length} waren schon da` : ''}`, fresh.length ? { label: 'Rückgängig', run: () => this.app.undo() } : undefined);
   }
 }

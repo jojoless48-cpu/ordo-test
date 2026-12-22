@@ -104,9 +104,7 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
     return null;
   }
   async function meet(cl: CallClient, email: string): Promise<{ user: string; space: string; known: boolean }> {
-    let space = ''; // eine früher angelegte, leere Fläche weiterverwenden
-    for (const s of await pairs(cl)) if (s.role === 'owner' && (await cl.members(s.id)).length === 1) { space = s.id; break; }
-    space ||= (await cl.createTeamSpace(SPACE)).id;
+    const space = (await cl.createTeamSpace(SPACE)).id; // immer frisch: wer eine alte Fläche einmal hatte, könnte sonst mithören, wen du rufst
     return { user: (await cl.invite(space, email, 'editor')).userId, space, known: false };
   }
   /** Der Einmal-Ausweis aus dem Klingeln wurde vorgezeigt: hereinlassen, ohne zu fragen */
@@ -242,6 +240,6 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
   return {
     start: (c) => { back?.remove(); back = null; return start(c); },
     onEvent: (ev) => { void onEvent(ev); },
-    destroy: () => { if (dead) return; dead = true; hush(); table?.leave(); layer.remove(); delete document.documentElement.dataset.anruf; },
+    destroy: () => { if (dead) return; dead = true; hush(); table?.leave(); layer.remove(); try { sessionStorage.removeItem(SAVE); } catch { /* egal */ } delete document.documentElement.dataset.anruf; },
   };
 }

@@ -1,5 +1,6 @@
 /* Abgleich mit dem Konto: ein Objekt = ein verschlüsselter Eintrag. Offline wird vorgemerkt und später nachgeholt.
    Haben zwei Geräte dasselbe Feld geändert, bleiben beide Fassungen; Lage und Größe auf der Fläche gelten nicht als Inhalt. */
+import { pruefe } from './pruefe.js';
 import type { OrdoClient, OrdoError } from '../../../client/src/client.js';
 import type { Entity, Id } from './model.js';
 import { newId } from './model.js';
@@ -96,7 +97,7 @@ export class Sync {
     const w: [string, unknown | null][] = [], show: { id: Id; e: Entity | null }[] = [];
     const take = (id: Id, rec: Rec, e: Entity | null) => { this.o.recs.set(id, rec); w.push([id, rec]); show.push({ id, e }); };
     for (const i of r.items) {
-      const old = this.o.recs.get(i.id), theirs = i.deleted ? null : i.data;
+      const old = this.o.recs.get(i.id), theirs = i.deleted ? null : pruefe(i.data); if (!i.deleted && !theirs) continue; // fremde oder kaputte Form: hier nichts ändern
       if (old && (old.v ?? 0) >= i.version) continue;
       if (!old?.d) { take(i.id, { e: theirs, v: i.version }, theirs); continue; }
       if (same(old.e, theirs)) { take(i.id, { e: theirs, v: i.version }, theirs); continue; }
