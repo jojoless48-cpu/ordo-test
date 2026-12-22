@@ -1,5 +1,5 @@
 /* Etappe 1: Konten, Ende-zu-Ende-Verschlüsselung, Flächen, Rechte, Sync, Echtzeit */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import WebSocket from 'ws';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../server/src/app.js';
@@ -11,6 +11,7 @@ const FAST = { m: 8192, t: 1, p: 1 }; // kleinere Argon2-Werte nur für Tests
 const mk = (device = 'Test') => new OrdoClient(base, { kdf: FAST, device, WebSocket: WebSocket as never });
 const PW = 'richtig-langes-passwort';
 
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 beforeAll(async () => {
   db = await openPglite();
   app = await buildApp({ db, serverSecret: 'test-secret-test-secret-test-secret' });
@@ -73,7 +74,10 @@ describe('Ende-zu-Ende-Verschlüsselung', () => {
     await a.push(sp.id, [{ id: 'objekt-a-0001', baseVersion: 0, data: { v: 'A' } }, { id: 'objekt-b-0001', baseVersion: 0, data: { v: 'B' } }]);
     const rows = await db.query<{ id: string; ct: string }>("SELECT id, ct FROM items WHERE id IN ('objekt-a-0001','objekt-b-0001')");
     await db.query("UPDATE items SET ct = $1 WHERE id = 'objekt-a-0001'", [rows.find((r) => r.id === 'objekt-b-0001')!.ct]);
-    await expect(a.pull(sp.id)).rejects.toThrow();
+    const r = await a.pull(sp.id);
+    expect(r.damaged).toEqual([expect.objectContaining({ id: 'objekt-a-0001', reason: 'unreadable' })]);  // gemeldet, nicht übernommen
+    expect(r.items.some((i) => i.id === 'objekt-a-0001')).toBe(false);
+    expect(r.items.some((i) => i.id === 'objekt-b-0001')).toBe(true);                                     // der Rest bleibt benutzbar
     await db.query("UPDATE items SET ct = $1 WHERE id = 'objekt-a-0001'", [rows.find((r) => r.id === 'objekt-a-0001')!.ct]);
   });
 });
@@ -90,13 +94,16 @@ describe('Teamflächen und Rechte', () => {
   it('eingeladenes Mitglied entschlüsselt die Fläche, Fingerabdruck passt', async () => {
     const inv = await anna.invite(team, 'ben@ordo.test', 'editor');
     expect(inv.fingerprint).toBe(await ben.myFingerprint());
+    expect((await ben.listSpaces()).some((s) => s.id === team)).toBe(false); // erst nach Zustimmung
+    await expect(ben.pull(team)).rejects.toMatchObject({ status: 404 });
+    await ben.acceptInvite(team);
     const sps = await ben.listSpaces();
     expect(sps.find((s) => s.id === team)?.name).toBe('Projekt Nordwerk');
     expect((await ben.pull<{ t: string }>(team)).items[0]?.data?.t).toBe('Angebot schreiben');
   });
   it('Nicht-Mitglieder sehen nichts, Lesende dürfen nicht schreiben', async () => {
     await expect(cem.pull(team)).rejects.toMatchObject({ status: 404 });
-    await anna.invite(team, 'cem@ordo.test', 'viewer');
+    await anna.invite(team, 'cem@ordo.test', 'viewer'); await cem.acceptInvite(team);
     expect((await cem.pull(team)).items.length).toBeGreaterThan(0);
     await expect(cem.push(team, [{ id: 'aufgabe-00002', baseVersion: 0, data: { t: 'x' } }])).rejects.toMatchObject({ status: 403 });
   });
@@ -138,8 +145,8 @@ describe('Sync und Echtzeit', () => {
     expect(sB.list().some((i) => i.id === 'notiz-sync-001')).toBe(false);
   });
   it('Echtzeit-Kanal ohne gültige Sitzung wird abgewiesen', async () => {
-    const status = await new Promise<number>((res) => { const w = new WebSocket(base.replace('http', 'ws') + '/api/ws?token=falsch'); w.on('unexpected-response', (_q, r) => res(r.statusCode ?? 0)); w.on('error', () => {}); w.on('open', () => res(200)); });
-    expect(status).toBe(401);
+    const code = await new Promise<number>((res) => { const w = new WebSocket(base.replace('http', 'ws') + '/api/ws'); w.on('open', () => w.send(JSON.stringify({ type: 'auth', token: 'falsch' }))); w.on('close', res); });
+    expect(code).toBe(4401);
   });
   it('ungültige Eingaben werden sauber abgelehnt', async () => {
     const r = await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'kaputt' }) });

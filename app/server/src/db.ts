@@ -8,6 +8,9 @@ export interface Db {
   close(): Promise<void>;
 }
 
+/* Zwei gleichzeitige Anfragen wollten denselben eindeutigen Wert; liefert den Namen der verletzten Regel */
+export const uniqueViolation = (e: unknown): string | null => { const x = e as { code?: string; constraint?: string }; return x?.code === '23505' ? x.constraint ?? '' : null; };
+
 const schema = readFileSync(fileURLToPath(new URL('./schema.sql', import.meta.url)), 'utf8');
 
 export async function openPglite(dir?: string): Promise<Db> {
@@ -28,12 +31,14 @@ export async function openPglite(dir?: string): Promise<Db> {
 
 export async function openPostgres(url: string): Promise<Db> {
   const { default: pgmod } = await import('pg');
-  const pool = new pgmod.Pool({ connectionString: url, max: 10 });
+  const pool = new pgmod.Pool({ connectionString: url, max: 10, connectionTimeoutMillis: 10_000, idle_in_transaction_session_timeout: 30_000 });
+  pool.on('error', (e) => console.error('Datenbank-Verbindung verloren:', (e as { code?: string }).code ?? e.name)); // sonst beendet eine abgerissene Verbindung den Server
   await pool.query(schema);
   const db: Db = {
     query: async <T,>(s: string, p: unknown[] = []) => (await pool.query(s, p)).rows as T[],
     tx: async (fn) => {
       const c = await pool.connect();
+      let broken: Error | undefined;
       try {
         await c.query('BEGIN');
         const inner: Db = { query: async <T,>(s: string, p: unknown[] = []) => (await c.query(s, p)).rows as T[], tx: (f) => f(inner), close: async () => {} };
@@ -41,10 +46,10 @@ export async function openPostgres(url: string): Promise<Db> {
         await c.query('COMMIT');
         return r;
       } catch (e) {
-        await c.query('ROLLBACK');
+        await c.query('ROLLBACK').catch((x: Error) => { broken = x; }); // ursprünglichen Fehler behalten, kaputte Verbindung nicht wiederverwenden
         throw e;
       } finally {
-        c.release();
+        c.release(broken);
       }
     },
     close: () => pool.end(),

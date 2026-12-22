@@ -1,0 +1,25 @@
+{
+  "name": "ordo-website",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typ": "tsc --noEmit",
+    "bilder": "node scripts/bilder.mjs",
+    "test": "node tests/e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
+    "cannon-es": "^0.20.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

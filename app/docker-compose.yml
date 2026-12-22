@@ -1,50 +1,110 @@
-# Start auf dem eigenen Server:  ORDO_SECRET=$(openssl rand -base64 48) POSTGRES_PASSWORD=$(openssl rand -base64 24) docker compose up -d
-# Davor gehört ein Reverse-Proxy mit HTTPS (z. B. Caddy), siehe README.
-# Anrufe in schwierigen Netzen: zusätzlich ORDO_DOMAIN=ordo.deine-domain.de TURN_SECRET=$(openssl rand -hex 32) setzen und
-#   docker compose --profile anrufe up -d   (startet coturn; Firewall: 3478 UDP/TCP und 49160-49200 UDP öffnen)
-# Microsoft-Verbindung: ORDO_MS_CLIENT_ID=<Anwendungs-ID aus Microsoft Entra>
+# ORDO auf dem eigenen Server. Nur Caddy (80/443) ist von außen erreichbar, Datenbank und ORDO-Server nicht.
+#
+# 1. Domain auf den Server zeigen lassen, Firewall: 80/tcp, 443/tcp, 443/udp
+# 2. EINMAL Geheimnisse anlegen, außerhalb dieses Ordners (nicht bei jedem Start neu – sonst passt das Datenbank-Passwort nicht mehr):
+#      umask 077; printf 'ORDO_DOMAIN=ordo.deine-domain.de\nORDO_SECRET=%s\nPOSTGRES_PASSWORD=%s\nTURN_SECRET=%s\n' \
+#        "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > /etc/ordo.env
+#    (hex, weil Zeichen wie / und + in der Datenbank-Adresse stören)
+# 3. docker compose --env-file /etc/ordo.env up -d --build
+# 4. Anrufe in schwierigen Netzen: dazu --profile anrufe (Firewall: 3478 udp/tcp und 49160-49200 udp)
+#
+# Sicherungen: täglich in ./sicherungen, 14 Tage. Zusätzlich woandershin kopieren, sonst sind sie mit dem Server weg.
+# Zurückspielen: docker compose --env-file /etc/ordo.env stop server
+#   docker compose --env-file /etc/ordo.env exec -T db pg_restore -U ordo -d ordo --clean --if-exists --single-transaction < sicherungen/ordo-JJJJ-MM-TT.dump
+#   Danach melden Geräte einmal „älterer Stand“: das ist die Rückschritt-Erkennung und in diesem Fall richtig.
+x-streng: &streng
+  restart: unless-stopped
+  security_opt: [ "no-new-privileges:true" ]
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
 services:
-  db:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ordo
-      POSTGRES_DB: ordo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD setzen}
-    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+  caddy:
+    <<: *streng
+    image: caddy:2-alpine
+    depends_on: [ server ]
+    environment: { ORDO_DOMAIN: "${ORDO_DOMAIN:?ORDO_DOMAIN setzen}" }
+    cap_drop: [ ALL ]
+    cap_add: [ NET_BIND_SERVICE ]
+    ports: [ "80:80", "443:443", "443:443/udp" ]
+    volumes: [ "./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data" ]
+    networks: [ aussen ]
   server:
+    <<: *streng
     build: .
-    restart: unless-stopped
-    depends_on: [ db ]
+    init: true
+    depends_on: { db: { condition: service_healthy } }
     environment:
-      DATABASE_URL: postgres://ordo:${POSTGRES_PASSWORD}@db:5432/ordo
-      ORDO_SECRET: ${ORDO_SECRET:?ORDO_SECRET setzen}
-      ORDO_DOMAIN: ${ORDO_DOMAIN:-}
-      ORDO_TURN_SECRET: ${TURN_SECRET:-}
-      ORDO_MS_CLIENT_ID: ${ORDO_MS_CLIENT_ID:-}
-      ORDO_GOOGLE_CLIENT_ID: ${ORDO_GOOGLE_CLIENT_ID:-}
-    ports: [ "127.0.0.1:8780:8780" ]
+      DATABASE_URL: "postgres://ordo:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD setzen}@db:5432/ordo"
+      ORDO_SECRET: "${ORDO_SECRET:?ORDO_SECRET setzen}"
+      ORDO_DOMAIN: "${ORDO_DOMAIN}"
+      ORDO_TURN_SECRET: "${TURN_SECRET}"
+      # Erlaubt, weil dieser Dienst nur über Caddy im eigenen Docker-Netz erreichbar ist (keine ports!)
+      ORDO_TRUST_PROXY: uniquelocal
+    read_only: true
+    tmpfs: [ /tmp ]
+    cap_drop: [ ALL ]
+    mem_limit: 1g
+    pids_limit: 200
+    networks: [ aussen, daten ]
+  db:
+    <<: *streng
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: ordo, POSTGRES_DB: ordo, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    healthcheck: { test: [ "CMD-SHELL", "pg_isready -U ordo -d ordo" ], interval: 10s, timeout: 5s, retries: 10 }
+    networks: [ daten ]
+  sicherung:
+    <<: *streng
+    image: postgres:17-alpine
+    init: true
+    depends_on: { db: { condition: service_healthy } }
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [ "./sicherungen:/sicherungen" ]
+    # Erst fertig schreiben, dann umbenennen: eine abgebrochene Sicherung sieht nie wie eine gute aus
+    command:
+      - sh
+      - -c
+      - |
+        umask 077
+        while true; do
+          f=/sicherungen/ordo-$$(date +%F).dump
+          if pg_dump -h db -U ordo -d ordo -Fc -f "$$f.teil"; then mv "$$f.teil" "$$f"; find /sicherungen -name 'ordo-*.dump' -mtime +14 -delete; sleep 86400
+          else echo "Sicherung fehlgeschlagen, neuer Versuch in 10 Minuten"; sleep 600; fi
+        done
+    networks: [ daten ]
   turn:
     # Reicht nur verschlüsselte Anruf-Pakete weiter, kann sie nicht lesen. Zugang nur mit kurzlebigen Schlüsseln vom ORDO-Server.
+    <<: *streng
     image: coturn/coturn:4.6
     profiles: [ "anrufe" ]
-    restart: unless-stopped
     network_mode: host
     command:
       - --listening-port=3478
       - --min-port=49160
       - --max-port=49200
       - --use-auth-secret
-      - --static-auth-secret=${TURN_SECRET:?TURN_SECRET setzen}
-      - --realm=${ORDO_DOMAIN:?ORDO_DOMAIN setzen}
+      - --static-auth-secret=${TURN_SECRET:?TURN_SECRET setzen (siehe oben)}
+      - --realm=${ORDO_DOMAIN}
       - --fingerprint
       - --no-cli
       - --no-multicast-peers
       - --no-tlsv1
       - --no-tlsv1_1
+      - --user-quota=12
+      - --total-quota=200
+      # Niemand darf über den TURN-Server in private Netze oder auf diesen Rechner gelangen
+      - --denied-peer-ip=0.0.0.0-0.255.255.255
       - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=100.64.0.0-100.127.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
       - --denied-peer-ip=172.16.0.0-172.31.255.255
       - --denied-peer-ip=192.168.0.0-192.168.255.255
-      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=::1
+      - --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      - --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+networks:
+  aussen:
+  daten: { internal: true }
 volumes:
   pgdata:
+  caddy:

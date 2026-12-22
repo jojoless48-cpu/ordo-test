@@ -1,0 +1,77 @@
+/* Gast-Seite: ohne Konto an den Tisch. Der Schlüssel hinter dem # verschwindet als Allererstes aus der Adresszeile. */
+const fromHash = location.hash.slice(1); if (location.hash) history.replaceState(null, '', location.pathname);
+
+import '../design/tokens.css';
+import './call.css';
+import { WsRelay, cleanName, decodeSecret, guestOf, restoreIdentity, roomKeys, type RoomSecret, type SavedRoom } from '../../../client/src/call.js';
+import { button, h, names, setText } from './dom.js';
+import { Devices } from './geraete.js';
+import { Tisch, knotSvg, show, type Result } from './tisch.js';
+
+const SAVE = 'ordo-gast', NAME = 'ordo-gast-name';
+const read = (s: Storage, k: string): string | null => { try { return s.getItem(k); } catch { return null; } };
+const write = (s: Storage, k: string, v: string | null): void => { try { if (v === null) s.removeItem(k); else s.setItem(k, v); } catch { /* geht auch ohne */ } };
+const root = document.getElementById('gast')!;
+const dark = matchMedia('(prefers-color-scheme: dark)'), tint = () => { if (dark.matches) document.documentElement.dataset.dark = '1'; else delete document.documentElement.dataset.dark; };
+tint(); dark.addEventListener('change', tint);
+
+interface Kept { secret: string; room?: SavedRoom }
+let kept: Kept | null = null;
+try { kept = JSON.parse(read(sessionStorage, SAVE) ?? 'null') as Kept | null; } catch { /* neu anfangen */ }
+if (fromHash && kept?.secret !== fromHash) kept = { secret: fromHash };
+if (kept?.room && Date.now() - kept.room.at > 12 * 3600_000) kept = { secret: kept.secret };
+const secret: RoomSecret | null = kept ? decodeSecret(kept.secret) : null;
+const keep = () => write(sessionStorage, SAVE, kept ? JSON.stringify(kept) : null);
+
+function page(...kids: (Node | string | null)[]): void { root.replaceChildren(h('main', { class: 'vorraum' }, ...kids)); }
+
+if (!secret) page(h('h1', {}, 'Dieser Link ist unvollständig'), h('p', {}, 'Bitte lass ihn dir noch einmal schicken und öffne ihn ganz.')); else { keep(); lobby(secret); }
+
+function lobby(sec: RoomSecret): void {
+  const dev = new Devices(), back = !!kept?.room;
+  const video = h('video', { muted: true, autoplay: true, playsInline: true, 'aria-hidden': 'true' }); video.setAttribute('playsinline', '');
+  const initial = h('span', { class: 'initial', 'aria-hidden': 'true' }), shape = h('div', { class: 'person ich vorschau', 'data-form': '1' }, h('span', { class: 'bild' }, initial, video));
+  const name = h('input', { type: 'text', maxLength: 40, autocomplete: 'given-name', placeholder: 'Wie heißt du?', 'aria-label': 'Dein Name', value: kept?.room?.name ?? read(localStorage, NAME) ?? '' });
+  const hint = h('p', { class: 'klein', role: 'status' }), err = h('p', { class: 'fehler', role: 'alert' });
+  const mic = button('', () => { wantMic = !wantMic; if (wantMic && !dev.mic) void dev.take(true, false).then(paint); paint(); }, 'knopf papier'), cam = button('', () => { wantCam = !wantCam; if (wantCam) void dev.take(false, true).then(paint); else dev.drop('cam'); paint(); }, 'knopf papier');
+  let wantMic = true, wantCam = true, asking = true;
+  const paint = () => {
+    const camOn = wantCam && !!dev.cam, micOn = wantMic && !!dev.mic;
+    show(video, camOn ? dev.cam : null); shape.classList.toggle('mit-bild', camOn); setText(initial, [...cleanName(name.value)][0]?.toUpperCase() ?? '');
+    setText(mic, micOn ? 'Mikro an' : 'Mikro aus'); mic.setAttribute('aria-pressed', String(micOn)); setText(cam, camOn ? 'Kamera an' : 'Kamera aus'); cam.setAttribute('aria-pressed', String(camOn));
+    const m = wantMic && !dev.mic, c = wantCam && !dev.cam;
+    setText(hint, asking ? 'Dein Browser fragt gleich nach Kamera und Mikrofon.' : m && c ? 'Ohne Mikro und Kamera kannst du zuhören und mitschreiben.' : m ? 'Ohne Mikro kannst du zuhören und mitschreiben.' : c ? 'Ohne Kamera sitzt du mit deinem Namen am Tisch.' : 'Nur du siehst dieses Bild.');
+  };
+  name.addEventListener('input', () => { setText(err, ''); paint(); });
+  const go = async () => {
+    const n = cleanName(name.value); if (!n) { setText(err, 'Sag kurz, wie du heißt. So weiß man am Tisch, wer an der Tür steht.'); name.focus(); return; }
+    write(localStorage, NAME, n); enter.disabled = true;
+    const keys = await roomKeys(sec.key), old = kept?.room, g = old ? { me: await restoreIdentity(old.jwk), seat: old.seat } : await guestOf(sec);
+    root.replaceChildren(); const layer = h('div', { class: 'ordo-anruf' }); root.append(layer);
+    if (!wantMic) dev.drop('mic'); dev.onMic = dev.onCam = () => {};
+    const t: Tisch = new Tisch({
+      root: layer, devices: dev,
+      room: { name: n, secret: sec, keys, me: g.me, seat: g.seat, host: false, relay: new WsRelay({ base: location.origin, room: keys.room, proof: keys.proof, me: { id: g.me.id, pub: g.me.pub }, seat: g.seat }), ...(old ? { people: old.people, version: old.version } : {}) },
+      onChange: () => { void t.room.save().then((s) => { if (t.room.phase !== 'ended') { kept = { secret: t.room.link, room: s }; keep(); } }); },
+      onEnd: (r) => { kept = { secret: t.room.link }; if (r.reason === 'left') keep(); else write(sessionStorage, SAVE, null); after(sec, r); },
+    });
+    void t.sit(wantMic, wantCam);
+  };
+  const enter = h('button', { type: 'submit', class: 'knopf dunkel gross' }, back ? 'Wieder hinsetzen' : 'Anklopfen');
+  const form = h('form', { novalidate: true, on: { submit: (e: Event) => { e.preventDefault(); void go(); } } }, h('label', {}, h('span', {}, 'Dein Name'), name), err, enter);
+  page(h('h1', {}, back ? 'Dein Platz ist noch frei' : 'Dein Platz am Tisch'), shape, h('div', { class: 'reihe-knoepfe' }, mic, cam), hint, form,
+    h('p', { class: 'klein fuss' }, 'Kein Konto nötig. Ton, Bild und Zettel gehen verschlüsselt direkt zwischen euren Geräten.'));
+  paint(); void dev.take(true, true).then(() => { asking = false; paint(); });
+}
+
+function after(sec: RoomSecret, r: Result): void {
+  const t = { left: 'Du bist gegangen', denied: 'Heute leider nicht', removed: 'Du wurdest vom Tisch gebeten', no_room: 'Diesen Tisch gibt es nicht mehr', full: 'Am Tisch ist kein Platz mehr frei', no_session: 'Der Tisch ist gerade nicht erreichbar', replaced: 'Du sitzt schon in einem anderen Fenster', expired: 'Der Tisch wurde abgeräumt', error: 'Der Anruf ist abgebrochen' }[r.reason];
+  const K = { entscheidung: 'Entscheidung', aufgabe: 'Aufgabe', frage: 'Offene Frage' }, state = h('p', { class: 'klein', role: 'status' });
+  const cards = r.cards.filter((c) => c.text.trim() || c.items.length);
+  const text = [`Gespräch mit ${names(r.people) || 'niemandem'} am ${new Date(r.started).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}`, ...r.knots.map((k) => `${K[k.art]}: ${k.t || 'ohne Text'}`), ...cards.map((c) => '\n' + [c.text, ...c.items.map((i) => (i.done ? '[x] ' : '[ ] ') + i.t)].join('\n'))].join('\n');
+  page(h('h1', {}, t), r.reason === 'denied' ? h('p', {}, 'Man hat dich nicht hereingelassen. Vielleicht passt es ein anderes Mal.') : null,
+    r.knots.length || cards.length ? h('div', { class: 'mitnehmen' }, h('h2', {}, 'Das ist vom Gespräch geblieben'), ...r.knots.map((k) => h('div', { class: 'mit' }, knotSvg(k.art), h('span', {}, h('b', {}, k.t || K[k.art]), h('small', {}, K[k.art] + ', ' + k.name)))), ...cards.map((c) => h('div', { class: 'mit' }, h('span', {}, h('b', {}, c.text.split('\n')[0]!.slice(0, 80) || 'Zettel'), h('small', {}, 'Zettel vom Tisch')))),
+      button('Alles kopieren', () => { navigator.clipboard.writeText(text).then(() => setText(state, 'Kopiert.'), () => setText(state, 'Kopieren geht hier nicht.')); }, 'knopf papier'), state) : null,
+    r.reason === 'left' ? button('Noch einmal anklopfen', () => lobby(sec), 'knopf dunkel') : null,
+    h('p', { class: 'klein fuss' }, 'Du kannst dieses Fenster schließen. Auf diesem Gerät merkt sich ORDO nur deinen Namen.'));
+}

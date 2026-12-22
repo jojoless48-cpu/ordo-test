@@ -1,0 +1,160 @@
+/* Am Tisch. Farben, Radien, Schatten und Bewegung nur aus tokens.css; Rot nur für den Faden. */
+.ordo-anruf, .gast-seite { font-family: var(--schrift); color: var(--tinte); font-size: 16px; line-height: 1.4; -webkit-text-size-adjust: 100%; }
+.ordo-anruf *, .gast-seite * { box-sizing: border-box; }
+.ordo-anruf :where(p, h1, h2, h3), .gast-seite :where(p, h1, h2, h3) { margin: 0; }
+.ordo-anruf [hidden], .gast-seite [hidden] { display: none !important; }
+.ordo-anruf :where(button, input, textarea), .gast-seite :where(button, input, textarea) { font: inherit; color: inherit; letter-spacing: inherit; }
+.ordo-anruf :focus-visible, .gast-seite :focus-visible { outline: 2.5px solid var(--tinte); outline-offset: 3px; }
+.ordo-anruf .nur-hoeren { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ordo-anruf .klein, .gast-seite .klein { font-size: 14px; color: var(--tinte-2); }
+
+.knopf { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-m); background: none; font-weight: 560; cursor: pointer; white-space: nowrap; transition: transform var(--kurz) var(--sanft); }
+.knopf:active { transform: scale(.97); }
+.ordo-anruf .knopf.dunkel, .gast-seite .knopf.dunkel { background: var(--tinte); color: var(--grund); }
+.ordo-anruf .knopf.papier, .gast-seite .knopf.papier { background: var(--blatt); box-shadow: var(--schatten); }
+.ordo-anruf .knopf.leise { color: var(--tinte-2); padding: 0 12px; }
+
+/* ---------- Raum ---------- */
+.tisch { position: fixed; inset: 0; z-index: 900; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); background: var(--grund); overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+.tisch .kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 6px; }
+.tisch .titel { min-width: 0; }
+.tisch .kopf h1 { font-size: 19px; font-weight: 620; letter-spacing: -.01em; line-height: 1.25; }
+.tisch .wer { color: var(--tinte-2); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tisch .kopf-knoepfe { display: flex; gap: 8px; flex: none; }
+.tisch .feld { position: relative; min-height: 0; }
+.tisch .lage { position: absolute; inset: 0; pointer-events: none; isolation: isolate; }
+.tisch .lage > * { pointer-events: auto; position: absolute; left: 0; top: 0; }
+
+/* Die Platte: Papier, leicht unregelmäßig wie von Hand zugeschnitten */
+.tisch .platte { position: absolute; border-radius: 40% 42% 41% 39% / 45% 43% 46% 44%; background: var(--blatt); box-shadow: var(--schatten); }
+.tisch .faden { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tisch .faden path { fill: none; stroke: var(--faden); stroke-linecap: round; stroke-linejoin: round; }
+.tisch .faden-linie { stroke-width: 2.75; }
+.tisch .faden-geheim { stroke-width: 1.5; stroke-dasharray: 1 7; }
+
+/* ---------- Menschen: große weiche Kiesel ---------- */
+.person { appearance: none; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; transition: transform var(--lang) var(--legen), width var(--mittel) var(--sanft), height var(--mittel) var(--sanft), opacity var(--mittel) var(--sanft); }
+.person[data-form='0'] { --form: 47% 53% 55% 45% / 52% 46% 54% 48%; }
+.person[data-form='1'] { --form: 54% 46% 48% 52% / 47% 54% 46% 53%; }
+.person[data-form='2'] { --form: 50% 50% 44% 56% / 55% 49% 51% 45%; }
+.person[data-form='3'] { --form: 45% 55% 51% 49% / 48% 52% 48% 52%; }
+.person .bild { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: var(--form); background: var(--himmel); box-shadow: var(--schatten); transition: transform var(--mittel) var(--legen); }
+.person[data-form='1'] .bild { background: var(--salbei); } .person[data-form='2'] .bild { background: var(--butter); } .person[data-form='3'] .bild { background: var(--flieder); }
+.person .initial { font-size: clamp(30px, 34cqw, 110px); font-weight: 480; letter-spacing: -.03em; }
+.person { container-type: inline-size; }
+.person video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--mittel) var(--sanft); }
+.person.mit-bild video { opacity: 1; }
+.person.ich video { transform: scaleX(-1); }
+/* Wer spricht oder dran ist, um den legt sich der Faden */
+.person::before { content: ''; position: absolute; inset: -7px; border: 2.75px solid var(--faden); border-radius: var(--form); opacity: 0; transform: scale(.97); transition: opacity var(--mittel) var(--sanft), transform var(--mittel) var(--legen); pointer-events: none; }
+.person.spricht::before, .person.dran::before, .person.vertraut::before { opacity: 1; transform: none; }
+.person.vertraut::before { border-style: dotted; }
+.person .schild { position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%); display: flex; gap: 6px; align-items: baseline; max-width: calc(100% + 34px); padding: 3px 11px 4px; border-radius: 99px; background: var(--blatt); box-shadow: var(--schatten); font-size: 14px; line-height: 1.35; white-space: nowrap; }
+.person .schild b { font-weight: 580; overflow: hidden; text-overflow: ellipsis; }
+.person .schild span { color: var(--tinte-2); font-size: 13px; flex: none; }
+.person .schild span:empty { display: none; }
+.person .reihe { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); padding: 2px 10px 3px; border-radius: 99px; background: var(--tinte); color: var(--grund); font-size: 13px; white-space: nowrap; }
+.person.gegriffen { transition: none; z-index: 5; cursor: grabbing; } .person.gegriffen .bild { transform: scale(1.05); box-shadow: var(--schatten-hoch); }
+.person.ich { cursor: grab; }
+.person.weg .bild { opacity: .45; } .person.weg video { opacity: 0; }
+.person.leer { cursor: default; } .person.leer .bild { background: none; box-shadow: none; border: 2px dashed var(--tinte-3); color: var(--tinte-2); }
+.person.kommt { opacity: 0; } .person.kommt .bild { transform: translateY(26px) scale(.94); }
+.person.geht { opacity: 0; pointer-events: none; }
+.tisch.fluestert .person:not(.vertraut):not(.ich) .bild { opacity: .5; }
+.person.mit-bild .initial { opacity: 0; }
+
+/* ---------- Zettel ---------- */
+.tisch .zettel { width: var(--zb); max-height: var(--zh); min-height: 56px; padding: 11px 13px; border: 0; border-radius: var(--r-s); background: var(--papier, var(--blatt)); box-shadow: 0 0 0 1px rgb(20 25 31 / .06), var(--schatten); text-align: left; cursor: grab; overflow: hidden; touch-action: none; transition: transform var(--mittel) var(--legen), opacity var(--mittel) var(--sanft), box-shadow var(--kurz) var(--sanft); }
+.ordo-anruf [data-papier='weiss'] { --papier: var(--blatt); } .ordo-anruf [data-papier='butter'] { --papier: var(--butter); } .ordo-anruf [data-papier='salbei'] { --papier: var(--salbei); } .ordo-anruf [data-papier='himmel'] { --papier: var(--himmel); } .ordo-anruf [data-papier='rose'] { --papier: var(--rose); } .ordo-anruf [data-papier='flieder'] { --papier: var(--flieder); }
+:root[data-dark='1'] .tisch .zettel, :root[data-dark='1'] .tisch .leiste { box-shadow: 0 0 0 1px rgb(255 255 255 / .11), var(--schatten); }
+.tisch .zettel.neu, .tisch .schirm.neu { opacity: 0; }
+.tisch .zettel.gegriffen { transition: box-shadow var(--kurz) var(--sanft); box-shadow: var(--schatten-hoch); cursor: grabbing; }
+.zettel .inhalt { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.38; }
+.zettel b { font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.zettel .text { white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; color: var(--tinte); }
+.zettel .punkte { display: grid; gap: 2px; } .zettel .punkte > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 18px; position: relative; }
+.zettel .punkte > span::before { content: ''; position: absolute; left: 0; top: 4px; width: 11px; height: 11px; border: 1.5px solid var(--tinte-3); border-radius: 3px; }
+.zettel .punkte > .fertig { color: var(--tinte-2); text-decoration: line-through; } .zettel .punkte > .fertig::before { background: var(--tinte-3); }
+.zettel i { font-style: normal; font-size: 13px; color: var(--tinte-2); }
+.tisch .schirm { padding: 0; border: 0; border-radius: var(--r-m); overflow: hidden; background: var(--blatt); box-shadow: var(--schatten-hoch); cursor: zoom-in; transition: transform var(--mittel) var(--legen), opacity var(--mittel) var(--sanft); display: flex; flex-direction: column; }
+.schirm video { display: block; width: 100%; height: auto; background: var(--grund); } .schirm .unter { height: 26px; line-height: 25px; padding: 0 10px; font-size: 13px; color: var(--tinte-2); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Knoten ---------- */
+.tisch .knoten { width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.knoten-bild { width: 32px; height: 32px; display: block; overflow: visible; flex: none; } .knoten-bild path { fill: none; stroke: var(--faden); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .knoten-bild .rand { stroke: var(--blatt); stroke-width: 7; }
+.knoten .knoten-bild { transition: transform var(--mittel) var(--legen); } .knoten.neu .knoten-bild { transform: scale(2.1); } .knoten:hover .knoten-bild { transform: scale(1.18); }
+.knoten .fahne { position: absolute; left: 38px; top: 50%; transform: translateY(-50%); max-width: 230px; padding: 5px 10px 6px; border-radius: var(--r-s); background: var(--blatt); box-shadow: var(--schatten); font-size: 14px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--kurz) var(--sanft); }
+.tisch .knoten-lage:has(.knoten:hover, .knoten:focus-visible) { z-index: 4; }
+.knoten.links .fahne { left: auto; right: 38px; } .knoten:hover, .knoten:focus-visible { z-index: 3; } .knoten:hover .fahne, .knoten:focus-visible .fahne { opacity: 1; }
+
+/* ---------- Mitte, Meldungen ---------- */
+.tisch .mitte { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(320px, 56%); text-align: center; display: grid; gap: 8px; justify-items: center; font-size: 15px; color: var(--tinte-2); } .tisch .mitte b { color: var(--tinte); font-weight: 580; }
+.tisch[data-personen='1'] .mitte { top: 34%; width: min(330px, 74%); gap: 12px; font-size: 17px; }
+.tisch .meldungen { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); display: grid; gap: 8px; z-index: 6; pointer-events: none; }
+.tisch .meldung { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 10px 10px 18px; border-radius: var(--r-m); background: var(--blatt); box-shadow: var(--schatten-hoch); transition: opacity var(--mittel) var(--sanft), transform var(--mittel) var(--legen); font-size: 15px; }
+.tisch .meldung.neu { opacity: 0; transform: translateY(-14px); } .tisch .meldung-text { flex: 1 1 220px; padding: 4px 0; overflow-wrap: anywhere; } .tisch .meldung small { display: block; color: var(--tinte-2); font-size: 13px; }
+
+/* ---------- Leiste ---------- */
+.tisch .leiste { justify-self: center; display: flex; align-items: stretch; gap: 2px; margin: 6px 12px 14px; padding: 5px; border-radius: var(--r-l); background: var(--blatt); box-shadow: var(--schatten); max-width: calc(100% - 16px); }
+.tisch .werkzeug { min-width: 92px; min-height: 52px; padding: 6px 13px; border: 0; border-radius: calc(var(--r-l) - 5px); background: none; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.25; transition: transform var(--kurz) var(--sanft); } .tisch .werkzeug:active { transform: scale(.96); }
+.tisch .werkzeug b { font-weight: 580; font-size: 15px; } .tisch .werkzeug small { font-size: 13px; color: var(--tinte-2); white-space: nowrap; }
+@media (hover: hover) { .tisch .werkzeug:hover { background: var(--blatt-2); } }
+.tisch .werkzeug[data-t='mikro'][aria-pressed='false'], .tisch .werkzeug[data-t='kamera'][aria-pressed='false'] { background: var(--grund); } .tisch .werkzeug[data-t='mikro'][aria-pressed='false'] b, .tisch .werkzeug[data-t='kamera'][aria-pressed='false'] b { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.tisch .werkzeug[data-t='melden'][aria-pressed='true'] { background: var(--tinte); color: var(--grund); } .tisch .werkzeug[data-t='melden'][aria-pressed='true'] small { color: inherit; }
+.tisch .leiste.mit-satz { align-items: center; gap: 14px; padding: 8px 8px 8px 20px; } .tisch .satz { font-size: 15px; } .tisch .satz b { font-weight: 600; }
+
+/* ---------- Blätter (Dialoge) ---------- */
+.ordo-anruf .blatt { width: min(420px, calc(100vw - 24px)); max-height: min(680px, calc(100dvh - 24px)); padding: 18px 20px 20px; border: 0; border-radius: var(--r-l); background: var(--blatt); color: var(--tinte); box-shadow: var(--schatten-hoch); overflow: auto; overscroll-behavior: contain; font-family: var(--schrift); }
+.ordo-anruf .blatt[open] { display: flex; flex-direction: column; gap: 12px; } .ordo-anruf .blatt::backdrop { background: rgb(20 25 31 / .16); }
+.blatt > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -6px -8px 0 0; } .blatt h2 { font-size: 19px; font-weight: 620; letter-spacing: -.01em; overflow-wrap: anywhere; } .blatt h3 { font-size: 15px; font-weight: 600; margin-top: 6px; }
+.blatt > footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; } .blatt > footer.links { justify-content: flex-start; }
+.blatt :is(input[type='text'], input[type='search'], textarea), .vorraum input { width: 100%; min-height: 46px; padding: 10px 14px; border: 1.5px solid var(--linie); border-radius: var(--r-m); background: var(--blatt); font-size: 16px; user-select: text; -webkit-user-select: text; } .blatt textarea { resize: none; line-height: 1.5; flex: none; }
+.blatt .wahl, .blatt .auswahl { display: grid; gap: 4px; margin: 0 -8px; } .blatt .wahl > p { padding: 0 8px 4px; }
+.blatt .zeile { display: grid; gap: 1px; width: 100%; min-height: 48px; padding: 9px 12px; border: 0; border-radius: var(--r-m); background: none; text-align: left; cursor: pointer; align-content: center; } .blatt .zeile b { font-weight: 570; overflow: hidden; text-overflow: ellipsis; } .blatt .zeile small { font-size: 14px; color: var(--tinte-2); }
+@media (hover: hover) { .blatt .zeile:hover { background: var(--blatt-2); } }
+.blatt .code { margin: 4px 8px; padding: 12px 14px; border-radius: var(--r-m); background: var(--blatt-2); } .blatt .code strong { display: block; font-size: 25px; font-weight: 560; letter-spacing: .06em; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.ordo-anruf .blatt.neben { width: min(340px, calc(100vw - 24px)); }
+.ordo-anruf .blatt.zettel-hand { width: min(520px, calc(100vw - 24px)); background: var(--papier); } .zettel-hand textarea { min-height: min(300px, 38dvh); } .ordo-anruf .zettel-hand :is(textarea, input[type='text']) { background: transparent; border-color: rgb(20 25 31 / .14); } :root[data-dark='1'] .ordo-anruf .zettel-hand :is(textarea, input[type='text']) { border-color: rgb(255 255 255 / .18); }
+.zettel-hand input[type='text']:first-of-type { font-weight: 600; } .zettel-hand .posten-zeile input[type='text'] { font-weight: 400; } .zettel-hand .klein:empty { display: none; } .zettel-hand .klein { color: var(--tinte); }
+.posten { display: grid; gap: 6px; } .posten-zeile { display: flex; align-items: center; gap: 6px; } .posten-zeile .haken { width: 44px; height: 44px; display: grid; place-items: center; flex: none; cursor: pointer; }
+.ordo-anruf input[type='checkbox'] { width: 22px; height: 22px; margin: 0; accent-color: var(--tinte); flex: none; cursor: pointer; }
+.ordo-anruf .blatt.gross { width: calc(100vw - 24px); max-width: none; max-height: calc(100dvh - 24px); } .gross video { width: 100%; max-height: calc(100dvh - 150px); object-fit: contain; }
+.knupfe { display: grid; gap: 4px; margin: 0 -8px; } .knupf { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 8px 12px; border: 0; border-radius: var(--r-m); background: none; text-align: left; cursor: pointer; } .knupf b, .knupf small { display: block; } .knupf b { font-weight: 580; } .knupf small { font-size: 14px; color: var(--tinte-2); }
+@media (hover: hover) { .knupf:hover { background: var(--blatt-2); } }
+.mitnehmen { display: grid; gap: 2px; } .mitnehmen .mit { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; } .mitnehmen label.mit { cursor: pointer; } .mitnehmen b, .mitnehmen small { display: block; overflow-wrap: anywhere; } .mitnehmen b { font-weight: 570; } .mitnehmen small { font-size: 14px; color: var(--tinte-2); }
+
+/* ---------- Jemand zieht am Faden ---------- */
+.ordo-anruf .zug { position: fixed; z-index: 1000; top: 0; left: 50%; transform: translateX(-50%); width: min(450px, calc(100vw - 24px)); pointer-events: none; }
+.zug-inhalt { display: grid; justify-items: center; margin-top: -40px; } .zug-faden { width: 40px; height: 120px; margin-bottom: -6px; position: relative; z-index: 1; } .zug-faden path { fill: none; stroke: var(--faden); stroke-width: 2.75; stroke-linecap: round; }
+.zug-zettel { pointer-events: auto; width: 100%; padding: 20px; border-radius: var(--r-l); background: var(--blatt); box-shadow: var(--schatten-hoch); display: grid; gap: 14px; text-align: center; font-size: 18px; } .zug-zettel b { font-weight: 620; } .zug-zettel small { display: block; font-size: 14px; color: var(--tinte-2); }
+.zug-knoepfe { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 16px; }
+.zug-inhalt.zieht { animation: ziehen 900ms var(--sanft) 1; }
+@keyframes ziehen { 0% { transform: none; } 18% { transform: translateY(26px); } 40% { transform: translateY(-3px); } 58% { transform: translateY(15px); } 80%, 100% { transform: none; } }
+
+/* ---------- Gast ---------- */
+body.gast-seite { margin: 0; background: var(--grund); min-height: 100dvh; }
+.vorraum { min-height: 100dvh; padding: 32px 20px; display: grid; align-content: center; justify-items: center; gap: 16px; text-align: center; } .vorraum h1 { font-size: clamp(25px, 5vw, 34px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; } .vorraum > p { max-width: 42ch; }
+.vorraum .vorschau { position: relative; width: min(280px, 38dvh, 72vw); aspect-ratio: 1; cursor: default; margin: 6px 0; } .vorraum .reihe-knoepfe { display: flex; gap: 8px; }
+.vorraum form { width: min(340px, 100%); display: grid; gap: 12px; text-align: left; } .vorraum label span { display: block; font-size: 14px; color: var(--tinte-2); margin: 0 0 5px 2px; } .vorraum .fehler { color: var(--warnung); font-size: 14px; } .vorraum .fehler:empty { display: none; } .vorraum .knopf.gross { min-height: 52px; font-size: 17px; }
+.vorraum .mitnehmen { width: min(420px, 100%); text-align: left; padding: 16px 18px; background: var(--blatt); border-radius: var(--r-l); box-shadow: var(--schatten); } .vorraum .mitnehmen h2 { font-size: 16px; font-weight: 600; } .vorraum .mitnehmen .knopf { justify-self: start; margin-top: 8px; background: var(--grund); box-shadow: none; }
+
+/* ---------- Handy ---------- */
+@media (max-width: 639px) {
+  .tisch .kopf { padding: 10px 14px 4px; } .tisch .kopf .knopf { padding: 0 14px; }
+  .tisch .leiste { width: calc(100% - 16px); margin: 4px 8px 8px; justify-content: space-between; gap: 0; } .tisch .werkzeug { min-width: 44px; flex: 1 1 auto; padding: 6px 2px; min-height: 50px; } .tisch .werkzeug b { font-size: 13px; letter-spacing: -.01em; } .tisch .werkzeug small { display: none; }
+  .tisch .leiste.mit-satz { padding: 10px 10px 10px 16px; } .tisch .leiste .satz { flex: 1; }
+  .ordo-anruf .blatt { margin: auto auto max(12px, env(safe-area-inset-bottom)); }
+  .person .schild { font-size: 13px; padding: 2px 10px 3px; flex-direction: column; align-items: center; gap: 0; line-height: 1.2; border-radius: 13px; } .person .schild span { font-size: 12px; } .person .reihe { font-size: 12px; }
+  .zettel .inhalt { font-size: 13px; } .tisch .zettel { padding: 9px 10px; } .zettel .text { -webkit-line-clamp: 3; }
+  .tisch .mitte { font-size: 14px; width: 60%; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .tisch { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; } .tisch .kopf { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top); z-index: 7; padding: 8px 12px; pointer-events: none; align-items: flex-start; } .tisch .kopf > * { pointer-events: auto; } .tisch .kopf-knoepfe { margin-left: auto; } .tisch .wer { display: none; }
+  .tisch .titel { position: absolute; clip-path: inset(50%); }
+  .person .schild { font-size: 13px; padding: 2px 10px 3px; flex-direction: column; align-items: center; gap: 0; line-height: 1.2; border-radius: 13px; } .person .schild span { font-size: 12px; }
+  .tisch .leiste { grid-column: 2; flex-direction: column; align-self: end; margin: 6px 8px 6px 0; gap: 0; width: 90px; } .tisch .werkzeug { min-width: 0; min-height: 44px; padding: 4px 2px; flex: 0 1 auto; } .tisch .werkzeug b { font-size: 13px; } .tisch .werkzeug small { display: none; }
+  .tisch .leiste.mit-satz { width: 160px; padding: 12px; } .tisch .meldungen { top: 8px; }
+  .zettel .text { -webkit-line-clamp: 2; } .zettel .inhalt { font-size: 13px; }
+  .vorraum { grid-template-columns: auto auto; gap: 8px 32px; align-content: start; } .vorraum h1, .vorraum > .fuss { grid-column: 1 / -1; } .vorraum .vorschau { grid-row: 2 / 5; width: 180px; }
+}
+@media (prefers-reduced-motion: reduce) { .zug-inhalt.zieht { animation: none; } }

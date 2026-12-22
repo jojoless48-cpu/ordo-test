@@ -1,0 +1,12 @@
+# Nur freigeben, was der Bau braucht: Geheimnisse, Daten und Sicherungen landen so nie im Abbild
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!ai
+!client
+!server
+!web
+web/public
+**/node_modules
+**/.env*

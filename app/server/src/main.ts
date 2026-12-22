@@ -6,7 +6,9 @@ import { openPglite, openPostgres } from './db.js';
 
 const port = Number(process.env.PORT ?? 8780);
 const secret = process.env.ORDO_SECRET ?? '';
-if (process.env.NODE_ENV === 'production' && secret.length < 32) {
+const host = process.env.HOST ?? '127.0.0.1';
+/* Ohne echtes Geheimnis nur auf diesem Rechner: sonst liefe ein Server im Netz mit einem Wert, der im Quelltext steht. */
+if ((process.env.NODE_ENV === 'production' || !['127.0.0.1', 'localhost', '::1'].includes(host)) && secret.length < 32) {
   console.error('ORDO_SECRET fehlt oder ist zu kurz (mindestens 32 Zeichen).');
   process.exit(1);
 }
@@ -26,5 +28,7 @@ const providers = {
   ...(process.env.ORDO_MS_CLIENT_ID ? { microsoft: { clientId: process.env.ORDO_MS_CLIENT_ID } } : {}),
   ...(process.env.ORDO_GOOGLE_CLIENT_ID ? { google: { clientId: process.env.ORDO_GOOGLE_CLIENT_ID } } : {}),
 };
-const app = await buildApp({ db, serverSecret: secret || 'nur-fuer-entwicklung-nicht-in-produktion', logger: true, ice, providers });
-await app.listen({ port, host: process.env.HOST ?? '127.0.0.1' });
+/* ORDO_TRUST_PROXY nur setzen, wenn der Server ausschließlich über den eigenen Proxy erreichbar ist (im Docker-Aufbau: uniquelocal) */
+const app = await buildApp({ db, serverSecret: secret || 'nur-fuer-entwicklung-nicht-in-produktion', logger: true, ice, providers, trustProxy: process.env.ORDO_TRUST_PROXY || undefined, origins: list(process.env.ORDO_ORIGINS) });
+await app.listen({ port, host });
+for (const sig of ['SIGTERM', 'SIGINT'] as const) process.once(sig, () => { void app.close().then(() => db.close()).finally(() => process.exit(0)); });

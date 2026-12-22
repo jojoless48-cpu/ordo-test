@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ORDO: dein Arbeitstag auf einer Fläche</title>
+  <meta name="description" content="ORDO legt Notizen, Termine, Kontakte und Anrufe auf eine Fläche. Ein roter Faden zeigt, was als Nächstes kommt. Für Selbstständige und kleine Firmen.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="ORDO: zieh am roten Faden">
+  <meta property="og:description" content="Notizen, Termine, Kontakte und Anrufe auf einer Fläche. Ein roter Faden zeigt, was als Nächstes kommt.">
+  <meta property="og:image" content="./bilder/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#E6EAEC">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script src="./start.js"></script>
+</head>
+<body>
+  <a class="sprung" href="#newsletter">Zum Newsletter springen</a>
+  <canvas id="raum" aria-hidden="true"></canvas>
+  <header class="kopf">
+    <a class="marke" href="#anfang" aria-label="ORDO, zum Anfang">ORDO</a>
+    <nav aria-label="Seite"><a id="ansicht" href="?ansicht=ruhig">Ruhige Ansicht</a><a class="knopf klein" href="#newsletter">Newsletter</a></nav>
+  </header>
+
+  <main>
+    <section id="anfang" data-kapitel="0" class="auftakt">
+      <div class="karte">
+        <h1>Zieh am roten Faden.</h1>
+        <p class="vor">Kalender hier, Notizen dort, Kontakte im Handy, Anrufe im nächsten Fenster. ORDO legt deinen Arbeitstag auf eine Fläche, und ein roter Faden zeigt dir, was als Nächstes kommt.</p>
+        <div class="reihe"><button class="knopf" id="ziehen" type="button">Am Faden ziehen</button><a class="link" href="#newsletter">Newsletter abonnieren</a></div>
+        <p class="klein" id="ordnung-text" aria-live="polite">Gemacht für Selbstständige und kleine Firmen.</p>
+      </div>
+      <figure class="bild"><img id="bild-0" src="./bilder/1-chaos.webp" width="1200" height="1000" alt="Ein Haufen aus Ordner, Kalender, Telefonhörer, Tasse, Zetteln und Schlüssel, durch den ein roter Faden läuft."></figure>
+    </section>
+
+    <section id="flaeche" data-kapitel="1">
+      <div class="karte">
+        <h2>Alles liegt auf einer Fläche</h2>
+        <p>Notizen, Listen und Termine liegen nebeneinander wie Papier auf dem Tisch. Vorn läuft der Tagesfaden. Was daran hängt, hat eine Uhrzeit.</p>
+        <p class="tun"><span class="nur-raum">Schieb die Zettel herum. Zieh einen nach vorn an den Faden, dann wird er ein Termin.</span><span class="nur-ruhig">Häng einen Zettel an den Faden, dann wird er ein Termin.</span></p>
+        <ul class="zettel" id="zettel" aria-label="Zettel auf der Fläche"></ul>
+        <p class="klein" id="zettel-text" aria-live="polite">Tippen hängt einen Zettel an und ab, Pfeiltasten schieben ihn.</p>
+      </div>
+      <figure class="bild"><img id="bild-1" src="./bilder/2-flaeche.webp" loading="lazy" width="1200" height="1000" alt="Ein heller Tisch mit fünf Zetteln, davor ein gespannter roter Faden als Zeitstrahl."></figure>
+    </section>
+
+    <section id="ki" data-kapitel="2">
+      <div class="karte">
+        <h2>Die KI wohnt in deinem Rechner</h2>
+        <p>Du schreibst einen Satz, ORDO legt den Termin an, führt die Liste oder sagt dir, was ansteht. Das Sprachmodell läuft auf deinem eigenen Gerät. Zieh den Netzwerkstecker: Es arbeitet weiter.</p>
+        <div class="saetze" id="saetze" role="group" aria-label="Beispielsätze zum Antippen"></div>
+        <p class="antwort" id="satz-text" aria-live="polite">Tipp einen Satz an.</p>
+        <div class="reihe"><button class="knopf zwei" id="stecker" type="button" aria-pressed="false">Netzwerkstecker ziehen</button></div>
+        <p class="klein">Vorgeführt mit festen Beispielen. In ORDO richtest du dafür einmal ein lokales Modell ein. Einfache Sätze klappen auch ohne.</p>
+      </div>
+      <figure class="bild"><img id="bild-2" src="./bilder/3-rechner.webp" loading="lazy" width="1200" height="1000" alt="Ein offener Rechner aus Papier, darin ein Gehirn aus rotem Faden. Ein Kabel führt zur Netzdose."></figure>
+    </section>
+
+    <section id="schleuse" data-kapitel="3">
+      <div class="karte">
+        <h2>Nichts geht raus, ohne dass du es siehst</h2>
+        <p>Zwischen deiner Fläche und dem Rest der Welt steht eine Schleuse. Du siehst vorher, was rausgeht, und gibst es frei. Beim Server liegt danach nur verschlüsselter Text.</p>
+        <label class="feld" for="brieftext">Dein Brief<input id="brieftext" type="text" maxlength="90" autocomplete="off" value="Liebe Frau Brandt, das Angebot kommt am Freitag."></label>
+        <div class="reihe"><button class="knopf" id="brief-knopf" type="button">Ans Tor schieben</button><button class="knopf zwei" id="brief-zurueck" type="button" hidden>Zurück</button></div>
+        <div class="chiffre" id="chiffre" hidden><span id="chiffre-titel">Das liegt beim Server</span><code id="chiffre-text"></code></div>
+        <p class="klein" id="brief-text" aria-live="polite">Der Text bleibt in deinem Browser. Diese Vorführung sendet nichts.</p>
+      </div>
+      <figure class="bild"><img id="bild-3" src="./bilder/4-offen.webp" loading="lazy" width="1200" height="1000" alt="Ein Torhaus aus Pappe mit geschlossenem Holztor. Davor liegt ein Brief, dahinter steht ein Serverschrank."></figure>
+    </section>
+
+    <section id="tisch" data-kapitel="4">
+      <div class="karte">
+        <h2>Telefonieren wie an einem Tisch</h2>
+        <p>Statt einer Wand aus Kacheln sitzt ihr um einen Tisch. Wer näher rückt, ist lauter. Beim Flüstern hört dich nur eine Person. Was ihr beschließt, wird ein Knoten im Gesprächsfaden.</p>
+        <div class="reihe"><button class="knopf" id="ton" type="button" aria-pressed="false">Zuhören</button><button class="knopf zwei" id="fluestern" type="button" aria-pressed="false" disabled>Flüstern</button></div>
+        <div class="wahl" id="personen" role="radiogroup" aria-label="Person wählen"></div>
+        <label class="regler" for="naehe"><span id="naehe-name">Abstand von Mira</span><input id="naehe" type="range" min="0" max="100" step="5"></label>
+        <div class="reihe knoten" role="group" aria-label="Knoten knüpfen"><span>Knoten:</span><button class="knopf mini" type="button" data-knoten="Entscheidung">Entscheidung</button><button class="knopf mini" type="button" data-knoten="Aufgabe">Aufgabe</button><button class="knopf mini" type="button" data-knoten="Frage">Frage</button></div>
+        <p class="klein" id="tisch-text" aria-live="polite"><span class="nur-raum">Zieh die Figuren um den Tisch, halt eine fest zum Flüstern. </span>Die Stimmen sind künstliche Laute.</p>
+      </div>
+      <figure class="bild"><img id="bild-4" src="./bilder/5-tisch.webp" loading="lazy" width="1200" height="1000" alt="Fünf gedrechselte Figuren stehen um einen runden Tisch, in der Mitte eine Spule mit rotem Faden."></figure>
+    </section>
+
+    <section id="plan" data-kapitel="5">
+      <div class="karte">
+        <h2>Was steht und was wir vorhaben</h2>
+        <p class="tun"><span class="nur-raum">Zieh an einem Knoten, dann geht er auf. </span>Alles nach der Grundversion ist geplant und kann sich noch ändern.</p>
+        <ol class="plan" id="planliste">
+          <li><button type="button" aria-expanded="true" aria-controls="p0"><b>Grundversion</b><span>Stand heute</span></button><div id="p0"><p>Fläche mit Notizen und Listen, Tagesfaden, Kalender, Kontakte, lokale KI und Anrufe am Tisch.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p1"><b>Testversion</b><span>Geplant als Nächstes</span></button><div id="p1" hidden><p>Geht zuerst an alle, die den Newsletter abonniert haben. Ein Datum nennen wir, wenn wir es sicher wissen.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p2"><b>Mail anbinden</b><span>Geplant danach</span></button><div id="p2" hidden><p>Dein Postfach und deine Kalender von Outlook und Google sollen sich mit ORDO verbinden lassen.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p3"><b>Teamflächen</b><span>Geplant danach</span></button><div id="p3" hidden><p>Mehrere Leute sollen an derselben Fläche arbeiten können.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p4"><b>Handy-App</b><span>Geplant danach</span></button><div id="p4" hidden><p>Die Fläche und der Tagesfaden sollen als eigene App aufs Handy kommen.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p5"><b>Fertige Version</b><span>Geplant für Juni 2027</span></button><div id="p5" hidden><p>Das ist unser Ziel, keine Zusage. Wenn es länger dauert, steht es im Newsletter.</p></div></li>
+        </ol>
+      </div>
+      <figure class="bild"><img id="bild-5" src="./bilder/6-plan.webp" loading="lazy" width="1200" height="1000" alt="Ein roter Faden mit sechs Knoten, an jedem hängt ein Schild mit einer Etappe."></figure>
+    </section>
+
+    <section id="newsletter" data-kapitel="6" class="schluss">
+      <div class="karte">
+        <h2>Einmal im Monat Post von uns</h2>
+        <ul class="angebot"><li>Ein Newsletter pro Monat</li><li>Die Testversion, sobald sie erscheint</li><li>Die fertige Version 3 Monate gratis</li></ul>
+        <form id="formular" novalidate>
+          <label class="feld" for="mail">Deine E-Mail-Adresse<input id="mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required aria-describedby="mail-fehler"></label>
+          <p class="fehler" id="mail-fehler" hidden></p>
+          <div class="falle" aria-hidden="true"><label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+          <label class="haken" for="ja"><input id="ja" name="consent" type="checkbox" required aria-describedby="ja-fehler"><span>Ja, schickt mir den Newsletter an diese Adresse. Ich kann das jederzeit widerrufen. Mehr dazu in der <a href="./datenschutz.html">Datenschutzerklärung</a>.</span></label>
+          <p class="fehler" id="ja-fehler" hidden></p>
+          <button class="knopf" id="senden" type="submit">Newsletter abonnieren</button>
+        </form>
+        <div class="meldung" id="meldung" role="status" tabindex="-1"></div>
+        <p class="klein">Abbestellen geht jederzeit über den Link in jeder Mail. Die 3 Gratismonate enden von selbst. Es verlängert sich nichts automatisch.</p>
+      </div>
+      <figure class="bild"><img id="bild-6" src="./bilder/7-post.webp" loading="lazy" width="1200" height="1000" alt="Eine Karte steckt halb in einem offenen Umschlag, daneben eine Spule mit rotem Faden."></figure>
+    </section>
+  </main>
+
+  <footer class="fuss"><p>ORDO ist Latein und heißt Ordnung.</p><nav aria-label="Rechtliches"><a href="./impressum.html">Impressum</a><a href="./datenschutz.html">Datenschutz</a></nav></footer>
+  <noscript><p class="ohne">Ohne JavaScript siehst du Bilder statt der Szene. Das Anmelden zum Newsletter braucht JavaScript.</p></noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

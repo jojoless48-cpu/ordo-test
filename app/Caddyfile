@@ -1,0 +1,8 @@
+# HTTPS mit automatischem Zertifikat. ORDO_DOMAIN kommt aus der Umgebung.
+{
+	admin off
+}
+{$ORDO_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy server:8780
+}

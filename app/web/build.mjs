@@ -1,0 +1,47 @@
+// Baut die Web-App nach web/public: ein Skript, ein Stil, Schrift lokal, alle Namen mit Prüfsumme. Relative Pfade, daher auch unter /app/ lauffähig.
+import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url)), src = join(here, 'src'), out = join(here, 'public'), tmp = out + '.neu';
+rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
+const r = await build({
+  entryPoints: { ordo: join(src, 'main.ts'), stil: join(src, 'design/stil.css'), gast: join(src, 'call/gast.ts'), schrift: join(src, 'design/schrift.css') },
+  bundle: true, format: 'esm', target: ['es2022', 'chrome111', 'safari16.4', 'firefox113'], minify: true, metafile: true, outdir: tmp, legalComments: 'none',
+  entryNames: '[name]-[hash]', assetNames: '[name]-[hash]', loader: { '.woff2': 'file' }, logLevel: 'warning',
+});
+const files = Object.entries(r.metafile.outputs).map(([f, o]) => ({ f: basename(f), e: o.entryPoint, css: o.cssBundle && basename(o.cssBundle) }));
+const js = (n) => files.find((x) => x.e?.endsWith(n)), css = js('design/stil.css').f, main = js('src/main.ts').f, gast = js('call/gast.ts'), schrift = js('design/schrift.css').f, callCss = js('src/main.ts').css;
+cpSync(join(src, 'assets'), tmp, { recursive: true });
+const font = readdirSync(tmp).find((f) => f.startsWith('geist-latin-wght'));
+writeFileSync(join(tmp, 'index.html'), `<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#EEF0F1">
+<title>ORDO</title>
+<link rel="icon" href="./zeichen.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./zeichen-180.png">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="preload" href="./${font}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./${callCss}">
+<link rel="stylesheet" href="./${css}">
+<script type="module" src="./${main}"></script>
+</head>
+<body>
+<div id="ordo"></div>
+<noscript>ORDO braucht JavaScript. Alles bleibt dabei auf deinem Gerät.</noscript>
+</body>
+</html>
+`);
+writeFileSync(join(tmp, 'gast.html'), readFileSync(join(src, 'call/gast.html'), 'utf8').replace(/<link rel="stylesheet" href="\/gast\.css">/, `<link rel="stylesheet" href="/${schrift}">\n<link rel="stylesheet" href="/${gast.css}">`).replace('src="/gast.js"', `src="/${gast.f}"`));
+writeFileSync(join(tmp, 'app.webmanifest'), JSON.stringify({ name: 'ORDO', short_name: 'ORDO', lang: 'de', start_url: './', scope: './', display: 'standalone', background_color: '#EEF0F1', theme_color: '#EEF0F1', icons: [{ src: './zeichen-192.png', sizes: '192x192', type: 'image/png' }, { src: './zeichen-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: './zeichen-maske-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
+/* Nur die App-Hülle; der Name des Speichers hängt am Inhalt, alte werden beim Wechsel entfernt */
+const shell = readdirSync(tmp).filter((f) => !f.startsWith('gast') && f !== 'sw.js' && f !== 'index.html'), v = createHash('sha256').update(readFileSync(join(tmp, 'index.html'))).update(shell.join()).digest('hex').slice(0, 12);
+writeFileSync(join(tmp, 'sw.js'), readFileSync(join(src, 'sw.js'), 'utf8').replace('__NAME__', 'ordo-' + v).replace('__DATEIEN__', JSON.stringify(['./', ...shell.map((f) => './' + f)])));
+rmSync(out, { recursive: true, force: true }); renameSync(tmp, out);
+console.log('web/public gebaut:', Object.values(r.metafile.outputs).reduce((n, o) => n + o.bytes, 0) >> 10, 'KB');
