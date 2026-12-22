@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -31,8 +31,33 @@ jobs:
           name: ${{ matrix.os }}
           path: |
             programm/fertig/ORDO-Windows.exe
-            programm/fertig/ORDO-Mac.dmg
             programm/fertig/ORDO-Linux.AppImage
+            programm/fertig/latest*.yml
+            programm/fertig/*.blockmap
+          if-no-files-found: error
+  # Eigener Weg: Fehlt gerade ein Mac bei GitHub, hält das Windows und Linux nicht auf
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: app
+      - run: npm ci
+        working-directory: programm
+      - run: npm version "0.1.${{ github.run_number }}" --no-git-tag-version
+        working-directory: programm
+        shell: bash
+      - run: npm run packen
+        working-directory: programm
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-latest
+          path: |
+            programm/fertig/ORDO-Mac.dmg
             programm/fertig/latest*.yml
             programm/fertig/*.blockmap
           if-no-files-found: error
@@ -43,8 +68,18 @@ jobs:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
-        with: { path: dateien, merge-multiple: true }
+        with: { path: dateien, merge-multiple: true, pattern: '{windows,ubuntu}-latest' }
       - run: |
           cd dateien && sha256sum ORDO-* > Pruefsummen.txt
           gh release create "v0.1.${GITHUB_RUN_NUMBER}" ORDO-* latest*.yml Pruefsummen.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ORDO 0.1.${GITHUB_RUN_NUMBER}" --notes "Erste Fassungen. Noch ohne Unterschrift, deshalb warnen Windows und Mac beim ersten Start."
+        env: { GH_TOKEN: '${{ github.token }}' }
+  mac-dazu:
+    needs: [mac, ablegen]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: macos-latest, path: dateien }
+      - run: cd dateien && gh release upload "v0.1.${GITHUB_RUN_NUMBER}" ORDO-Mac.dmg $(ls latest-mac.yml 2>/dev/null) --repo "$GITHUB_REPOSITORY"
         env: { GH_TOKEN: '${{ github.token }}' }
