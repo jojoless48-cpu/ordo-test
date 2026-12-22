@@ -9,4 +9,4 @@ export const BASE44 = typeof __BASE44__ === 'string' ? __BASE44__ : '';
 /** Tische ohne Konto öffnen: geht dort, wo die Vermittlung frei erreichbar ist */
 export const freieTische = !!BASE44;
 export const tischRelay = (o: Omit<WsRelayOptions, 'dial'>): WsRelay => new WsRelay(BASE44 ? { ...o, dial: base44Dial(location.origin, BASE44, o.room) } : o);
-export const gastLink = (base: string, link: string) => `${(PROGRAMM ? NETZ : base).replace(/\/$/, '')}/meet#${link}`;
+export const gastLink = (base: string, link: string) => `${(PROGRAMM ? NETZ : BASE44 ? location.origin : base).replace(/\/$/, '')}/meet#${link}`;
