@@ -2,8 +2,11 @@
 import './call.css';
 import type { CallDeps } from '../core/ports.js';
 import { newId, type Contact, type Id, type List, type Note } from '../core/model.js';
-import { WsRelay, cleanName, decodeSecret, guestOf, newTable, random, restoreIdentity, roomKeys, toUrl, type SavedRoom, type TablePaper } from '../../../client/src/call.js';
+import { cleanName, decodeSecret, guestOf, newTable, random, restoreIdentity, roomKeys, toUrl, type SavedRoom, type TablePaper } from '../../../client/src/call.js';
 import type { OrdoClient } from '../../../client/src/client.js';
+import { freieTische, tischRelay } from '../core/ort.js';
+import { linkSheet } from './einladen.js';
+import { chime } from './klang.js';
 import { button, h, names, sheet } from './dom.js';
 import { Tisch, choice, knotSvg, type Laid, type Result } from './tisch.js';
 
@@ -28,7 +31,7 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
 
   /* ---------- Tisch ---------- */
   function relay(keys: { room: string; proof: string }, me: { id: string; pub: string }, seat: string, host: boolean) {
-    return new WsRelay({ base: base(), room: keys.room, proof: keys.proof, me: { id: me.id, pub: me.pub }, seat, ...(host ? { token: () => deps.server?.token() ?? '' } : {}) });
+    return tischRelay({ base: base(), room: keys.room, proof: keys.proof, me: { id: me.id, pub: me.pub }, seat, ...(host ? { token: () => deps.server?.token() ?? '' } : {}) });
   }
   const base = () => deps.server?.base || location.origin;
   function sit(o: { secret: ReturnType<typeof decodeSecret> & object; keys: Awaited<ReturnType<typeof roomKeys>>; me: Awaited<ReturnType<typeof restoreIdentity>>; seat: string; host: boolean; pass?: string; saved?: SavedRoom }, video: boolean): Tisch {
@@ -59,7 +62,7 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
 
   /* ---------- Jemanden anrufen ---------- */
   async function start(contact?: Id): Promise<void> {
-    if (!deps.server) { ui.toast('Anrufe gehen nur mit Konto. Bis dahin liegt alles nur auf diesem Gerät.', { label: 'Einstellungen', run: () => ui.show({ view: 'einstellungen' }) }); return; }
+    if (!deps.server && !freieTische) { ui.toast('Anrufe gehen hier nur mit Konto. Bis dahin liegt alles nur auf diesem Gerät.', { label: 'Einstellungen', run: () => ui.show({ view: 'einstellungen' }) }); return; }
     const c = contact ? store.get(contact, 'contact') : undefined;
     const t = await openTable(); if (t && c) void call(t, c);
   }
@@ -70,7 +73,7 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
   async function call(t: Tisch, c: Contact): Promise<void> {
     const cl = deps.client, email = mail(c.email);
     const link: [string, () => void] = ['Link schicken', () => { t.unnote('ruf'); void shareLink(t); }];
-    if (!cl) { t.note('ruf', `Für ${c.name} kannst du einen Gast-Link schicken.`, [link]); return; }
+    if (!cl) { t.note('ruf', `Schick ${c.name} den Link zu diesem Tisch. Ein Konto ist nicht nötig.`, [link, ['Später', () => t.unnote('ruf')]]); return; }
     if (!email) { t.note('ruf', `Bei ${c.name} steht keine E-Mail. Schick einen Link, damit geht es ohne Konto.`, [link, ['Schließen', () => t.unnote('ruf')]]); return; }
     if ([...rings.values()].some((r) => r.id === 'ruf-' + c.id)) return;
     const r: Ring = { id: 'ruf-' + c.id, name: c.name, pass: toUrl(random(16)), text: 'wird gerufen', until: Date.now() + RING_FOR };
@@ -128,11 +131,7 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
   }
   async function shareLink(t: Tisch): Promise<void> {
     if (!(await gate({ title: 'Gast-Link weitergeben', what: 'Ein Link zu diesem Tisch', notIncluded: 'Nichts von deiner Fläche. Wer den Link hat, wartet, bis du hereinlässt.', to: 'wem du ihn schickst' })) || table !== t) return;
-    const url = `${base().replace(/\/$/, '')}/gast#${t.room.link}`, state = h('p', { class: 'klein', role: 'status' });
-    const field = h('input', { type: 'text', readOnly: true, 'aria-label': 'Gast-Link', value: url, on: { focus: () => field.select() } });
-    const copy = async () => { try { await navigator.clipboard.writeText(url); state.textContent = 'Kopiert. Schick ihn nur den Personen, die kommen sollen.'; } catch { field.focus(); field.select(); state.textContent = 'Markiert. Kopiere ihn mit Strg+C.'; } };
-    const share = (navigator as Navigator & { share?: (d: { url: string }) => Promise<void> }).share && matchMedia('(pointer: coarse)').matches ? button('Verschicken', () => void navigator.share({ url }).catch(() => {}), 'knopf papier') : null;
-    sheet(t.el, 'Link für Gäste', [field, h('footer', { class: 'links' }, button('Link kopieren', () => void copy(), 'knopf dunkel'), share), state, h('p', { class: 'klein' }, 'Der Link gilt nur für diesen Tisch. Der Schlüssel steckt hinter dem # und kommt nie beim Server an.')], { cls: 'schmal' });
+    linkSheet(t, base());
   }
   /** Notizen und Listen der Fläche, als Kopie */
   function things(): { label: string; art: string; take: () => Laid }[] {
@@ -147,7 +146,7 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
     svg.setAttribute('class', 'zug-faden'); svg.setAttribute('viewBox', '0 0 40 120'); svg.setAttribute('aria-hidden', 'true'); p.setAttribute('d', 'M20 0C20 30 14 44 20 62S26 82 20 92C13 98 10 86 18 86S30 96 20 100L20 120'); svg.append(p);
     return h('div', { class: 'zug ' + cls, role: 'alertdialog', 'aria-label': 'Eingehender Anruf' }, h('div', { class: 'zug-inhalt' }, svg, h('div', { class: 'zug-zettel' }, ...kids.filter((x): x is Node => !!x))));
   }
-  const tug = (el: HTMLElement) => { const x = el.firstElementChild as HTMLElement; x.classList.remove('zieht'); void x.offsetWidth; x.classList.add('zieht'); };
+  const tug = (el: HTMLElement) => { chime('zug'); const x = el.firstElementChild as HTMLElement; x.classList.remove('zieht'); void x.offsetWidth; x.classList.add('zieht'); };
   async function onEvent(ev: CallEvent): Promise<void> {
     const cl = deps.client; if (!cl || dead) return;
     if (ev.type === 'spaces' || ev.type === 'hello') { void asked(cl); return; }
@@ -230,7 +229,7 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
   let back: HTMLElement | null = null;
   try {
     const raw = sessionStorage.getItem(SAVE), s = raw ? JSON.parse(raw) as SavedRoom : null, sec = s && s.v === 1 && Date.now() - s.at < 12 * 3600_000 ? decodeSecret(s.secret) : null;
-    if (s && sec && deps.server) {
+    if (s && sec && (deps.server || freieTische)) {
       const forget = () => { back?.remove(); back = null; };
       back = rope('zurueck', [h('p', {}, h('b', {}, 'Du warst gerade noch am Tisch.')), h('div', { class: 'zug-knoepfe' },
         button('Wieder hinsetzen', () => { forget(); void (async () => { if (table) return; sit({ secret: sec, keys: await roomKeys(sec.key), me: await restoreIdentity(s.jwk), seat: s.seat, host: s.host, saved: s }, true); })(); }, 'knopf dunkel'),

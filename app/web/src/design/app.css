@@ -31,6 +31,7 @@ body { font: 400 15px/1.45 var(--schrift); color: var(--tinte); -webkit-font-smo
   & :is(input, select, textarea):focus-visible { outline-offset: -1px; }
   & textarea { resize: none; display: block; }
   & .felder { display: grid; gap: 8px; }
+  & .modelle { display: grid; gap: 10px; } & .modell { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r-m); background: var(--grund); } & .modell > div:first-child { display: flex; justify-content: space-between; gap: 12px; } & .modell > div:first-child span { color: var(--tinte-2); font-size: 14px; } & .modell.an { box-shadow: inset 0 0 0 1.5px var(--tinte); } & .modell progress { width: 100%; height: 4px; appearance: none; border: 0; border-radius: 2px; background: var(--linie); overflow: hidden; } & .modell progress::-webkit-progress-bar { background: var(--linie); } & .modell progress::-webkit-progress-value { background: var(--tinte); } & .modell progress::-moz-progress-bar { background: var(--tinte); }
   & .feld { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; }
   & .feld > span:first-child { color: var(--tinte-2); font-size: 14px; }
   & .feld:has(textarea) { align-items: start; } & .feld:has(textarea) > span { padding-top: 9px; }

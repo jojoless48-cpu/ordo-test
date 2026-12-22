@@ -27,7 +27,7 @@ export interface Relay {
   close(): void;
 }
 
-export interface WsRelayOptions { base: string; room: string; proof: string; me: Card; seat: string; /** gesetzt = Gastgeber mit Konto */ token?: () => string }
+export interface WsRelayOptions { base: string; room: string; proof: string; me: Card; seat: string; /** gesetzt = Gastgeber mit Konto */ token?: () => string; /** eigener Weg zur Leitung (andere Vermittler) */ dial?: () => Promise<WebSocket> }
 const FINAL: RelayEnd[] = ['no_session', 'full', 'removed', 'replaced', 'expired', 'bad_proof', 'limit'];
 
 export class WsRelay implements Relay {
@@ -39,7 +39,7 @@ export class WsRelay implements Relay {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private beat: ReturnType<typeof setInterval> | undefined;
   private lastHeard = 0;
-  private done = false;
+  private done = false; private round = 0;
   private wake = () => { if (this.done) return; if (this.ws?.readyState === 1) this.ping(); else { this.tries = 0; this.connect(); } };
   /** Netz gewechselt: die alte Leitung ist fast sicher tot, nicht erst auf das Zeitlimit warten */
   private switched = () => { if (!this.done) { this.tries = 0; this.connect(); } };
@@ -65,16 +65,19 @@ export class WsRelay implements Relay {
     clearTimeout(this.timer);
     const old = this.ws; this.ws = null;
     if (old) { old.onclose = old.onmessage = old.onopen = null; try { old.close(); } catch { /* schon zu */ } }
-    let ws: WebSocket;
-    try { ws = new WebSocket(this.o.base.replace(/^http/, 'ws') + '/tisch/ws'); } catch { this.retry(); return; }
+    const n = ++this.round, own = this.o.dial;
+    if (!own) { let ws: WebSocket; try { ws = new WebSocket(this.o.base.replace(/^http/, 'ws') + '/tisch/ws'); } catch { this.retry(); return; } this.use(ws); return; }
+    own().then((ws) => { if (this.done || n !== this.round) { try { ws.close(); } catch { /* schon zu */ } return; } this.use(ws); }, () => { if (!this.done && n === this.round) this.retry(); });
+  }
+  private use(ws: WebSocket): void {
     this.ws = ws;
     const slow = setTimeout(() => { if (ws.readyState === 0 && this.ws === ws) this.connect(); }, 8000);
     ws.onopen = () => {
       clearTimeout(slow); this.lastHeard = Date.now();
       const { room, proof, me, seat, token } = this.o;
-      this.raw({ t: token ? 'open' : 'join', room, proof, id: me.id, pub: me.pub, seat, ...(token ? { token: token() } : {}) });
+      this.raw({ t: token ? 'open' : 'join', room, proof, id: me.id, pub: me.pub, seat, ...(token?.() ? { token: token() } : {}) });
     };
-    ws.onmessage = (e) => { this.lastHeard = Date.now(); let m: Record<string, unknown>; try { m = JSON.parse(String(e.data)); } catch { return; } this.take(m); };
+    ws.onmessage = (e) => { this.lastHeard = Date.now(); let m: Record<string, unknown>; try { m = JSON.parse(String(e.data)); } catch { return; } if (m && typeof m === 'object') this.take(m); };
     ws.onclose = () => { clearTimeout(slow); if (this.ws === ws) { this.ws = null; this.retry(); } };
   }
   private retry(): void {

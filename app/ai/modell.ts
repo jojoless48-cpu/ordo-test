@@ -1,5 +1,6 @@
 /* Verbindung zu einem Modell auf DIESEM Rechner: Ollama (eigene Schnittstelle) oder jeder Dienst mit OpenAI-Schnittstelle (LM Studio, llama.cpp).
    Einzige Stelle in app/ai, die etwas über das Netz tut. Kein Schlüssel, keine Cookies, keine Weiterleitungen, keine Cloud-Modelle. */
+import { browserFrage, browserStand, IM_BROWSER } from './browser.js';
 export const STANDARD_ADRESSE = 'http://127.0.0.1:11434';
 /** Zeitgrenzen in Millisekunden (Prüfungen dürfen sie verkürzen) */
 export const GRENZEN = { erreichbar: 3000, hinweis: 3000, erstesWort: 180_000, stille: 45_000, gesamt: 300_000, zeichen: 60_000 };
@@ -7,6 +8,7 @@ export const GRENZEN = { erreichbar: 3000, hinweis: 3000, erstesWort: 180_000, s
 const HIER = new Set(['127.0.0.1', 'localhost', '[::1]']);
 /** Saubere Basisadresse oder null. Vergleicht den fertig zerlegten Rechnernamen, nie den Text der Adresse. */
 export function pruefeAdresse(roh: string): string | null {
+  if (roh === IM_BROWSER) return IM_BROWSER;
   if (typeof roh !== 'string' || roh.length > 200 || /[\s\\\u0000-\u001f]/.test(roh.trim())) return null;
   let u: URL; try { u = new URL(roh.trim()); } catch { return null; }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
@@ -19,8 +21,9 @@ export function pruefeAdresse(roh: string): string | null {
 export function istCloud(m: { name?: unknown; model?: unknown; remote_host?: unknown; remote_model?: unknown }): boolean { return !!m.remote_host || !!m.remote_model || [m.name, m.model].some((n) => typeof n === 'string' && /[:\-]cloud$/i.test(n)); }
 
 const fest: RequestInit = { redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' };
-export interface Vorhanden { erreicht: boolean; art: 'ollama' | 'openai'; namen: string[] }
+export interface Vorhanden { erreicht: boolean; art: 'ollama' | 'openai' | 'browser'; namen: string[] }
 export async function modelle(adresse: string, signal?: AbortSignal): Promise<Vorhanden> {
+  if (adresse === IM_BROWSER) { const b = await browserStand(); return { erreicht: b.geht, art: 'browser', namen: b.da }; }
   const hol = async (pfad: string): Promise<Record<string, unknown> | null> => { try { const s = AbortSignal.timeout(GRENZEN.erreichbar), r = await fetch(adresse + pfad, { ...fest, signal: signal ? AbortSignal.any([s, signal]) : s }); if (!r.ok) return null; const j: unknown = await r.json(); return j && typeof j === 'object' ? j as Record<string, unknown> : null; } catch { return null; } };
   type M = { name?: unknown; model?: unknown; id?: unknown; remote_host?: unknown };
   const liste = (x: unknown): M[] => (Array.isArray(x) ? x.filter((m): m is M => !!m && typeof m === 'object') : []);
@@ -36,6 +39,10 @@ export class ModellFehler extends Error { constructor(public grund: string) { su
 
 /** Eine Runde. onText bekommt jeweils den bisher sichtbaren Text. */
 export async function runde(adresse: string, art: Vorhanden['art'], model: string, nachrichten: Nachricht[], werkzeuge: Werkzeug[], signal: AbortSignal | undefined, onText?: (t: string) => void, onWarten?: () => void): Promise<{ text: string; aufrufe: Aufruf[] }> {
+  if (art === 'browser') {
+    const roh = await browserFrage(model, nachrichten, werkzeuge, signal, (t) => { const s = sichtbar(t); if (s) onText?.(s); }, onWarten), klar = ohneDenken(roh);
+    return { text: klar, aufrufe: aufrufeImText(klar, werkzeuge.map((w) => w.name)) };
+  }
   const stopp = new AbortController(); let warum = '', uhr: ReturnType<typeof setTimeout> | undefined;
   const wache = (ms: number, g: string) => { clearTimeout(uhr); uhr = setTimeout(() => { warum = g; stopp.abort(); }, ms); };
   const ende = setTimeout(() => { warum = 'Das Modell hat zu lange gebraucht.'; stopp.abort(); }, GRENZEN.gesamt), hinweis = setTimeout(() => onWarten?.(), GRENZEN.hinweis), ab = () => stopp.abort();

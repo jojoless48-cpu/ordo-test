@@ -38,7 +38,7 @@ export async function lab(o = {}) {
     /* Gast über echten Link: Name eintragen, anklopfen */
     async guest(name, link, p = {}) { const pg = await page(name, p); await pg.goto(link); await pg.getByLabel('Dein Name').fill(name); if (!p.stay) await pg.getByRole('button', { name: 'Anklopfen' }).click(); return pg; },
     async table(host) { await host.evaluate(() => startCall()); await host.locator('.tisch').waitFor(); return this.link(host); },
-    async link(host) { await host.getByRole('button', { name: 'Einladen', exact: true }).click(); await host.getByRole('button', { name: /Link für Gäste/ }).click(); const l = await host.getByLabel('Gast-Link').inputValue(); await host.keyboard.press('Escape'); return l; },
+    async link(host) { await host.getByRole('button', { name: 'Einladen', exact: true }).click(); await host.getByRole('button', { name: /Link für Gäste/ }).click(); const l = await host.getByLabel('Link zum Tisch').inputValue(); await host.keyboard.press('Escape'); return l; },
     async letIn(host, name) { await host.locator('.meldung', { hasText: name }).getByRole('button', { name: 'Hereinlassen' }).click(); },
     connected: (pg, k, ms = 60_000) => pg.waitForFunction((k) => live().length === k && document.querySelectorAll('.person:not(.ich):not(.leer)').length === k, k, { timeout: ms }).then(() => true, () => false),
     async restart(gap = 0) { const c = app.close(); await sleep(300); app.server.closeAllConnections(); await c; await sleep(gap); await up(); },

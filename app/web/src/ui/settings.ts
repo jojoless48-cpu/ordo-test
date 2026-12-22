@@ -3,7 +3,7 @@ import type { Backup } from '../core/vault.js';
 import { Vault, WrongPassword } from '../core/vault.js';
 import { newId, type Entity } from '../core/model.js';
 import type { Assistant } from '../core/ports.js';
-import { pruefeAdresse, STANDARD_ADRESSE } from '../../../ai/index.js';
+import { BROWSER_MODELLE, browserAbbrechen, browserEntfernen, browserLaden, browserStand, imBrowserDabei, IM_BROWSER, pruefeAdresse, STANDARD_ADRESSE } from '../../../ai/index.js';
 import type { App } from './app.js';
 import { confirmBox, dialog, h } from './dom.js';
 import { passwordField, passwordWords } from './password.js';
@@ -24,13 +24,40 @@ export class SettingsView {
   }
   private aiPart(): HTMLElement {
     const { app } = this, a = () => app.settings().ai, put = (p: Partial<{ on: boolean; url: string; model: string }>) => app.set({ ai: { ...a(), ...p } });
-    const state = h('p', { class: 'klein', role: 'status' }), pick = h('select', { 'aria-label': 'Modell', onchange: () => { put({ model: pick.value }); void check(); } }), url = h('input', { type: 'url', value: a().url || STANDARD_ADRESSE, spellcheck: 'false', onchange: () => { if (!pruefeAdresse(url.value)) { state.textContent = 'Nur eine Adresse auf diesem Rechner geht, zum Beispiel ' + STANDARD_ADRESSE; url.setAttribute('aria-invalid', 'true'); return; } url.removeAttribute('aria-invalid'); put({ url: url.value.trim() }); void check(); } });
-    const fill = (names: string[]) => { const m = a().model; pick.replaceChildren(...(names.length ? [] : [h('option', { value: '' }, 'Keines gefunden')]), ...[...new Set([...(m ? [m] : []), ...names])].map((n) => h('option', { value: n }, n))); pick.value = m || names[0] || ''; };
-    const check = async () => { state.textContent = 'Prüfe …'; const names = await this.ai.models().catch(() => []); if (!a().model && names[0]) put({ model: names[0] }); fill(names); state.textContent = names.length ? (await this.ai.status()).text : 'Auf diesem Rechner antwortet kein Modell. Unten steht, wie du eines einrichtest.'; };
-    const more = h('div', { class: 'felder', hidden: !a().on }, h('label', { class: 'feld' }, h('span', {}, 'Adresse'), url), h('label', { class: 'feld' }, h('span', {}, 'Modell'), pick), h('div', { class: 'reihe' }, h('button', { class: 'btn', onclick: () => void check() }, 'Prüfen')), state,
-      h('details', {}, h('summary', {}, 'Modell einrichten'), h('ol', {}, h('li', {}, 'Lade Ollama von ollama.com und installiere es.'), h('li', {}, 'Öffne das Terminal und gib ein: ', h('code', {}, 'ollama pull qwen3:4b')), h('li', {}, 'Komm zurück und drücke „Prüfen“.')), h('p', { class: 'klein' }, `Das Modell ist etwa 2,5 GB groß und braucht rund 8 GB Arbeitsspeicher; auf älteren Rechnern antwortet es langsam. Es irrt sich manchmal, deshalb fragt ORDO vor größeren Änderungen nach. Läuft ORDO nicht unter 127.0.0.1, muss Ollama diese Adresse erst erlauben: `, h('code', {}, `OLLAMA_ORIGINS=${location.origin}`), '. Am Handy geht das nicht.')));
-    fill([]); if (a().on) void check();
-    return h('section', {}, h('h3', {}, 'KI auf diesem Rechner'), h('label', { class: 'schalter' }, h('input', { type: 'checkbox', role: 'switch', checked: a().on, onchange: (e: Event) => { const on = (e.target as HTMLInputElement).checked; put({ on, url: a().url || STANDARD_ADRESSE }); more.hidden = !on; if (on) void check(); } }), h('i', {}), 'Sprachmodell benutzen'), h('p', { class: 'klein' }, 'Ohne Modell versteht ORDO klare Sätze. Mit Modell auch freie. Nichts davon verlässt diesen Rechner.'), more);
+    const dabei = imBrowserDabei(), state = h('p', { class: 'klein', role: 'status' });
+    if (dabei && !a().on && !a().model) put({ url: IM_BROWSER });
+    const inBrowser = () => dabei && a().url === IM_BROWSER;
+
+    /* Weg 1: im Browser, ohne Installation */
+    const karten = h('div', { class: 'modelle' }); let laedt = '';
+    const male = async (frisch = false) => {
+      const b = await browserStand(frisch); if (!inBrowser()) return;
+      if (!b.geht) { karten.replaceChildren(h('p', { class: 'klein' }, 'Dieser Browser kann kein Modell ausführen. Es geht am Computer mit einem aktuellen Chrome, Edge oder Safari. Klare Sätze versteht ORDO auch ohne.')); return; }
+      karten.replaceChildren(...BROWSER_MODELLE.map((m) => { const da = b.da.includes(m.id), an = da && a().model === m.id;
+        const bar = h('progress', { max: 1, value: 0, hidden: laedt !== m.id, 'aria-label': 'Fortschritt' });
+        return h('div', { class: 'modell' + (an ? ' an' : '') }, h('div', {}, h('b', {}, m.name), h('span', {}, da ? (an ? 'wird benutzt' : 'geladen') : m.gb)), h('p', { class: 'klein' }, m.wofuer), bar, h('div', { class: 'reihe' },
+          laedt === m.id ? h('button', { class: 'btn', onclick: () => { laedt = ''; browserAbbrechen(); } }, 'Abbrechen') : da ? (an ? null : h('button', { class: 'btn', onclick: () => { put({ model: m.id }); void male(); } }, 'Benutzen')) : h('button', { class: 'btn', disabled: !!laedt, onclick: () => void lade(m.id, m.name, m.gb) }, 'Laden'),
+          da && !laedt ? h('button', { class: 'btn leise', onclick: async () => { await browserEntfernen(m.id).catch(() => {}); if (a().model === m.id) put({ model: '' }); void male(true); } }, 'Entfernen') : null)); }));
+    };
+    const lade = async (id: string, name: string, gb: string) => {
+      if (!(await app.gate({ title: 'KI-Modell laden', what: `Die Bitte um eine öffentliche Datei (Modell „${name}“, ${gb})`, notIncluded: 'Nichts von deinen Daten. Danach arbeitet das Modell nur auf diesem Gerät, auch ohne Internet.', to: 'huggingface.co' }))) return;
+      laedt = id; void navigator.storage?.persist?.(); await male(); const bar = karten.querySelector<HTMLProgressElement>('progress:not([hidden])'); state.textContent = 'Wird geladen. Lass ORDO so lange offen.';
+      try { await browserLaden(id, (p) => { const e = karten.querySelector<HTMLProgressElement>('progress:not([hidden])') ?? bar; if (e) e.value = p; state.textContent = p < 1 ? `Wird geladen, ${Math.round(p * 100)} %. Lass ORDO so lange offen.` : 'Gleich fertig …'; }); put({ on: true, model: id }); laedt = ''; state.textContent = 'Fertig. Frag oben einfach los.'; }
+      catch (e) { laedt = ''; state.textContent = (e as Error).message; }
+      void male(true);
+    };
+
+    /* Weg 2: ein Modellprogramm auf diesem Rechner (Ollama, LM Studio) */
+    const pick: HTMLSelectElement = h('select', { 'aria-label': 'Modell', onchange: () => { put({ model: pick.value }); void check(); } }), url = h('input', { type: 'url', value: a().url && a().url !== IM_BROWSER ? a().url : STANDARD_ADRESSE, spellcheck: 'false', onchange: () => { if (!pruefeAdresse(url.value)) { state.textContent = 'Nur eine Adresse auf diesem Rechner geht, zum Beispiel ' + STANDARD_ADRESSE; url.setAttribute('aria-invalid', 'true'); return; } url.removeAttribute('aria-invalid'); put({ url: url.value.trim() }); void check(); } });
+    const fill = (names: string[]) => { const m = names.includes(a().model) || !names.length ? a().model : names[0]!; pick.replaceChildren(...(names.length ? [] : [h('option', { value: '' }, 'Keines gefunden')]), ...names.map((n) => h('option', { value: n }, n))); pick.value = names.length ? m : ''; };
+    const check = async () => { state.textContent = 'Prüfe …'; const names = await this.ai.models().catch((): string[] => []); if (inBrowser()) return; const first = names[0]; if (first && !names.includes(a().model)) put({ model: first }); fill(names); state.textContent = names.length ? (await this.ai.status()).text : 'Auf diesem Rechner antwortet kein Modell. Unten steht, wie du eines einrichtest.'; };
+    const lokal = h('div', { class: 'felder' }, h('label', { class: 'feld' }, h('span', {}, 'Adresse'), url), h('label', { class: 'feld' }, h('span', {}, 'Modell'), pick), h('div', { class: 'reihe' }, h('button', { class: 'btn', onclick: () => void check() }, 'Prüfen')),
+      h('details', {}, h('summary', {}, 'Ollama einrichten'), h('ol', {}, h('li', {}, 'Lade Ollama von ollama.com und installiere es.'), h('li', {}, 'Öffne das Terminal und gib ein: ', h('code', {}, 'ollama pull qwen3.5:4b')), ...(location.hostname === '127.0.0.1' || location.hostname === 'localhost' ? [] : [h('li', {}, 'Erlaube Ollama diese Seite. Mac: ', h('code', {}, `launchctl setenv OLLAMA_ORIGINS "${location.origin}"`), ' und Ollama neu starten. Windows: Umgebungsvariable OLLAMA_ORIGINS mit diesem Wert anlegen.')]), h('li', {}, 'Komm zurück und drücke „Prüfen“.')), h('p', { class: 'klein' }, 'Der Download ist etwa 3,5 GB groß; der Rechner sollte 8 GB Arbeitsspeicher haben. In Safari geht dieser Weg nur, wenn ORDO selbst auf dem Rechner läuft.')));
+    const wo = h('div', { class: 'umschalten', role: 'group', 'aria-label': 'Wo das Modell läuft' }, ...([[true, 'Im Browser'], [false, 'Mit Ollama']] as const).map(([b, l]) => h('button', { 'aria-pressed': String(inBrowser() === b), onclick: () => { if (inBrowser() === b) return; put({ url: b ? IM_BROWSER : url.value.trim() || STANDARD_ADRESSE, model: '' }); zeige(); } }, l)));
+    const zeige = () => { const b = inBrowser(); state.textContent = ''; karten.hidden = !b; lokal.hidden = b; wo.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', String((i === 0) === b))); if (b) void male(); else { fill([]); void check(); } };
+    const more = h('div', { class: 'felder', hidden: !a().on }, dabei ? wo : null, karten, lokal, state, h('p', { class: 'klein' }, 'Ein Modell irrt sich manchmal. Vor größeren Änderungen fragt ORDO deshalb nach.'));
+    if (a().on) zeige();
+    return h('section', {}, h('h3', {}, 'KI auf diesem Gerät'), h('label', { class: 'schalter' }, h('input', { type: 'checkbox', role: 'switch', checked: a().on, onchange: (e: Event) => { const on = (e.target as HTMLInputElement).checked; put({ on }); more.hidden = !on; if (on) zeige(); } }), h('i', {}), 'Sprachmodell benutzen'), h('p', { class: 'klein' }, 'Kostenlos. Ohne Modell versteht ORDO klare Sätze, mit Modell auch freie. Deine Daten bleiben auf diesem Gerät.'), more);
   }
   private password(): void {
     const { app } = this, old = passwordField('Bisheriges Passwort', 'current-password'), fresh = passwordField('Neues Passwort', 'new-password'), again = passwordField('Neues Passwort wiederholen', 'new-password'), err = h('p', { class: 'fehler', role: 'alert' }), go = h('button', { class: 'btn stark' }, 'Ändern');

@@ -6,7 +6,9 @@ import { ausfuehren } from './tun.js';
 import { laufe, type Gedaechtnis } from './lauf.js';
 import { frageModell } from './schleife.js';
 import { modelle, pruefeAdresse, STANDARD_ADRESSE } from './modell.js';
+import { BROWSER_MODELLE, IM_BROWSER } from './browser.js';
 import { vorschlaege } from './vorschlaege.js';
+export { BROWSER_MODELLE, browserAbbrechen, browserEntfernen, browserLaden, browserStand, imBrowserDabei, IM_BROWSER } from './browser.js';
 export { pruefeAdresse, STANDARD_ADRESSE } from './modell.js';
 export { GRUNDSAETZE } from './grundsaetze.js';
 
@@ -39,7 +41,9 @@ export function createAssistant(deps: AssistantDeps): Assistant {
     async status(): Promise<AssistantStatus> {
       const m = modellAn(); if (!m) return { mode: 'regeln', text: 'Ohne Modell: ORDO versteht klare Sätze sofort.' };
       const a = pruefeAdresse(m.url); if (!a) return { mode: 'regeln', text: 'Die Adresse gehört nicht zu diesem Rechner. ORDO spricht nur mit einem Modell unter 127.0.0.1 oder localhost.' };
-      const l = await modelle(a); if (!l.erreicht) return { mode: 'regeln', text: 'Das Modell auf diesem Rechner antwortet nicht. Läuft Ollama? Klare Sätze gehen trotzdem.' };
+      const l = await modelle(a);
+      if (a === IM_BROWSER) { const b = BROWSER_MODELLE.find((x) => x.id === m.model); return l.namen.includes(m.model) ? { mode: 'modell', model: b?.name, text: `Das Modell „${b?.name}“ läuft in diesem Browser.` } : { mode: 'regeln', text: 'Das Modell ist auf diesem Gerät noch nicht geladen.' }; }
+      if (!l.erreicht) return { mode: 'regeln', text: 'Das Modell auf diesem Rechner antwortet nicht. Läuft Ollama? Klare Sätze gehen trotzdem.' };
       return l.namen.includes(m.model) ? { mode: 'modell', model: m.model, text: `Modell ${m.model} auf diesem Rechner.` } : { mode: 'regeln', text: `Das Modell ${m.model} ist auf diesem Rechner nicht vorhanden.` };
     },
     async models() { const a = pruefeAdresse(ein()?.url || STANDARD_ADRESSE); return a ? (await modelle(a)).namen : []; },

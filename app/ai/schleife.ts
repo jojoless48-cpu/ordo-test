@@ -31,8 +31,8 @@ export async function frageModell(deps: AssistantDeps, g: Gedaechtnis, m: { url:
   const abgebrochen: ModellAntwort = { reply: { kind: 'unknown', text: 'Abgebrochen. Es wurde nichts geändert.' } };
   const adresse = pruefeAdresse(m.url); if (!adresse) return { grund: 'Die Adresse des Modells gehört nicht zu diesem Rechner. Deshalb wurde es nicht gefragt.' };
   const da = await modelle(adresse, signal); if (signal?.aborted) return abgebrochen;
-  if (!da.erreicht) return { grund: 'Das Modell auf diesem Rechner antwortet nicht. Läuft Ollama?' };
-  if (!da.namen.includes(m.model)) return { grund: `Das Modell ${m.model} ist auf diesem Rechner nicht vorhanden. Wähle in den Einstellungen ein anderes.` };
+  if (!da.erreicht) return { grund: da.art === 'browser' ? 'Das Modell im Browser läuft hier nicht.' : 'Das Modell auf diesem Rechner antwortet nicht. Läuft Ollama?' };
+  if (!da.namen.includes(m.model)) return { grund: da.art === 'browser' ? 'Das Modell ist noch nicht geladen. Das geht in den Einstellungen.' : `Das Modell ${m.model} ist auf diesem Rechner nicht vorhanden. Wähle in den Einstellungen ein anderes.` };
 
   const jetzt = deps.now?.() ?? new Date(), u = umfeld(jetzt, g.zuletzt), d = new Entwurf(deps.store), b = befugnis(satz), w = new Werkbank(satz, b, u), werkzeuge = werkzeugListe(b);
   const n: Nachricht[] = [{ role: 'system', content: system(jetzt) }];

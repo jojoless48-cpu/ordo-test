@@ -70,11 +70,11 @@ export async function rooms(app: FastifyInstance, o: RoomsOptions): Promise<void
   /* Neustart des Servers: nur die Leitungen schließen. Gespräche laufen direkt weiter und verbinden sich danach neu. */
   app.addHook('preClose', async () => { clearInterval(sweep); for (const r of all.values()) for (const g of r.people.values()) { const s = g.sock; g.sock = null; try { s?.close(1012); } catch { /* schon zu */ } } all.clear(); });
 
-  /* Gast-Seite unter /gast (der Teil hinter # wird vom Browser nie mitgeschickt) */
-  app.get('/gast', async (_req, reply) => {
+  /* ORDO Meet unter /meet, alte Links unter /gast (der Teil hinter # wird vom Browser nie mitgeschickt) */
+  for (const pfad of ['/gast', '/meet']) app.get(pfad, async (_req, reply) => {
     const r = reply as unknown as { sendFile?: (f: string) => unknown };
     reply.header('cache-control', 'no-cache');
-    return r.sendFile ? r.sendFile('gast.html') : reply.code(404).send({ error: 'not_found' });
+    return r.sendFile ? r.sendFile('meet.html') : reply.code(404).send({ error: 'not_found' });
   });
 
   app.get('/tisch/ws', { websocket: true }, (raw, req) => {

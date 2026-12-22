@@ -4,6 +4,14 @@ const AUDIO: MediaTrackConstraints = { echoCancellation: true, noiseSuppression:
 const VIDEO: MediaTrackConstraints = { width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' };
 const why = (e: unknown): Trouble => { const n = (e as { name?: string })?.name; return n === 'NotAllowedError' || n === 'SecurityError' ? 'verweigert' : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'fehlt' : 'belegt'; };
 
+/** Gewählte Geräte merkt sich nur dieser Browser */
+const PICK = 'ordo-geraete';
+export interface Pick { mic?: string; cam?: string; out?: string }
+export const picked = (): Pick => { try { return JSON.parse(localStorage.getItem(PICK) ?? '{}') as Pick; } catch { return {}; } };
+const keep = (p: Pick) => { try { localStorage.setItem(PICK, JSON.stringify(p)); } catch { /* gilt dann nur bis zum Gehen */ } };
+const micWish = (): MediaTrackConstraints => { const id = picked().mic; return id ? { ...AUDIO, deviceId: { ideal: id } } : AUDIO; };
+const camWish = (): MediaTrackConstraints => { const id = picked().cam; if (!id) return VIDEO; const { facingMode: _f, ...v } = VIDEO; return { ...v, deviceId: { ideal: id } }; };
+
 export class Devices {
   mic: MediaStreamTrack | null = null; cam: MediaStreamTrack | null = null; screen: MediaStreamTrack | null = null;
   micTrouble: Trouble = null; camTrouble: Trouble = null;
@@ -20,14 +28,14 @@ export class Devices {
     if (!md?.getUserMedia) { this.micTrouble = this.camTrouble = 'fehlt'; return; }
     if (audio && video) {
       const a = ++this.turn.mic, v = ++this.turn.cam;
-      try { const s = await md.getUserMedia({ audio: AUDIO, video: VIDEO }); this.put('mic', a, s.getAudioTracks()[0]); this.put('cam', v, s.getVideoTracks()[0]); return; } catch { /* einzeln versuchen */ }
+      try { const s = await md.getUserMedia({ audio: micWish(), video: camWish() }); this.put('mic', a, s.getAudioTracks()[0]); this.put('cam', v, s.getVideoTracks()[0]); return; } catch { /* einzeln versuchen */ }
     }
     if (audio) await this.one('mic');
     if (video) await this.one('cam');
   }
   private async one(k: 'mic' | 'cam'): Promise<void> {
     const n = ++this.turn[k];
-    try { const s = await navigator.mediaDevices.getUserMedia(k === 'mic' ? { audio: AUDIO } : { video: VIDEO }); this.put(k, n, s.getTracks()[0]); }
+    try { const s = await navigator.mediaDevices.getUserMedia(k === 'mic' ? { audio: micWish() } : { video: camWish() }); this.put(k, n, s.getTracks()[0]); }
     catch (e) { if (n !== this.turn[k]) return; if (k === 'mic') this.micTrouble = why(e); else this.camTrouble = why(e); this.drop(k); }
   }
   private put(k: 'mic' | 'cam', turn: number, t: MediaStreamTrack | undefined): void {
@@ -47,10 +55,18 @@ export class Devices {
   }
   private async remember(): Promise<void> { try { this.group = await this.standard(); } catch { /* egal */ } }
   private changed = () => { clearTimeout(this.t); this.t = setTimeout(() => void this.follow(), 600); };
+  async list(): Promise<{ mic: MediaDeviceInfo[]; cam: MediaDeviceInfo[]; out: MediaDeviceInfo[] }> {
+    const l = (await navigator.mediaDevices?.enumerateDevices?.() ?? []).filter((d) => d.deviceId && d.deviceId !== 'communications'), of = (k: MediaDeviceKind) => l.filter((d) => d.kind === k);
+    return { mic: of('audioinput'), cam: of('videoinput'), out: of('audiooutput') };
+  }
+  /** Anderes Gerät nehmen; läuft es gerade, sofort wechseln */
+  async choose(k: 'mic' | 'cam', id: string): Promise<void> { keep({ ...picked(), [k]: id || undefined }); if (this[k]) await this.one(k); }
+  chooseOut(id: string): void { keep({ ...picked(), out: id || undefined }); }
+
   /** Kopfhörer an- oder abgesteckt: dem Standard-Mikrofon des Geräts folgen */
   private async follow(): Promise<void> {
     if (this.closed) return;
-    try { const g = await this.standard(); if (this.mic && g && g !== this.group) await this.one('mic'); } catch { /* bleibt beim alten Gerät */ }
+    try { const g = await this.standard(); if (this.mic && !picked().mic && g && g !== this.group) await this.one('mic'); } catch { /* bleibt beim alten Gerät */ }
   }
 
   async share(): Promise<Trouble> {

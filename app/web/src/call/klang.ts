@@ -38,6 +38,9 @@ export class Sound {
     this.voices.set(id, { el, src, an, gain, pan, track, target: 0.8 });
     this.route();
   }
+  /** Ausgabe wählen, wo der Browser es kann (Chrome, Edge); sonst gilt das Gerät des Systems */
+  static readonly canPick = typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
+  async output(id: string): Promise<void> { try { await (this.ctx as AudioContext & { setSinkId?: (id: string) => Promise<void> }).setSinkId?.(id); } catch { /* Gerät weg: Standard bleibt */ } }
   /* Genau ein Weg ist hörbar: WebAudio, wenn es läuft, sonst das Element */
   private route(): void {
     const live = this.ctx.state === 'running';
@@ -76,3 +79,14 @@ export class Sound {
   }
 }
 const shape = (r: number): number => r < 0.004 ? 0 : Math.min(1, Math.sqrt(r) * 1.9);
+
+/* Zwei kurze Töne wie ein Fingerknöchel auf Holz: jemand klopft an oder ruft. Eigener kleiner Tonweg, weil dann oft noch kein Tisch offen ist.
+   Lässt der Browser noch keinen Ton zu, bleibt es bei der Anzeige. */
+let bell: AudioContext | null = null;
+export function chime(art: 'klopf' | 'zug'): void {
+  try {
+    bell ??= new AudioContext(); const c = bell; if (c.state === 'suspended') void c.resume().catch(() => {});
+    const hit = (at: number, f: number, len: number, loud: number) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + 0.02 + at; o.type = 'sine'; o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.03); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + 0.05); };
+    if (art === 'klopf') { hit(0, 190, 0.12, 0.35); hit(0.17, 190, 0.12, 0.3); } else { hit(0, 392, 0.55, 0.22); hit(0.22, 523, 0.7, 0.2); }
+  } catch { /* kein Ton verfügbar */ }
+}

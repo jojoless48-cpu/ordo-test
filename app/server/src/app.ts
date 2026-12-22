@@ -41,7 +41,7 @@ export interface AppOptions {
 /* Nur eigene Skripte und Daten. 'wasm-unsafe-eval' braucht Argon2 (WebAssembly); lokale Adressen braucht das KI-Modell auf dem eigenen Rechner. */
 export function csp(host: string | undefined): string {
   const ws = host && /^[A-Za-z0-9.:[\]-]{1,260}$/.test(host) ? ` ws://${host} wss://${host}` : ''; // ältere Safari zählen WebSockets nicht zu 'self'
-  return ["default-src 'none'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self'", `connect-src 'self'${ws} http://127.0.0.1:* http://localhost:*`,
+  return ["default-src 'none'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self'", `connect-src 'self'${ws} http://127.0.0.1:* http://localhost:* https://huggingface.co https://*.huggingface.co https://*.hf.co`, // die letzten drei: Modelldaten der Browser-KI, nur nach Freigabe in der Schleuse
     "img-src 'self' blob: data:", 'media-src blob:', "font-src 'self'", "manifest-src 'self'", "worker-src 'self'", "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'"].join('; ');
 }
 

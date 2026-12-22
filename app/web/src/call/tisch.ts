@@ -3,8 +3,8 @@
 import { LIMITS, PAPERS, Room, TableState, shortId, type EndReason, type Entry, type KnotKind, type Knot, type LinkState, type Presence, type RoomOptions, type TableCard, type TablePaper } from '../../../client/src/call.js';
 import { button, clamp, h, names, setText, sheet } from './dom.js';
 import { Thread } from './faden.js';
-import { Devices, type Trouble } from './geraete.js';
-import { Sound, loudness, side } from './klang.js';
+import { Devices, picked, type Trouble } from './geraete.js';
+import { Sound, chime, loudness, side } from './klang.js';
 
 export interface Laid { art: 'notiz' | 'liste'; paper: TablePaper; text: string; items: { t: string; done: boolean }[] }
 export interface Result { reason: EndReason; knots: (Knot & { id: string })[]; cards: TableCard[]; mine: Set<string>; people: string[]; started: number }
@@ -68,7 +68,7 @@ export class Tisch {
     this.sub = h('p', { class: 'wer' });
     if (o.invite) this.inviteBtn = button('Einladen', () => o.invite!(), 'knopf papier');
     this.el = h('section', { class: 'tisch', 'aria-label': 'Anruf am Tisch' },
-      h('header', { class: 'kopf' }, h('div', { class: 'titel' }, h('h1', {}, 'Am Tisch'), this.sub), h('div', { class: 'kopf-knoepfe' }, this.inviteBtn, button('Gehen', () => this.leave(), 'knopf dunkel'))),
+      h('header', { class: 'kopf' }, h('div', { class: 'titel' }, h('h1', {}, 'Am Tisch'), this.sub), h('div', { class: 'kopf-knoepfe' }, button('Geräte', () => void this.devices(), 'knopf leise'), this.inviteBtn, button('Gehen', () => this.leave(), 'knopf dunkel'))),
       this.field, this.bar, this.live);
     this.room = new Room({ ...o.room, events: {
       onPhase: (p, r) => { if (p === 'ended') this.finish(r ?? 'left'); else { this.o.onChange?.(); this.draw(); } },
@@ -92,7 +92,7 @@ export class Tisch {
   async sit(audio: boolean, video: boolean): Promise<void> {
     this.mic = audio; this.cam = video;
     this.o.root.append(this.el); this.ro.observe(this.field); this.room.start(); this.publish(); this.draw(); this.visible();
-    this.sound.unlock();
+    this.sound.unlock(); const out = picked().out; if (out) void this.sound.output(out);
     if (this.dev.mic) this.dev.onMic(this.dev.mic); if (this.dev.cam) this.dev.onCam(this.dev.cam);
     const a = !this.dev.mic && !this.dev.micTrouble, v = video && !this.dev.cam && !this.dev.camTrouble;
     if (a || v) await this.dev.take(a, v);
@@ -571,7 +571,16 @@ export class Tisch {
   }
   private tipDone(): void { if (!this.hint) return; this.hint = false; remember('ordo-tisch-tipp'); this.draw(); }
 
+  /** Mikrofon, Kamera, Lautsprecher wählen */
+  private async devices(): Promise<void> {
+    const l = await this.dev.list(), now = picked(); if (this.dead) return;
+    const row = (label: string, ds: MediaDeviceInfo[], cur: string | undefined, set: (id: string) => void) => { const s = h('select', { 'aria-label': label, on: { change: () => set(s.value) } }, h('option', { value: '' }, 'Wie im System eingestellt'), ...ds.filter((d) => d.deviceId !== 'default').map((d, i) => h('option', { value: d.deviceId }, d.label || `${label} ${i + 1}`))); s.value = cur && ds.some((d) => d.deviceId === cur) ? cur : ''; return h('label', { class: 'geraet' }, h('span', {}, label), s); };
+    sheet(this.el, 'Geräte', [row('Mikrofon', l.mic, now.mic, (id) => void this.dev.choose('mic', id)), row('Kamera', l.cam, now.cam, (id) => void this.dev.choose('cam', id)),
+      Sound.canPick && l.out.length ? row('Lautsprecher', l.out, now.out, (id) => { this.dev.chooseOut(id); void this.sound.output(id); }) : null], { cls: 'schmal', close: 'Fertig' });
+  }
+  private heard = new Set<string>();
   private showKnocks(): void {
+    if (this.room.knocks.some((k) => !this.heard.has(k.id))) chime('klopf'); this.heard = new Set(this.room.knocks.map((k) => k.id));
     for (const k of this.notes.keys()) if (k.startsWith('klopf:') && !this.room.knocks.some((x) => 'klopf:' + x.id === k)) this.unnote(k);
     for (const k of this.room.knocks) { this.unnote('klopf:' + k.id); this.note('klopf:' + k.id, h('span', {}, h('b', {}, k.name), ' möchte sich dazusetzen.', h('small', {}, 'Gast über deinen Link. Den Namen hat die Person selbst gewählt.')), [['Hereinlassen', () => { this.room.admit(k.id); if (this.room.knocks.some((x) => x.id === k.id)) this.note('voll', 'Am Tisch sind alle sechs Plätze besetzt.', [], 6000); }], ['Ablehnen', () => this.room.deny(k.id)]]); this.say(k.name + ' möchte sich dazusetzen.'); }
   }

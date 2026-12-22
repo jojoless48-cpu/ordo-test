@@ -21,6 +21,7 @@ import { SettingsView, wipeQuestion } from './ui/settings.js';
 import { Shell } from './ui/shell.js';
 import { Surface } from './ui/surface.js';
 import { Thread } from './ui/thread.js';
+import { freieTische } from './core/ort.js';
 
 const IDLE = 15 * 60_000, DARK = 'ordo-dunkel';
 const base = new URL('.', location.href).href.replace(/\/$/, '');
@@ -121,7 +122,7 @@ function start(o: Opened, hooks: { trust: () => void }): void {
 
   /* ---------- Plus ---------- */
   function plusMenu(): HTMLElement {
-    const items: [string, string, () => void][] = [['Notiz', 'N', () => { shell.go('flaeche', false); surface.add('note'); }], ['Liste', 'L', () => { shell.go('flaeche', false); surface.add('list'); }], ['Termin', 'T', () => app.newEvent({ day: app.today() })], ['Kontakt', '', () => { shell.go('kontakte', false); contacts.add(); }]];
+    const items: [string, string, () => void][] = [['Notiz', 'N', () => { shell.go('flaeche', false); surface.add('note'); }], ['Liste', 'L', () => { shell.go('flaeche', false); surface.add('list'); }], ['Termin', 'T', () => app.newEvent({ day: app.today() })], ...(o.client || freieTische ? [['Anruf', 'A', () => ui.startCall()] as [string, string, () => void]] : []), ['Kontakt', '', () => { shell.go('kontakte', false); contacts.add(); }]];
     const menu = h('div', { class: 'menue', role: 'menu', hidden: true }, ...items.map(([l, k, f]) => h('button', { role: 'menuitem', onclick: () => { shut(); f(); } }, l, k ? h('kbd', { 'aria-hidden': 'true' }, k) : null))), b = h('button', { class: 'plus', 'aria-label': 'Neu', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => (menu.hidden ? openIt() : shut()) }, icon('plus', 22)), box = h('div', { class: 'neu-knopf' }, b, menu);
     const shut = () => { menu.hidden = true; b.setAttribute('aria-expanded', 'false'); }, openIt = () => { menu.hidden = false; b.setAttribute('aria-expanded', 'true'); menu.querySelector('button')!.focus(); };
     box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget as Node)) shut(); });
@@ -136,7 +137,7 @@ function start(o: Opened, hooks: { trust: () => void }): void {
     if (typing(e.target)) return;
     if (mod && (k === 'z' || k === 'y')) { e.preventDefault(); if (k === 'y' || e.shiftKey) app.redo(); else app.undo(); return; }
     if (mod || e.altKey || e.isComposing) return;
-    const f: Record<string, () => void> = { n: () => { shell.go('flaeche', false); surface.add('note'); }, l: () => { shell.go('flaeche', false); surface.add('list'); }, t: () => app.newEvent({ day: app.today() }), k: () => shell.toggle('kalender'), p: () => shell.toggle('kontakte'), f: () => shell.go('flaeche') };
+    const f: Record<string, () => void> = { n: () => { shell.go('flaeche', false); surface.add('note'); }, l: () => { shell.go('flaeche', false); surface.add('list'); }, t: () => app.newEvent({ day: app.today() }), a: () => { if (o.client || freieTische) ui.startCall(); }, k: () => shell.toggle('kalender'), p: () => shell.toggle('kontakte'), f: () => shell.go('flaeche') };
     if (f[k]) { e.preventDefault(); f[k]!(); } else if (shell.view === 'flaeche' && surface.zoomKey(e.key)) e.preventDefault();
   });
 

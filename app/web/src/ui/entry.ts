@@ -2,6 +2,7 @@
 import { OrdoClient } from '../../../client/src/client.js';
 import { Vault, type Db, type Rec, type VaultMeta } from '../core/vault.js';
 import type { Id } from '../core/model.js';
+import { freieTische } from '../core/ort.js';
 import { calm, confirmBox, h, s } from './dom.js';
 import { passwordField, passwordWords } from './password.js';
 import { wipeQuestion } from './settings.js';
@@ -25,7 +26,7 @@ export function entry(host: HTMLElement, o: EntryOptions): Promise<Opened> {
     };
 
     const choice = () => page(h('h1', {}, 'Wo soll ORDO wohnen?'), h('div', { class: 'zwei' },
-      h('button', { onclick: vaultNew }, h('b', {}, 'Nur dieses Gerät'), h('span', {}, 'Ohne Konto. Alles liegt verschlüsselt hier. Anrufe gehen so nicht.')),
+      h('button', { onclick: vaultNew }, h('b', {}, 'Nur dieses Gerät'), h('span', {}, freieTische ? 'Ohne Konto. Alles liegt verschlüsselt hier. Anrufe gehen per Link.' : 'Ohne Konto. Alles liegt verschlüsselt hier. Anrufe gehen so nicht.')),
       h('button', { onclick: login }, h('b', {}, 'Mit Konto'), h('span', {}, 'Auf allen deinen Geräten, Ende-zu-Ende verschlüsselt. Mit Anrufen.'))));
     const back = () => (o.server ? link('Zurück', choice) : null);
 

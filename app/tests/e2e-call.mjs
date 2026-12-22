@@ -17,7 +17,7 @@ await run('zwei', async (L) => {
   ok((await A.evaluate(() => gates)).some((g) => /zum ersten Mal/.test(g.title)), 'Erster Kontakt ging durch die Schleuse');
   await B.getByRole('button', { name: 'Dazusetzen' }).click();
   ok(await L.connected(A, 1) && await L.connected(B, 1), 'Zu zweit verbunden, ohne extra Einlass');
-  ok(await person(A, 'Ben Berger').count() === 1, 'Anrufende sieht den Namen aus den eigenen Kontakten');
+  ok(await person(A, 'Ben Berger').waitFor({ timeout: 8000 }).then(() => true, () => false), 'Anrufende sieht den Namen aus den eigenen Kontakten');
   ok(await until(B, () => { const v = document.querySelector('.person:not(.ich) video'); return v.videoWidth > 0 && v.currentTime > 0.5; }), 'Bild läuft');
   const fa = await A.evaluate(() => ownFp()), l = await hears(B, fa); ok(l > 0.05, 'Ton kommt an (Pegel ' + l.toFixed(3) + ')');
   const ca = await code(A, 'Ben Berger'), cb = await code(B, 'Ada'); ok(/^\d{4} \d{4}$/.test(ca) && ca === cb, 'Sicherheitscode auf beiden Seiten gleich: ' + ca);
@@ -36,7 +36,7 @@ await run('zwei', async (L) => {
 
 await run('gast', async (L) => {
   const A = await L.user('Ada'), link = await L.table(A);
-  ok(/\/gast#[\w-]{64}$/.test(link) && (await A.evaluate(() => gates)).some((g) => /Gast-Link/.test(g.title)), 'Gast-Link geht durch die Schleuse');
+  ok(/\/meet#[\w-]{64}$/.test(link) && (await A.evaluate(() => gates)).some((g) => /Gast-Link/.test(g.title)), 'Gast-Link geht durch die Schleuse');
   const G = await L.guest('Mia', link);
   ok(!(await G.evaluate(() => location.href)).includes('#'), 'Schlüssel ist sofort aus der Adresszeile verschwunden');
   await A.locator('.meldung', { hasText: 'Mia' }).waitFor();
@@ -48,7 +48,7 @@ await run('gast', async (L) => {
   ok(await L.connected(A, 1) && await L.connected(H, 1), 'Hereinlassen verbindet'); ok(await until(H, () => /Möbelbau/.test(document.querySelector('.zettel')?.textContent ?? '')), 'Neue am Tisch bekommen den ganzen Stand');
   const bad = link.slice(0, link.indexOf('#') + 1) + (link.at(link.indexOf('#') + 1) === 'A' ? 'B' : 'A') + link.slice(link.indexOf('#') + 2), X = await L.guest('Falsch', bad);
   ok(await until(X, () => /sitzt gerade niemand/.test(document.body.textContent), null, 20_000) && await A.locator('.meldung', { hasText: 'Falsch' }).count() === 0, 'Falscher Schlüssel: kein Tisch, niemand klopft');
-  const Y = await L.page('kurz'); await Y.goto(L.U + '/gast#abc'); ok(await until(Y, () => /unvollständig/.test(document.body.textContent), null, 10_000), 'Unvollständiger Link wird erklärt');
+  const Y = await L.page('kurz'); await Y.goto(L.U + '/meet#abc'); ok(await until(Y, () => /unvollständig/.test(document.body.textContent), null, 10_000), 'Unvollständiger Link wird erklärt');
   await person(A, 'Nils').focus(); await A.keyboard.press('Enter'); await A.getByRole('button', { name: /Vom Tisch bitten/ }).click();
   ok(await until(H, () => /vom Tisch gebeten/.test(document.body.textContent) && PCS.every((p) => p.connectionState === 'closed'), null, 15_000) && await until(A, () => live().length === 0, null, 15_000), 'Vom Tisch bitten trennt die Verbindung');
 });
