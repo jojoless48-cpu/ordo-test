@@ -12,6 +12,7 @@ export { BROWSER_MODELLE, browserAbbrechen, browserEntfernen, browserLaden, brow
 export { pruefeAdresse, STANDARD_ADRESSE } from './modell.js';
 export { GRUNDSAETZE } from './grundsaetze.js';
 
+const OHNE_MODELL = ' Freie Sätze, Texte und Änderungen am Aussehen versteht ORDO mit dem Sprachmodell; einschalten kannst du es in den Einstellungen.';
 const NICHTVERSTANDEN = 'Das habe ich nicht verstanden. Es wurde nichts geändert. Versuch es zum Beispiel so: „Zahnarzt morgen um 15 Uhr“ oder „Milch auf die Einkaufsliste“.';
 const MAX_ZEICHEN = 4000;
 
@@ -31,7 +32,7 @@ export function createAssistant(deps: AssistantDeps): Assistant {
       if (signal?.aborted) return { kind: 'unknown', text: 'Abgebrochen. Es wurde nichts geändert.' };
       const ts = teile(satz), vs = mitTag(ts.map((t) => verstehe(t, jetzt()))), alle = vs.every((v): v is Verstanden => !!v), m = modellAn(), kurz = satz.length > 60 ? satz.slice(0, 59) + '…' : satz;
       const regeln = (): Reply => alle ? laufe(deps, g, vs.map((v) => (d, u) => ausfuehren(d, u, v!.absicht)), kurz) : { kind: 'unknown', text: vs.length > 1 && vs.some(Boolean) ? 'Einen Teil davon habe ich nicht verstanden, deshalb habe ich nichts geändert. Sag es bitte in zwei Sätzen.' : NICHTVERSTANDEN };
-      if (!m) return regeln();
+      if (!m) { const r = regeln(); return r.kind === 'unknown' && r.text === NICHTVERSTANDEN ? { ...r, text: 'Das habe ich nicht verstanden, geändert wurde nichts.' + OHNE_MODELL } : r; }
       if (alle && vs.every((v) => v!.sicher)) { const r = regeln(); if (r.kind !== 'unknown') return r; }
       const r = await frageModell(deps, g, m, satz, kurz, signal, onText);
       if (r.reply) return r.reply;

@@ -128,7 +128,7 @@ export class Thread {
     e.preventDefault(); e.stopPropagation(); this.retime(id, timeFrom(snap(t.at + d)));
   }
   private drags(): void {
-    press(this.inner, (e) => { const el = (e.target as Element).closest('.zettel'); return [...this.tags.values()].find((t) => t.el === el && t.ev) ?? null; }, (t, e0) => {
+    press(this.inner, (e) => { const el = (e.target as Element).closest('.zettel'); return [...this.tags.values()].find((t) => t.el === el && t.ev && !t.ev.konto) ?? null; }, (t, e0) => {
       const left = this.inner.getBoundingClientRect(), dx = e0.clientX - left.left - t.x, y0 = e0.clientY, b = t.el.querySelector('b'); let time = t.ev!.time, minutes = t.at;
       this.held = t.id; t.el.classList.add('gegriffen'); this.weigh(); this.hours(true); this.run();
       return {

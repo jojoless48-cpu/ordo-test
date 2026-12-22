@@ -64,6 +64,9 @@ export class Store {
   /** Speichern ohne Rückgängig-Schritt: nur für Protokoll und Einstellungen */
   quiet(e: Entity): void { this.apply([{ id: e.id, before: this.m.get(e.id) ?? null, after: copy(e) }], 'local'); }
 
+  /** Mehreres auf einmal ohne Rückgängig-Schritt: was aus verbundenen Konten kommt oder verschwindet */
+  still(neu: Entity[], weg: Id[] = []): void { const cs = [...neu.map((e): Change => ({ id: e.id, before: this.m.get(e.id) ?? null, after: copy(e) })), ...weg.map((id): Change => ({ id, before: this.m.get(id) ?? null, after: null }))]; if (cs.length) this.apply(cs, 'local'); }
+
   /** Stand von Tresor oder Server übernehmen: kein Rückgängig-Schritt */
   load(entries: { id: Id; e: Entity | null }[]): void {
     this.apply(entries.map(({ id, e }) => ({ id, before: this.m.get(id) ?? null, after: e })), 'remote');

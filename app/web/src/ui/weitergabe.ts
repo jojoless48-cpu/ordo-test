@@ -1,0 +1,30 @@
+/* Kontakte weitergeben: Excel, SuperMailer, iPhone und andere Adressbücher. Alles durch die Schleuse. */
+import type { Contact } from '../core/model.js';
+import { POST_DA } from '../core/post.js';
+import { empfaenger, excel, gruppe, ORDNUNG, ordne, vcard, type Ordnung } from '../core/weitergabe.js';
+import type { App } from './app.js';
+import { dialog, h } from './dom.js';
+import { mailDialog } from './verbinden.js';
+
+export type Ziel = 'excel' | 'supermailer' | 'iphone' | 'datei';
+const ZIELE: [Ziel, string, string][] = [['excel', 'Excel', 'Tabelle mit allen Angaben'], ['supermailer', 'SuperMailer', 'Empfängerliste für einen Newsletter'], ['iphone', 'iPhone', 'Direkt in deine iCloud-Kontakte'], ['datei', 'Kontaktdatei', 'Für Outlook, Google, Android (.vcf)']];
+export function speichere(name: string, daten: BlobPart, art: string): void { const u = URL.createObjectURL(new Blob([daten], { type: art })), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10_000); }
+
+export function weitergeben(app: App, o: { wer?: string; ordnung?: Ordnung; ziel?: Ziel } = {}): void {
+  const cs = app.store.all('contact'), treffen = [...new Set(ordne(cs, 'treffen').map((c) => gruppe(c, 'treffen')).filter(Boolean))], firmen = [...new Set(ordne(cs, 'firma').map((c) => gruppe(c, 'firma')).filter(Boolean))]; let ziel: Ziel = o.ziel ?? 'excel';
+  const wer = h('select', { onchange: () => male() }, h('option', { value: '' }, `Alle (${cs.length})`), treffen.length ? h('optgroup', { label: 'Treffen' }, ...treffen.map((t) => h('option', { value: 't:' + t }, `${t} (${cs.filter((c) => gruppe(c, 'treffen') === t).length})`))) : null, firmen.length ? h('optgroup', { label: 'Firma' }, ...firmen.map((t) => h('option', { value: 'f:' + t }, `${t} (${cs.filter((c) => gruppe(c, 'firma') === t).length})`))) : null); wer.value = o.wer && [...wer.options].some((x) => x.value === o.wer) ? o.wer : '';
+  const nach = h('select', {}, ...Object.entries(ORDNUNG).map(([v, l]) => h('option', { value: v }, l))); nach.value = o.ordnung ?? 'name'; const reihe = h('label', { class: 'feld' }, h('span', {}, 'Ordnen nach'), nach), info = h('p', { class: 'klein', role: 'status' }), err = h('p', { class: 'fehler', role: 'alert' }), go = h('button', { class: 'btn stark', onclick: () => void los() }, 'Weitergeben');
+  const wahl = (): Contact[] => { const v = wer.value; return ordne(!v ? cs : cs.filter((c) => gruppe(c, v[0] === 't' ? 'treffen' : 'firma') === v.slice(2)), nach.value as Ordnung); }, icloud = () => app.post.konten().find((k) => k.dav?.kontakte);
+  const ziele = h('div', { class: 'ziele', role: 'radiogroup', 'aria-label': 'Wohin' }, ...ZIELE.map(([z, l, t]) => h('button', { type: 'button', role: 'radio', 'data-ziel': z, onclick: () => { ziel = z; male(); } }, h('b', {}, l), h('span', {}, t))));
+  const male = () => { for (const b of ziele.children) b.setAttribute('aria-checked', String((b as HTMLElement).dataset.ziel === ziel)); reihe.hidden = ziel !== 'excel'; err.textContent = ''; const l = wahl(), m = empfaenger(l).zahl, k = icloud(); go.disabled = !l.length || (ziel === 'supermailer' && !m); go.textContent = ziel === 'iphone' && !k ? (POST_DA() ? 'iCloud verbinden' : 'Datei speichern') : ziel === 'iphone' ? 'Übertragen' : 'Datei speichern';
+    info.textContent = ziel === 'supermailer' ? `${m} von ${l.length} haben eine Mailadresse. In SuperMailer unter Empfänger, „Importieren“, Textdatei auswählen. Werbung per Mail braucht vorher die Erlaubnis der Empfänger.` : ziel === 'iphone' ? (k ? `Geht in die Kontakte von ${k.mail}. Auf dem iPhone muss iCloud für Kontakte an sein.` : POST_DA() ? 'Dafür muss dein iCloud-Konto verbunden sein, mit „Kontakte dazu“.' : 'Öffne die Datei auf dem iPhone, dann fragt es, ob es die Kontakte übernehmen soll.') : `${l.length} ${l.length === 1 ? 'Kontakt' : 'Kontakte'}.`; };
+  const los = async () => {
+    const l = wahl(), was = `${l.length} ${l.length === 1 ? 'Kontakt' : 'Kontakte'}${wer.value ? ` (${wer.value.slice(2)})` : ''}`, name = (wer.value ? wer.value.slice(2) : 'Kontakte').replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 60) || 'Kontakte', k = icloud(); if (ziel === 'iphone' && !k && POST_DA()) { d.close(); mailDialog(app); return; }
+    const andere = 'Fotos der Karten, Briefe, Termine und Notizen auf der Fläche.';
+    if (ziel === 'iphone' && k) { if (!(await app.gate({ title: 'Kontakte ins iPhone', what: `${was} mit allen Angaben und Notizen`, notIncluded: andere, to: `iCloud-Kontakte von ${k.mail}` }))) return; go.disabled = true; go.textContent = 'Wird übertragen …'; try { const r = await app.post.kontakteHin(k, l.map((c) => ({ id: c.id, text: vcard(c) }))); d.close(); app.ui.toast(`${r.neu} übertragen${r.alt ? `, ${r.alt} aktualisiert` : ''}.`); } catch (e) { male(); err.textContent = (e as Error).message; } return; }
+    if (ziel === 'supermailer') { const e = empfaenger(l); if (!(await app.gate({ title: 'Empfängerliste speichern', what: `${e.zahl} Mailadressen mit Name, Firma und Treffen`, notIncluded: 'Telefonnummern, Notizen und Kontakte ohne Mailadresse.', to: 'Unverschlüsselte Datei auf deinem Rechner' }))) return; speichere(`${name} SuperMailer.csv`, e.text, 'text/csv'); }
+    else { if (!(await app.gate({ title: ziel === 'excel' ? 'Excel-Tabelle speichern' : 'Kontaktdatei speichern', what: `${was} mit allen Angaben und Notizen`, notIncluded: andere, to: 'Unverschlüsselte Datei auf deinem Rechner' }))) return; if (ziel === 'excel') speichere(`${name}.xlsx`, excel(l, nach.value as Ordnung) as Uint8Array<ArrayBuffer>, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); else speichere(`${name}.vcf`, l.map(vcard).join(''), 'text/vcard'); }
+    d.close();
+  };
+  const d = dialog('weitergabe', 'Kontakte weitergeben', [h('h2', {}, 'Kontakte weitergeben'), h('div', { class: 'felder' }, h('label', { class: 'feld' }, h('span', {}, 'Wen'), wer), reihe), ziele, info, err, h('div', { class: 'knoepfe' }, h('button', { class: 'btn leise', onclick: () => d.close() }, 'Abbrechen'), go)]); male();
+}

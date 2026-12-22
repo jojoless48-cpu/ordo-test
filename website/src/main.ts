@@ -1,9 +1,10 @@
 import './stil.css';
 import { formular } from './formular';
+import { ladeKnopf } from './laden';
 import { kapitel } from './kapitel';
 import { setze, w } from './zustand';
 
-kapitel(); formular();
+kapitel(); formular(); ladeKnopf(document.getElementById('laden-knopf') as HTMLAnchorElement);
 const html = document.documentElement, abschnitte = [...document.querySelectorAll<HTMLElement>('[data-kapitel]')], karten = abschnitte.map((a) => a.querySelector<HTMLElement>('.karte')!);
 let oben: number[] = [], hoehe: number[] = [], haft: number[] = [], luecke = 0, sicht = innerHeight, breite = 0;
 const schmal = () => innerWidth < 900;

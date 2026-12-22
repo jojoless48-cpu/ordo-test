@@ -9,6 +9,6 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     chunkSizeWarningLimit: 900,
-    rollupOptions: { input: Object.fromEntries(['index', 'impressum', 'datenschutz', 'abmelden', 'bestaetigt'].map((n) => [n, seite(n)])) },
+    rollupOptions: { input: Object.fromEntries(['index', 'laden', 'impressum', 'datenschutz', 'abmelden', 'bestaetigt'].map((n) => [n, seite(n)])) },
   },
 });

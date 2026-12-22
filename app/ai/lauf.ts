@@ -13,7 +13,10 @@ export function wirke(deps: AssistantDeps, w: Wirkung): string | null {
   switch (w.art) {
     case 'anruf': deps.ui.startCall(w.id); return null;
     case 'zeigen': deps.ui.show(w.ziel === 'kalender' ? { view: 'kalender', ...(w.day ? { day: w.day } : {}) } : { view: w.ziel }); return null;
+    case 'kontakte': { const { art: _a, ...x } = w; deps.ui.kontakte?.(x); return null; }
+    case 'brief': deps.ui.schreibe?.(w.an, w.betreff, w.text); return null;
     case 'fokus': deps.ui.focus(w.id); return null;
+    case 'aussehen': deps.store.change('Aussehen', (tx) => { const s = deps.store.all('settings')[0]; if (s) tx.patch(s.id, 'settings', { aussehen: { ...s.aussehen, ...w.aendern } }); }); return null;
     case 'undo': { const l = deps.store.undo(); return l === null ? 'Es gibt nichts zurückzunehmen.' : `Zurückgenommen: ${l}`; }
     case 'redo': { const l = deps.store.redo(); return l === null ? 'Es gibt nichts wiederherzustellen.' : `Wiederhergestellt: ${l}`; }
   }
@@ -38,6 +41,7 @@ export function laufe(deps: AssistantDeps, g: Gedaechtnis, schritte: Schritt[], 
     }
     getan = true; texte.push(r.text); refs.push(...r.refs); if (r.frage) fragen.push(r.frage); if (r.wirkung) wirk.push(r.wirkung); if (r.refs.length) u.zuletzt = r.refs;
   }
+  const look = wirk.filter((w): w is Extract<Wirkung, { art: 'aussehen' }> => w.art === 'aussehen'); if (look.length > 1) { const eins = Object.assign({}, ...look.map((w) => w.aendern)); wirk.splice(0, wirk.length, ...wirk.filter((w) => w.art !== 'aussehen'), { art: 'aussehen', aendern: eins }); } // ein Satz, ein Rückgängig
   refs = [...new Set(refs)]; const text = texte.join('\n');
   if (modell) {                                                                    // Vorschlag eines Modells: Überschreiben, Mehreres, Anrufe und alles nach dem Lesen fremder Texte nur mit Bestätigung
     const m = d.umfang, anruf = wirk.some((w) => w.art === 'anruf');

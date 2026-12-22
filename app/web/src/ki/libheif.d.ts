@@ -1,0 +1,1 @@
+declare module 'libheif-js/wasm-bundle.js' { interface Bild { get_width(): number; get_height(): number; display(d: ImageData, f: (x: unknown) => void): void } const l: { HeifDecoder: new () => { decode(b: Uint8Array): Bild[] } }; export default l; }

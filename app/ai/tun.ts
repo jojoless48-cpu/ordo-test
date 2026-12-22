@@ -1,14 +1,16 @@
 /* Ausführen: macht aus einer Absicht Änderungen am Entwurf und einen Antwortsatz. Speichert selbst nichts.
    Auch die Werkzeuge des Modells laufen über diese Funktionen – es gibt nur einen Weg, wie Daten entstehen. */
+import type { Aussehen } from '../web/src/core/aussehen.js';
 import { newId, type Contact, type Day, type Event, type Id, type List, type Note, type Task, type Time } from '../web/src/core/model.js';
 import { addDays, addMonths, changeEvent, dayOf, dayWords, daysBetween, deleteEvent, dueTasks, freeSlots, minutesOf, MONTHS, nextOccurrence, occurrences, repeatWords, timeFrom, timeOf, weekday, WEEKDAYS, type EventPatch, type Occurrence, type Scope } from '../web/src/core/calendar.js';
 import { key, tokens, type Tok } from './text.js';
 import { TEIL_SPANNE, TEIL_ZEIT, type Zeit } from './zeit.js';
+import type { Ui } from '../web/src/core/ports.js';
 import type { Absicht, Art, ListeRef } from './absicht.js';
 import type { Entwurf } from './entwurf.js';
 import { amTag, beste, finde, listeNach, personenIn, titel, zitat, type Ding, type Sorte, type Treffer } from './bezug.js';
 
-export type Wirkung = { art: 'anruf'; id?: Id } | { art: 'zeigen'; ziel: 'flaeche' | 'kalender' | 'kontakte' | 'einstellungen'; day?: Day } | { art: 'fokus'; id: Id } | { art: 'undo' } | { art: 'redo' };
+export type Wirkung = ({ art: 'kontakte' } & Parameters<NonNullable<Ui['kontakte']>>[0]) | { art: 'brief'; an: string; betreff: string; text: string } | { art: 'aussehen'; aendern: Aussehen } | { art: 'anruf'; id?: Id } | { art: 'zeigen'; ziel: 'flaeche' | 'kalender' | 'kontakte' | 'einstellungen'; day?: Day } | { art: 'fokus'; id: Id } | { art: 'undo' } | { art: 'redo' };
 export type Erg =
   | { k: 'ok'; text: string; refs: Id[]; frage?: string; wirkung?: Wirkung }        // frage = vorher bestätigen lassen
   | { k: 'sag'; text: string; refs?: Id[]; verstanden: boolean; wirkung?: Wirkung }
@@ -110,8 +112,9 @@ function serie(e: Event, day: Day, u: Umfeld, weiter: (d: Entwurf, u: Umfeld, s:
 }
 
 /* ---------- Ändern: auch vom Modell genutzt ---------- */
+const FERN = (e: Event): Erg => ({ k: 'sag', text: `${zitat(e.title)} kommt aus einem verbundenen Kalender und lässt sich nur dort ändern.`, verstanden: true, refs: [e.id] });
 export function legeUm(d: Entwurf, u: Umfeld, t: Treffer<Event>, z: Zeit): Erg {
-  const e = t.e, tag = t.day ?? e.day, p = zeitProblem(z); if (p) return p;
+  const e = t.e, tag = t.day ?? e.day, p = zeitProblem(z); if (p) return p; if (e.konto) return FERN(e);
   let day = z.day ?? tag, time = z.time ?? (z.teil && !e.time ? TEIL_ZEIT[z.teil] : z.teil && e.time && z.teil !== 'nacht' ? (e.time >= TEIL_SPANNE[z.teil][0] && e.time <= TEIL_SPANNE[z.teil][1] ? e.time : TEIL_ZEIT[z.teil]) : e.time);
   if (z.wt !== undefined) { const w = addDays(tag, (z.wt + 6) % 7 - (weekday(tag) + 6) % 7); if (w >= u.heute) day = w; }                 // „auf Donnerstag“ meint die Woche des Termins
   if (z.halbtag && z.time && e.time && e.time >= '17:00') time = timeFrom(minutesOf(z.time) + 720);                     // Abendtermin „auf halb acht“ bleibt abends
@@ -130,6 +133,7 @@ export function legeUm(d: Entwurf, u: Umfeld, t: Treffer<Event>, z: Zeit): Erg {
   return serie(e, tag, u, mach) ?? mach(d, u, 'all');
 }
 export function loesche(d: Entwurf, u: Umfeld, ts: Treffer[], ganzeSerie = false): Erg {
+  const fern = ts.find((t) => t.e.k === 'event' && t.e.konto); if (fern) return FERN(fern.e as Event);
   const weg = (d2: Entwurf, u2: Umfeld, t: Treffer, sc: Scope = 'all') => {
     if (t.e.k === 'event') deleteEvent(d2.tx, t.e, t.day ?? t.e.day, sc);
     else { if (t.e.k === 'list') for (const x of d2.all('task')) if (x.list === t.e.id) d2.tx.del(x.id); if (t.e.k === 'contact') for (const x of d2.all('event')) if (x.with?.includes(t.e.id)) { const w = x.with.filter((i) => i !== t.e.id); d2.tx.patch(x.id, 'event', { with: w.length ? w : undefined }); } d2.tx.del(t.e.id); }

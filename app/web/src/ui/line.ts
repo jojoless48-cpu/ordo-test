@@ -7,7 +7,7 @@ import { firstLine, h, icon } from './dom.js';
 export class Line {
   el: HTMLElement; input: HTMLInputElement; private list: HTMLElement; private out: HTMLElement; private run: AbortController | null = null; private pick = -1; private sugg: { label: string; text: string }[] = []; private past: string[] = []; private at = -1;
   constructor(private app: App, private ai: Assistant, plus: HTMLElement) {
-    this.input = h('input', { type: 'text', class: 'frag', placeholder: 'Frag ORDO', 'aria-label': 'Frag ORDO', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'vorschlaege', 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false', maxlength: 4000, 'aria-keyshortcuts': 'Control+K Meta+K' });
+    this.input = h('input', { type: 'text', class: 'frag', placeholder: 'Suchen oder eintragen', 'aria-label': 'Suchen oder eintragen', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'vorschlaege', 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false', maxlength: 4000, 'aria-keyshortcuts': 'Control+K Meta+K' });
     this.list = h('div', { class: 'vorschlaege', id: 'vorschlaege', role: 'listbox', 'aria-label': 'Vorschläge', hidden: true }); this.out = h('div', { class: 'antwort', role: 'status', 'aria-live': 'polite', hidden: true });
     const form = h('form', { onsubmit: (e: Event) => { e.preventDefault(); void this.ask(this.pick >= 0 ? this.sugg[this.pick]!.text : this.input.value); } }, this.input, h('button', { class: 'senden', 'aria-label': 'Absenden', tabindex: -1 }, icon('hoch', 18)));
     this.el = h('div', { class: 'zeile' }, h('div', { class: 'zeile-kopf' }, form, plus), this.list, this.out);
@@ -52,7 +52,7 @@ export class Line {
   }
   private async follow(run: () => Promise<Reply>): Promise<void> { this.input.focus(); try { this.reply(await run()); } catch { this.show([h('p', {}, 'Das hat nicht geklappt. Es wurde nichts geändert.')]); } }
   private refs(ids?: Id[]): HTMLElement | null {
-    const s = this.app.store, seen = [...new Set(ids ?? [])].flatMap((id) => { const e = s.entities().find((x) => x.id === id); if (!e || e.k === 'log' || e.k === 'settings') return []; return [{ id, label: firstLine(e.k === 'note' || e.k === 'task' ? e.text : e.k === 'contact' ? e.name : e.title, 44) || 'Ohne Titel' }]; }).slice(0, 8);
+    const s = this.app.store, seen = [...new Set(ids ?? [])].flatMap((id) => { const e = s.entities().find((x) => x.id === id); if (!e || e.k === 'log' || e.k === 'settings' || e.k === 'konto' || e.k === 'brief' || e.k === 'bild') return []; return [{ id, label: firstLine(e.k === 'note' || e.k === 'task' ? e.text : e.k === 'contact' ? e.name : e.title, 44) || 'Ohne Titel' }]; }).slice(0, 8);
     return seen.length ? h('div', { class: 'treffer' }, ...seen.map((x) => h('button', { onclick: () => { this.clear(); this.app.ui.focus(x.id); } }, x.label))) : null;
   }
 }

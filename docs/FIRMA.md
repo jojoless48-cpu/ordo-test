@@ -11,6 +11,11 @@ produkt (Oberfläche), ki, anruf, sicherheit, website, pruefer (unabhängige Abn
 5. **Konten und Abgleich** brauchen den eigenen Server (Miete, Domain).
 6. **Echte Geräte**: iPhone, Android, Safari, Firefox ungetestet.
 
+7. **Programm unterschreiben** (Windows-Zertifikat, Apple-Konto): ohne warnen beide Systeme beim ersten Start. Kostet jährlich.
+8. **Echte Mailkonten** (Gmail, iCloud, GMX) sind noch nicht getestet, nur eigene Prüf-Server.
+
+Was danach kommt, steht in `docs/PLAN.md` (zuerst: ORDO Meet).
+
 ## Bekannt und offen
 - Am Tisch kann ein Mitglied einen Knoten unter fremdem Namen knüpfen.
 - Ein bösartiger ORDO-Server kann bei Team-Flächen eine falsche Rolle „Besitzer“ behaupten; vor der Freigabe von Konten prüfen (Skript-Befund „rolle-besitzer“).

@@ -1,0 +1,14 @@
+/* Einstellbares Aussehen: nur Eigenschaften, keine neuen Formen. Quelle der Werte: core/aussehen.ts */
+:root[data-farbe]:not([data-farbe=kuehl]) { --grund: color-mix(in oklab, #EEF0F1 80%, var(--ton)); --blatt-2: color-mix(in oklab, #F9FAFA 90%, var(--ton)); --linie: color-mix(in oklab, #DDE1E4 76%, var(--ton)); }
+:root[data-dark='1'][data-farbe]:not([data-farbe=kuehl]) { --grund: color-mix(in oklab, #101417 84%, var(--ton)); --blatt: color-mix(in oklab, #1A2025 86%, var(--ton)); --blatt-2: color-mix(in oklab, #151A1E 85%, var(--ton)); --linie: color-mix(in oklab, #2B333A 82%, var(--ton)); }
+[data-farbe=sand] { --ton: #CDB07A; } [data-farbe=salbei] { --ton: #86AB80; } [data-farbe=himmel] { --ton: #7FA9CC; } [data-farbe=rose] { --ton: #D19A90; } [data-farbe=flieder] { --ton: #A594C8; }
+:root[data-fadenfarbe=blau] { --faden: #2359B8; } :root[data-fadenfarbe=gruen] { --faden: #2C7348; } :root[data-fadenfarbe=ocker] { --faden: #946100; } :root[data-fadenfarbe=violett] { --faden: #6E46A8; } :root[data-fadenfarbe=tinte] { --faden: #14191F; }
+:root[data-dark='1'][data-fadenfarbe=blau] { --faden: #7FA9F2; } :root[data-dark='1'][data-fadenfarbe=gruen] { --faden: #79BD92; } :root[data-dark='1'][data-fadenfarbe=ocker] { --faden: #DDAA4B; } :root[data-dark='1'][data-fadenfarbe=violett] { --faden: #B79BE6; } :root[data-dark='1'][data-fadenfarbe=tinte] { --faden: #ECEFF1; }
+:root[data-schrift=buch] { --schrift: Charter, 'Iowan Old Style', Cambria, Georgia, serif; } :root[data-schrift=schreibmaschine] { --schrift: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
+:root[data-ecken=eckig] { --r-s: 2px; --r-m: 3px; --r-l: 4px; --r-papier: 0px; } :root[data-ecken=rund] { --r-s: 14px; --r-m: 20px; --r-l: 30px; --r-papier: 16px; }
+:root[data-schatten=aus] { --schatten: 0 0 0 1px var(--linie); --schatten-hoch: 0 0 0 1.5px var(--tinte-3); }
+[data-uhrzeit=aus] .app .jetzt { display: none; } [data-tagesfaden=aus] .app .faden { display: none; } [data-datum=aus] .app .lasche b { display: none; }
+[data-kontakte=weg] .app :is(.ebene.kontakte .lasche, .orte button:nth-child(1)), [data-kalender=weg] .app :is(.ebene.kalender .lasche, .orte button:nth-child(3)) { display: none; }
+[data-raster=punkte] .app .flaeche { background-image: radial-gradient(circle, color-mix(in srgb, var(--tinte) 17%, transparent) 1px, transparent 1.4px); background-size: 26px 26px; }
+[data-raster=linien] .app .flaeche { background-image: linear-gradient(color-mix(in srgb, var(--tinte) 6%, transparent) 1px, transparent 1px); background-size: 100% 28px; }
+:root[data-bewegung=ruhig] { --kurz: 80ms; --mittel: 160ms; --lang: 220ms; } :root[data-bewegung=aus] { --kurz: 1ms; --mittel: 1ms; --lang: 1ms; }

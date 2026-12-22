@@ -4,8 +4,8 @@
    – Das Modell kennt Objekte nur über Kurznamen aus Suchergebnissen dieses Satzes; andere gibt es nicht.
    – Nach dem Lesen gespeicherter Inhalte wird jede Änderung erst nach Bestätigung gespeichert.
    – Kein Werkzeug schickt etwas nach außen. */
-import type { Contact, Event, Id, Task } from '../web/src/core/model.js';
-import { addDays, daysBetween, nextOccurrence, occurrences, repeatWords } from '../web/src/core/calendar.js';
+import type { Brief, Contact, Event, Id, Task } from '../web/src/core/model.js';
+import { addDays, dayOf, daysBetween, nextOccurrence, occurrences, repeatWords } from '../web/src/core/calendar.js';
 import { key, tokens, W } from './text.js';
 import { zeit, type Zeit } from './zeit.js';
 import type { Entwurf } from './entwurf.js';
@@ -13,6 +13,7 @@ import { amTag, finde, titel, type Ding, type Sorte, type Treffer } from './bezu
 import { aendereKontakt, ausfuehren, frei, legeUm, loesche, neueNotiz, tagText, uhrText, type Umfeld } from './tun.js';
 import type { Schritt } from './lauf.js';
 import type { Werkzeug } from './modell.js';
+import { element, ELEMENTE, sagAussehen, type Aussehen, type Element } from '../web/src/core/aussehen.js';
 
 /* ---------- Befugnis: allein aus dem Satz ---------- */
 export interface Befugnis { anlegen: boolean; aendern: boolean; loeschen: boolean; anrufen: boolean; mehrere: boolean }
@@ -32,13 +33,17 @@ export function befugnis(satz: string): Befugnis {
 
 const S = (description: string) => ({ type: 'string', description }), ARTEN = { termin: 'event', aufgabe: 'task', notiz: 'note', liste: 'list', kontakt: 'contact' } as const;
 const WANN = 'Zeitangabe mit den Worten aus dem Satz, zum Beispiel "Freitag um 15 Uhr". Nie selbst ausrechnen.';
-export function werkzeugListe(b: Befugnis): Werkzeug[] {
+export function werkzeugListe(b: Befugnis, post = false): Werkzeug[] {
   const o = (properties: Record<string, unknown>, required: string[]) => ({ type: 'object', properties, required });
   return [
     { name: 'suchen', description: 'Findet Termine, Aufgaben, Notizen, Listen und Kontakte. Mit wann: was in dieser Zeit ansteht.', parameters: o({ text: S('Stichworte, zum Beispiel ein Name'), art: { type: 'string', enum: Object.keys(ARTEN) }, wann: S(WANN) }, []) },
     { name: 'freie_zeiten', description: 'Nennt freie Zeiten an einem Tag oder in einem Zeitraum.', parameters: o({ wann: S(WANN), minuten: { type: 'integer', description: 'Mindestdauer' } }, ['wann']) },
     ...(b.anlegen ? [{ name: 'anlegen', description: 'Legt genau einen neuen Eintrag an. Ein Termin braucht wann.', parameters: o({ art: { type: 'string', enum: Object.keys(ARTEN) }, text: S('Titel, Aufgabentext, Notiztext oder Name'), wann: S(WANN), liste: S('nur bei Aufgaben: Name der Liste'), telefon: S('nur bei Kontakten'), mail: S('nur bei Kontakten'), firma: S('nur bei Kontakten') }, ['art', 'text']) }] : []),
     ...(b.aendern ? [{ name: 'aendern', description: 'Ändert einen gefundenen Eintrag. Nur die Felder angeben, die sich ändern.', parameters: o({ id: S('Kurzname aus suchen, zum Beispiel t1'), text: S('neuer Titel oder Text'), wann: S(WANN), erledigt: { type: 'boolean' }, telefon: S('neue Nummer'), mail: S('neue Mailadresse'), firma: S('neue Firma') }, ['id']) }] : []),
+    { name: 'aussehen', description: 'Ändert die Oberfläche von ORDO. ' + (Object.entries(ELEMENTE) as [string, Element][]).map(([k, e]) => `${k} = ${e.was} (${Object.keys(e.werte).join('|')})`).join('; ') + '.', parameters: o({ was: { type: 'string', enum: Object.keys(ELEMENTE) }, wert: { type: 'string' } }, ['was', 'wert']) },
+    ...(b.anlegen ? [{ name: 'schreiben', description: 'Legt einen fertig formulierten Text (Mail, Brief, Protokoll, Zusammenfassung, Übersetzung) als Notiz ab. Fehlende Angaben als [Lücke].', parameters: o({ titel: S('kurze Überschrift oder Betreff'), text: S('der vollständige Text'), ...(post ? { an: S('nur für einen Brief: Kurzname des Kontakts aus suchen, zum Beispiel k1') } : {}) }, ['titel', 'text']) }] : []),
+    ...(post ? [{ name: 'briefe', description: 'Liest Mails. Mit von: der Verlauf mit dieser Person. Ohne Angaben: ungelesene.', parameters: o({ von: S('Name oder Adresse'), text: S('Stichworte') }, []) }] : []),
+    { name: 'kontakte', description: 'Kontakte in der Liste ordnen, Visitenkarten von Fotos einlesen, oder Kontakte weitergeben: als Excel-Tabelle, Newsletter-Liste (supermailer), ins iPhone oder als Datei. Mit gruppe nur die von einer Messe oder Firma. Der Mensch gibt frei.', parameters: o({ tu: { type: 'string', enum: ['ordnen', 'einlesen', 'weitergeben'] }, nach: { type: 'string', enum: ['name', 'treffen', 'firma', 'datum'] }, gruppe: S('Name der Messe oder Firma'), ziel: { type: 'string', enum: ['excel', 'supermailer', 'iphone', 'datei'] } }, ['tu']) },
     ...(b.loeschen ? [{ name: 'loeschen', description: 'Löscht gefundene Einträge. Der Mensch bestätigt vorher.', parameters: o({ ids: { type: 'array', items: { type: 'string' }, description: 'Kurznamen aus suchen' } }, ['ids']) }] : []),
     ...(b.anrufen ? [{ name: 'anrufen', description: 'Ruft einen gefundenen Kontakt an.', parameters: o({ id: S('Kurzname aus suchen, zum Beispiel k1') }, ['id']) }] : []),
   ];
@@ -60,7 +65,7 @@ export class Werkbank {
       case 'task': return { id, art: 'aufgabe', text: kz(e.text, 200), erledigt: e.done, liste: d.get(e.list, 'list')?.title, ...(e.due ? { faellig: tagText(e.due, u) } : {}) };
       case 'note': return { id, art: 'notiz', text: kz(e.text, 700) };
       case 'list': { const ts = d.all('task').filter((t) => t.list === e.id).sort((a, b) => a.order - b.order); return { id, art: 'liste', titel: kz(e.title, 120), offen: ts.filter((t) => !t.done).slice(0, 25).map((t) => kz(t.text, 100)), erledigt: ts.filter((t) => t.done).length }; }
-      case 'contact': return { id, art: 'kontakt', name: kz(e.name, 100), ...(e.firm ? { firma: e.firm } : {}), ...(e.role ? { rolle: e.role } : {}), ...(e.phone ? { telefon: e.phone } : {}), ...(e.email ? { mail: e.email } : {}), ...(e.met ? { kennengelernt: e.met } : {}), ...(e.note ? { notiz: kz(e.note, 300) } : {}) };
+      case 'contact': return { id, art: 'kontakt', name: kz(e.name, 100), ...(e.firm ? { firma: e.firm } : {}), ...(e.role ? { rolle: e.role } : {}), ...(e.phone ? { telefon: e.phone } : {}), ...(e.email ? { mail: e.email } : {}), ...(e.met ? { kennengelernt: e.met } : {}), ...(e.mobil ? { mobil: e.mobil } : {}), ...(e.adresse ? { adresse: e.adresse } : {}), ...(e.note ? { notiz: kz(e.note, 300) } : {}) };
     }
   }
   private f(inhalt: string): Antwort { return { inhalt: JSON.stringify({ fehler: inhalt }), fehler: true }; }
@@ -93,6 +98,26 @@ export class Werkbank {
         if (!worte.length) { if (!art) return this.f('Gib text, art oder wann an.'); const es = d.all(art) as Ding[]; const s = art === 'event' ? (es as Event[]).map((e) => ({ e, n: nextOccurrence(e, u.heute) })).filter((x) => x.n).sort((x, y) => x.n!.localeCompare(y.n!)).map((x) => x.e) : art === 'task' ? (es as Task[]).filter((t) => !t.done) : es; return lies(s.slice(0, 15).map((e) => this.eintrag(d, e)), s.length - 15); }
         let t = finde(d, worte, so, u.heute); if (z?.day) t = t.flatMap((x): Treffer[] => { if (x.e.k !== 'event') return x.e.k === 'task' && x.e.due !== z.day ? [] : [x]; const day = amTag(x.e, z); return day ? [{ ...x, day }] : []; });
         return lies(t.slice(0, 8).map((x) => this.eintrag(d, x.e, x.day)), t.length - 8);
+      }
+      case 'aussehen': {
+        const e = element(txt('was')), v = txt('wert').toLowerCase(); if (!e) return this.f('was muss eines sein von: ' + Object.keys(ELEMENTE).join(', ')); const k = Object.hasOwn(e.werte, v) ? v : Object.entries(e.werte).find(([, l]) => l.toLowerCase() === v)?.[0]; if (!k) return this.f(`wert muss eines sein von: ${Object.keys(e.werte).join(', ')}`);
+        const aendern = { [txt('was')]: k } as Aussehen; return this.schreib(d, () => ({ k: 'sag', text: sagAussehen(aendern), refs: [], verstanden: true, wirkung: { art: 'aussehen', aendern } }));
+      }
+      case 'schreiben': {
+        if (!this.b.anlegen) return unerlaubt('Schreiben'); const t = txt('titel', 120), text = txt('text', 12000); if (!text) return this.f('text fehlt.');
+        if (txt('an')) { const c = this.ding(d, a.an); if (!c || c.k !== 'contact') return unbekannt(a.an); if (!c.email) return this.f(`Bei ${c.name} steht keine Mailadresse.`); const id = c.id, n = c.name; return this.schreib(d, () => ({ k: 'sag', text: `Der Brief an ${n} ist vorbereitet. Lies ihn, dann schick ihn ab.`, refs: [id], verstanden: true, wirkung: { art: 'brief', an: id, betreff: t, text } })); }
+        return this.schreib(d, (x, v) => { const n = neueNotiz(x, v, t ? `${t}\n\n${text}` : text); return { k: 'ok', text: `„${t || 'Text'}“ liegt auf der Fläche. Bitte lies ihn, bevor du ihn benutzt.`, refs: [n.id] }; });
+      }
+      case 'briefe': {
+        const von = key(txt('von', 120)), w = tokens(txt('text', 200)).filter((t) => t.art !== 'zeichen').map((t) => t.t), wer = new Map(d.all('contact').filter((c) => c.email).map((c) => [c.email!.trim().toLowerCase(), c.name])), nah = (b: Brief) => (b.ordner === 'ein' ? [b.von] : b.an).map((x) => key(`${x.n} ${x.a} ${wer.get(x.a) ?? ''}`)).join(' ');
+        const alle = d.all('brief').filter((b) => (von ? von.split(/\s+/).every((v) => nah(b).includes(v)) : w.length || (b.neu && !b.rund)) && w.every((x) => key(b.betreff + ' ' + b.text).includes(x))).sort((x, y) => y.created - x.created), kz = (s: string, n: number) => (s.length > n ? s.slice(0, n) + '…' : s);
+        return lies(alle.slice(0, 6).map((b) => ({ art: 'brief', richtung: b.ordner === 'ein' ? 'erhalten' : 'geschickt', von: b.von.n || b.von.a, an: b.an.map((x) => x.n || x.a).slice(0, 5), tag: tagText(dayOf(new Date(b.created)), u), betreff: kz(b.betreff, 120), text: kz(b.text, 1200), ...(b.neu ? { ungelesen: true } : {}) })), alle.length - 6);
+      }
+      case 'kontakte': {
+        const tu = txt('tu').toLowerCase(), nach = txt('nach').toLowerCase(), ziel = txt('ziel').toLowerCase(), g = txt('gruppe', 200), cs = d.all('contact'); if (!['ordnen', 'einlesen', 'weitergeben'].includes(tu)) return this.f('tu muss ordnen, einlesen oder weitergeben sein.'); let wer = '', n = cs.length;
+        if (g) { const q = key(g), t = [...new Set(cs.map((c) => c.met?.trim() ?? ''))].filter(Boolean), f = [...new Set(cs.map((c) => c.firm?.trim() ?? ''))].filter(Boolean), nah = (l: string[]) => l.find((x) => key(x) === q) ?? (l.filter((x) => key(x).includes(q)).length === 1 ? l.find((x) => key(x).includes(q)) : undefined), a1 = nah(t), a2 = a1 ? undefined : nah(f); if (!a1 && !a2) return this.f(`Die Gruppe "${g.slice(0, 60)}" gibt es nicht. Treffen: ${t.slice(0, 20).join(', ') || 'keine'}. Firmen: ${f.slice(0, 20).join(', ') || 'keine'}.`); wer = a1 ? 't:' + a1 : 'f:' + a2; n = cs.filter((c) => (a1 ? c.met?.trim() === a1 : c.firm?.trim() === a2)).length; }
+        if (tu !== 'einlesen' && !n) return this.f('Es gibt noch keine Kontakte.'); const w = { art: 'kontakte' as const, tu: tu as 'ordnen', ...(['name', 'treffen', 'firma', 'datum'].includes(nach) ? { nach: nach as 'name' } : {}), ...(wer ? { wer } : {}), ...(['excel', 'supermailer', 'iphone', 'datei'].includes(ziel) ? { ziel: ziel as 'excel' } : {}) };
+        return this.schreib(d, () => ({ k: 'sag', text: tu === 'einlesen' ? 'Wähle die Fotos aus.' : tu === 'ordnen' ? 'Die Kontakte sind geordnet.' : `${n} ${n === 1 ? 'Kontakt ist' : 'Kontakte sind'} vorbereitet. Schau kurz drüber und gib sie frei.`, refs: [], verstanden: true, wirkung: w }));
       }
       case 'freie_zeiten': {
         const r = this.wann(txt('wann', 120) || 'heute', true); if (typeof r === 'string') return this.f(r); const mins = Math.min(600, Math.max(5, Number(a.minuten) || r.mins || 30)), tage: string[] = []; for (let x = r.day ?? u.heute; x <= (r.bis ?? r.day ?? u.heute) && tage.length < 7; x = addDays(x, 1)) tage.push(x);

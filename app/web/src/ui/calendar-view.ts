@@ -9,10 +9,10 @@ import { moveEvent } from './event-sheet.js';
 const HOUR = 52, snap = (m: number) => Math.round(m / 15) * 15;
 const longDay = (d: Day) => `${WEEKDAYS[weekday(d)]}, ${+d.slice(8)}. ${MONTHS[+d.slice(5, 7) - 1]}`;
 export class CalendarView {
-  el: HTMLElement; private head: HTMLElement; private body: HTMLElement; private day: Day; private mode: 'woche' | 'monat' = 'woche'; private occ = new Map<HTMLElement, Occurrence>(); private scrolled = false; private narrow = matchMedia('(max-width: 760px)');
+  el: HTMLElement; private head: HTMLElement; private body: HTMLElement; private day: Day; private mode: 'woche' | 'monat' = 'woche'; private occ = new Map<HTMLElement, Occurrence>(); private scrolled = false; private narrow = { el: null as HTMLElement | null, get matches() { return !!this.el?.closest('.schmal'); } };
   constructor(private app: App) {
     this.day = app.today(); this.head = h('header', { class: 'kal-kopf' }); this.body = h('div', { class: 'kal-inhalt' }); this.el = h('div', { class: 'kalender' }, this.head, this.body);
-    this.narrow.addEventListener('change', () => this.render());
+    this.narrow.el = this.el;
     this.el.addEventListener('keydown', (e) => { if ((e.target as Element).closest('input,select,textarea') || e.ctrlKey || e.metaKey) return; if (e.key === 'PageDown') { e.preventDefault(); this.go(1); } else if (e.key === 'PageUp') { e.preventDefault(); this.go(-1); } });
     this.drags();
   }
@@ -72,7 +72,7 @@ export class CalendarView {
     const at = (e: PointerEvent) => { const cols = [...this.body.querySelectorAll<HTMLElement>('.spalte')]; let c = cols[0]!; for (const x of cols) if (e.clientX >= x.getBoundingClientRect().left) c = x; const r = c.getBoundingClientRect(); return { col: c, day: c.dataset.day!, m: clamp(((e.clientY - r.top) / HOUR) * 60, 0, 1440) }; };
     const edge = (e: PointerEvent) => { const g = this.body.querySelector('.raster'); if (!g) return; const r = g.getBoundingClientRect(); if (e.clientY < r.top + 28) g.scrollTop -= 10; else if (e.clientY > r.bottom - 28) g.scrollTop += 10; };
     this.body.addEventListener('click', (e) => { const t = e.target as HTMLElement; if (t.closest('button')) return; const c = t.closest<HTMLElement>('.spalte'); if (c) { const m = clamp(Math.floor((((e.clientY - c.getBoundingClientRect().top) / HOUR) * 60) / 30) * 30, 0, 1410); this.app.newEvent({ day: c.dataset.day!, time: timeFrom(m), mins: Math.min(60, 1440 - m) }); } else { const d = t.closest<HTMLElement>('.tag'); if (d) this.app.newEvent({ day: d.dataset.day! }); } });
-    press(this.body, (e) => { const t = e.target as Element, b = t.closest<HTMLElement>('.termin-block, .zeilchen'); if (b && this.occ.has(b)) return { b, size: !!t.closest('.dauer') }; return t.closest('.spalte') && !t.closest('button') ? { b: null, size: false } : null; }, ({ b, size }, e0) => {
+    press(this.body, (e) => { const t = e.target as Element, b = t.closest<HTMLElement>('.termin-block, .zeilchen'); if (b && this.occ.get(b)?.event.konto) return null; if (b && this.occ.has(b)) return { b, size: !!t.closest('.dauer') }; return t.closest('.spalte') && !t.closest('button') ? { b: null, size: false } : null; }, ({ b, size }, e0) => {
       if (!b) {
         const a = at(e0), start = Math.floor(a.m / 15) * 15, box = h('div', { class: 'termin-block neu' }, h('span', {})); a.col.querySelector('.platz')!.append(box); let lo = start, hi = start + 15;
         return { move: (e) => { edge(e); const m = snap(clamp(((e.clientY - a.col.getBoundingClientRect().top) / HOUR) * 60, 0, 1440)); lo = Math.min(start, m); hi = Math.max(start + 15, m); if (m < start) hi = start; Object.assign(box.style, { top: (lo / 60) * HOUR + 'px', height: ((hi - lo) / 60) * HOUR - 2 + 'px', left: '0', width: 'calc(100% - 3px)' }); box.firstChild!.textContent = `${timeFrom(lo)}–${hi === 1440 ? '24:00' : timeFrom(hi)}`; }, end: (e) => { box.remove(); if (e) this.app.newEvent({ day: a.day, time: timeFrom(lo), mins: hi - lo }); } };

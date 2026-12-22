@@ -12,7 +12,10 @@ const RHYTHMS: { id: string; name: string; r: (d: Day) => Repeat | undefined }[]
 const shape = (r: Repeat | undefined, d: Day) => (r ? `${r.unit}${r.every}${r.unit === 'week' ? [...(r.weekdays?.length ? r.weekdays : [weekday(d)])].sort().join('') : ''}` : '');
 export const askScope = (title: string) => chooseBox<Scope>(title, [{ label: 'Nur diesen', value: 'one' }, { label: 'Diesen und alle danach', value: 'from' }, { label: 'Alle', value: 'all' }]);
 
+/** Aus einem verbundenen Kalender: ansehen ja, ändern dort */
+function nurLesen(app: App, e: Ev, day: Day): void { const d = dialog('termin', e.title, [h('h2', {}, e.title), h('p', {}, [dayWords(day, app.today()), e.time, e.time ? durationWords(e.mins) : 'ganztägig', e.place].filter(Boolean).join(', ')), e.note ? h('p', { class: 'fremdnotiz' }, e.note) : null, h('p', { class: 'klein' }, `Kommt aus ${app.store.get(e.konto!, 'konto')?.mail ?? 'einem verbundenen Kalender'} und lässt sich nur dort ändern.`), h('div', { class: 'knoepfe' }, h('button', { class: 'btn stark', onclick: () => d.close() }, 'Schließen'))]); }
 export function eventSheet(app: App, e: Ev | null, day: Day, preset: Partial<Ev> = {}): void {
+  if (e?.konto) { nurLesen(app, e, day); return; }
   const s = app.store, cur: Ev = e ?? { k: 'event', id: newId(), created: Date.now(), title: '', day, mins: 60, ...preset };
   const withIds = new Set<Id>(cur.with ?? []); let gone = false;
   const title = h('textarea', { class: 'gross', rows: 1, placeholder: 'Was steht an?', 'aria-label': 'Titel', value: cur.title, maxlength: 300 });
@@ -52,6 +55,7 @@ export function eventSheet(app: App, e: Ev | null, day: Day, preset: Partial<Ev>
 }
 /** Termin auf einen anderen Tag oder eine andere Zeit legen; fragt bei Serien nach */
 export async function moveEvent(app: App, e: Ev, day: Day, p: EventPatch): Promise<void> {
+  if (e.konto) { app.ui.toast('Dieser Termin kommt aus einem verbundenen Kalender und lässt sich nur dort verschieben.'); return; }
   const same = (p.day ?? day) === day && (p.time ?? e.time) === e.time && (p.mins ?? e.mins) === e.mins && !('time' in p && !p.time && e.time); if (same) return;
   const scope = e.repeat ? await askScope('Welche Termine ändern?') : 'one'; const cur = app.store.get(e.id, 'event'); if (!scope || !cur) return;
   app.store.change('Termin verschoben', (t) => changeEvent(t, cur, day, scope, p)); const d = p.day ?? day, tm = 'time' in p ? p.time : e.time;

@@ -1,0 +1,125 @@
+{
+  "name": "ordo",
+  "productName": "ORDO",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ORDO – Notizen, Kalender, Kontakte und Anrufe auf einer Fläche",
+  "author": "ORDO",
+  "homepage": "https://ordo-0ca86a07.base44.app",
+  "main": "haupt.cjs",
+  "scripts": {
+    "app": "node ../app/web/ki-holen.mjs && node bauen.mjs",
+    "start": "npm run app && electron .",
+    "test": "node pruefen.mjs",
+    "packen": "npm run app && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2",
+    "html-to-text": "^10.0.1",
+    "ical.js": "^2.2.1",
+    "imapflow": "^2.15.1",
+    "mailparser": "^3.15.9",
+    "nodemailer": "^11.1.0",
+    "smtp-server": "^3.23.1",
+    "tsdav": "^2.5.3"
+  },
+  "build": {
+    "appId": "app.ordo.programm",
+    "artifactName": "ORDO-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "fertig",
+      "buildResources": "bilder"
+    },
+    "files": [
+      "haupt.cjs",
+      "bruecke.cjs",
+      "post.cjs",
+      "auswahl/**",
+      "app/**"
+    ],
+    "electronLanguages": [
+      "de",
+      "en",
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "bilder/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "ORDO-Windows.${ext}",
+      "shortcutName": "ORDO",
+      "installerLanguages": [
+        "de_DE",
+        "en_US"
+      ],
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "bilder/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "ORDO-Mac.${ext}",
+      "minimumSystemVersion": "12.0",
+      "extendInfo": {
+        "NSCameraUsageDescription": "ORDO braucht die Kamera nur, wenn du am Tisch sitzt und sie einschaltest.",
+        "NSMicrophoneUsageDescription": "ORDO braucht das Mikrofon nur, wenn du am Tisch sitzt und es einschaltest."
+      }
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "bilder/icon.png",
+      "category": "Office",
+      "artifactName": "ORDO-Linux.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "jojoless48-cpu",
+      "repo": "ordo-test",
+      "releaseType": "release"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.0"
+    }
+  }
+}

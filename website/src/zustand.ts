@@ -67,8 +67,8 @@ export const SAETZE = [
 export const PERSONEN = ['Mira', 'Jonas', 'Aylin', 'Tom'] as const;
 export const PLAN = [
   { kurz: 'Grundversion', wann: 'Stand heute' },
-  { kurz: 'Testversion', wann: 'Geplant als Nächstes' },
-  { kurz: 'Mail anbinden', wann: 'Geplant danach' },
+  { kurz: 'ORDO Meet', wann: 'Als Nächstes' },
+  { kurz: 'Mehr Berufe', wann: 'Geplant danach' },
   { kurz: 'Teamflächen', wann: 'Geplant danach' },
   { kurz: 'Handy-App', wann: 'Geplant danach' },
   { kurz: 'Fertige Version', wann: 'Geplant für Juni 2027' },

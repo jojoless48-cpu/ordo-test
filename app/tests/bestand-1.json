@@ -1,0 +1,11 @@
+[{"k":"note","id":"n1","created":1766400000000,"x":10,"y":-20,"w":230,"h":132,"text":"Zeile\nZwei ä ß 🙂","paper":"butter","z":3},
+{"k":"list","id":"l1","created":1766400000000,"x":1,"y":2,"w":260,"title":"Einkauf","z":4},
+{"k":"task","id":"a1","created":1766400000000,"list":"l1","text":"Milch","done":true,"doneAt":1766400000001,"due":"2026-12-24","order":1},
+{"k":"event","id":"e1","created":1766400000000,"title":"Messe","day":"2027-04-20","time":"09:30","mins":90,"with":["c1"],"place":"Halle 3","note":"Karten mit","repeat":{"unit":"week","every":2,"until":"2027-12-31","weekdays":[1,3]}},
+{"k":"event","id":"e2","created":1766400000000,"title":"Fremd","day":"2027-04-20","mins":60,"konto":"k1","fern":"u1|x|0"},
+{"k":"contact","id":"c1","created":1766400000000,"name":"Dr. Jo Brandt","firm":"Nordwerk","role":"Vertrieb","email":"jo@x.de","phone":"+49 40 1","mobil":"+49 171 2","web":"x.de","adresse":"Weg 1, 20457 Hamburg","links":["https://www.linkedin.com/in/jo"],"note":"nett","met":"Hannover Messe","metDay":"2026-04-21"},
+{"k":"bild","id":"b1","created":1766400000000,"fuer":"c1","daten":"data:image/jpeg;base64,AAAA"},
+{"k":"konto","id":"k1","created":1766400000000,"mail":"ich@a.de","name":"Ich","benutzer":"ich","passwort":"g eheim","imap":{"host":"imap.a.de","port":993,"tls":true},"smtp":{"host":"smtp.a.de","port":587,"tls":false},"dav":{"kalender":"https://k.a.de","kontakte":"https://c.a.de"},"stand":{"ein":{"gueltig":"1","uid":9}}},
+{"k":"brief","id":"p1","created":1766400000000,"konto":"k1","ordner":"ein","uid":7,"mid":"<1@x>","bezug":["<0@x>"],"von":{"n":"Jo","a":"jo@x.de"},"an":[{"n":"","a":"ich@a.de"}],"kopie":[],"antwortAn":"jo2@x.de","betreff":"Hallo","text":"Text","neu":true,"rund":false,"anh":[{"n":"a.pdf","g":12}]},
+{"k":"log","id":"o1","created":1766400000000,"what":"x","to":"y","ok":true},
+{"k":"settings","id":"settings","created":1766400000000,"name":"Anna","dark":"auto","ai":{"on":true,"url":"browser","model":"Qwen3-4B"},"aussehen":{"uhrzeit":"aus","farbe":"salbei","kontakte":"links"},"eingerichtet":true,"profil":{"arbeit":["vertrieb","buch"],"anrede":"du","laenge":"ausfuehrlich"},"entwuerfe":{"c1":{"b":"Betreff","t":"Angefangen"}}}]

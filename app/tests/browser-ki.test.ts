@@ -25,3 +25,8 @@ describe('Prüfung von außen', () => {
   });
   it('ändert Gültiges nicht', () => { const e = { id: 'abcd', k: 'task' as const, created: 5, list: 'liste-1', text: 'Leim', done: true, doneAt: 7, due: '2027-01-02', order: 2 }; expect(pruefe(e)).toEqual(e); });
 });
+describe('Oberfläche und Texte', () => {
+  it('ändert das Aussehen in einem Schritt, rückgängig', async () => { modell(['<tool_call>\n{"name":"aussehen","arguments":{"was":"uhrzeit","wert":"aus"}}\n</tool_call>\n<tool_call>\n{"name":"aussehen","arguments":{"was":"farbe","wert":"Salbei"}}\n</tool_call>', '']); const { ai, store } = laden(); const r = await ai.ask('Mach bitte die Uhrzeit da unten weg und das Ganze etwas grünlicher'); expect(r.kind).toBe('done'); expect(store.all('settings')[0]!.aussehen).toEqual({ uhrzeit: 'aus', farbe: 'salbei' }); store.undo(); expect(store.all('settings')[0]!.aussehen).toBeUndefined(); });
+  it('lehnt erfundene Werte ab', async () => { modell(['<tool_call>\n{"name":"aussehen","arguments":{"was":"verschluesselung","wert":"aus"}}\n</tool_call>', 'Das geht nicht.', '']); const { ai, store } = laden(); await ai.ask('Mach mal die Hintergrundsache weg, die nervt mich'); expect(store.all('settings')[0]!.aussehen).toBeUndefined(); });
+  it('legt einen fertigen Text als Notiz ab', async () => { modell(['<tool_call>\n{"name":"schreiben","arguments":{"titel":"Nachfassen Nordwerk","text":"Guten Tag Frau Brandt,\\n\\nhaben Sie unser Angebot prüfen können?\\n\\nViele Grüße"}}\n</tool_call>', '']); const { ai, store } = laden(); const r = await ai.ask('Formulier mir eine freundliche Mail an Frau Brandt, ob sie das Angebot schon anschauen konnte'); expect(r.kind).toBe('done'); expect(store.all('note')[0]!.text).toContain('Guten Tag Frau Brandt'); });
+});

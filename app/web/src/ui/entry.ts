@@ -25,7 +25,7 @@ export function entry(host: HTMLElement, o: EntryOptions): Promise<Opened> {
       page(h('h1', {}, title), intro ? h('p', {}, intro) : null, h('form', { novalidate: true, onsubmit: async (e: Event) => { e.preventDefault(); if (go.disabled) return; go.disabled = true; go.textContent = 'Einen Moment …'; err.textContent = ''; await new Promise((r) => setTimeout(r, 30)); try { await act(); } catch (x) { err.textContent = passwordWords(x); sheet.querySelector<HTMLInputElement>('input[type=password]')?.select(); } go.disabled = false; go.textContent = button; } }, ...fields, err, go), ...after);
     };
 
-    const choice = () => page(h('h1', {}, 'Wo soll ORDO wohnen?'), h('div', { class: 'zwei' },
+    const choice = () => page(h('h1', {}, 'ORDO einrichten'), h('div', { class: 'zwei' },
       h('button', { onclick: vaultNew }, h('b', {}, 'Nur dieses Gerät'), h('span', {}, freieTische ? 'Ohne Konto. Alles liegt verschlüsselt hier. Anrufe gehen per Link.' : 'Ohne Konto. Alles liegt verschlüsselt hier. Anrufe gehen so nicht.')),
       h('button', { onclick: login }, h('b', {}, 'Mit Konto'), h('span', {}, 'Auf allen deinen Geräten, Ende-zu-Ende verschlüsselt. Mit Anrufen.'))));
     const back = () => (o.server ? link('Zurück', choice) : null);

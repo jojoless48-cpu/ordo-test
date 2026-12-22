@@ -5,25 +5,36 @@ import { newId, type Entity } from '../core/model.js';
 import type { Assistant } from '../core/ports.js';
 import { BROWSER_MODELLE, browserAbbrechen, browserEntfernen, browserLaden, browserStand, imBrowserDabei, IM_BROWSER, pruefeAdresse, STANDARD_ADRESSE } from '../../../ai/index.js';
 import type { App } from './app.js';
+import { ELEMENTE, wert, type Element, type Was } from '../core/aussehen.js';
 import { confirmBox, dialog, h } from './dom.js';
 import { passwordField, passwordWords } from './password.js';
+import { verbindungen } from './verbinden.js';
 
 export class SettingsView {
+  /** gesetzt in main.ts */ einrichten: () => void = () => {};
   el: HTMLElement; constructor(private app: App, private ai: Assistant, private leave: () => Promise<void>) { this.el = h('div', { class: 'einstellungen' }); }
   render(): void {
     const { app } = this, st = app.settings(), name = h('input', { type: 'text', value: st.name, maxlength: 80, autocomplete: 'off', onchange: () => app.set({ name: name.value.trim() }) });
-    const dark = h('div', { class: 'umschalten', role: 'group', 'aria-label': 'Dunkel' }, ...([['auto', 'Automatisch'], ['aus', 'Hell'], ['an', 'Dunkel']] as const).map(([v, l]) => h('button', { 'aria-pressed': String(st.dark === v), onclick: () => { app.set({ dark: v }); dark.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === l))); } }, l)));
     const log = app.store.all('log').sort((a, b) => b.created - a.created).slice(0, 100), fmt = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
     const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => { const f = file.files?.[0]; file.value = ''; if (f) await this.restore(f); } }), mode = app.account ? `Mit Konto: ${app.account.email}` : 'Nur dieses Gerät';
     this.el.replaceChildren(h('h2', {}, 'Einstellungen'), h('p', { class: 'modus' }, mode),
-      h('section', {}, h('label', { class: 'feld' }, h('span', {}, 'Name'), name), h('div', { class: 'feld' }, h('span', {}, 'Aussehen'), dark)),
+      h('section', {}, h('label', { class: 'feld' }, h('span', {}, 'Name'), name), ),
+      this.look(),
+      h('section', {}, h('h3', {}, 'Verbindungen'), verbindungen(app)),
       this.aiPart(),
-      h('section', {}, h('h3', {}, 'Sicherheit'), h('div', { class: 'reihe' }, h('button', { class: 'btn', onclick: () => void app.lock() }, 'Jetzt sperren'), h('button', { class: 'btn', onclick: () => this.password() }, 'Passwort ändern'), h('button', { class: 'btn', onclick: () => void this.backup() }, 'Sicherung speichern'), h('button', { class: 'btn', onclick: () => file.click() }, 'Sicherung einspielen')), file, h('p', { class: 'klein' }, 'Nach 15 Minuten ohne Eingabe sperrt sich ORDO von selbst.')),
+      h('section', {}, h('h3', {}, 'Sicherheit'), h('div', { class: 'reihe' }, h('button', { class: 'btn', onclick: () => void app.lock() }, 'Jetzt sperren'), h('button', { class: 'btn', onclick: () => this.password() }, 'Passwort ändern'), h('button', { class: 'btn', onclick: () => void this.backup() }, 'Sicherung speichern'), h('button', { class: 'btn', onclick: () => file.click() }, 'Sicherung einspielen'), h('button', { class: 'btn', onclick: () => this.einrichten() }, 'Einrichtung öffnen')), file, h('p', { class: 'klein' }, 'Nach 15 Minuten ohne Eingabe sperrt sich ORDO von selbst.')),
       h('details', { class: 'protokoll' }, h('summary', {}, 'Was nach außen ging'), log.length ? h('ul', {}, ...log.map((l) => h('li', {}, h('span', {}, fmt.format(l.created)), h('b', {}, l.what), h('span', {}, `${l.ok ? 'Freigegeben' : 'Nicht freigegeben'}, ${l.to}`)))) : h('p', { class: 'klein' }, 'Bisher nichts.')),
+      this.fassung(),
       h('section', {}, h('button', { class: 'btn leise', onclick: () => void this.leave() }, app.account ? 'Abmelden' : 'Tresor löschen')));
   }
-  private aiPart(): HTMLElement {
-    const { app } = this, a = () => app.settings().ai, put = (p: Partial<{ on: boolean; url: string; model: string }>) => app.set({ ai: { ...a(), ...p } });
+  private fassung(): HTMLElement | string { const p = window.ordoProgramm; if (!p?.fassung) return ''; const t = h('p', { class: 'klein' }), k = h('button', { class: 'btn', hidden: true, onclick: () => p.neustart?.() }); void p.fassung().then((f) => { if (!f) return; t.textContent = f.neu ? (f.fertig ? `Fassung ${f.neu} ist geladen und wird beim Schließen eingesetzt.` : `Fassung ${f.neu} ist da.`) : `Fassung ${f.version}. ORDO sieht beim Öffnen selbst bei GitHub nach neuen Fassungen. Von dir wird dabei nichts mitgeschickt.`; k.hidden = !f.neu; k.textContent = f.fertig ? 'Jetzt neu starten' : 'Herunterladen'; }); return h('section', {}, h('h3', {}, 'Programm'), t, k); }
+  /** Aus der einen Liste gebaut: was die KI ändern kann, geht hier auch von Hand */
+  look(nur?: Was[]): HTMLElement {
+    const { app } = this, jetzt = () => app.settings().aussehen;
+    const f = h('div', { class: 'felder' }, ...(Object.entries(ELEMENTE) as [Was, Element][]).filter(([w]) => (!nur || nur.includes(w)) && (w !== 'groesse' || 'ordoProgramm' in window)).map(([w, e]) => { if (nur) { const g = h('div', { class: 'pillen', role: 'group', 'aria-label': e.name }, ...Object.entries(e.werte).map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(wert(jetzt(), w) === v), onclick: (x: Event) => { app.set({ aussehen: { ...jetzt(), [w]: v } }); for (const b of g.children) b.setAttribute('aria-pressed', String(b === x.currentTarget)); } }, l))); return h('div', { class: 'pillenreihe' }, h('span', {}, e.name), g); } const s: HTMLSelectElement = h('select', { 'aria-label': e.name, onchange: () => app.set({ aussehen: { ...jetzt(), [w]: s.value } }) }, ...Object.entries(e.werte).map(([v, l]) => h('option', { value: v }, l))); s.value = wert(jetzt(), w); return h('label', { class: 'feld' }, h('span', {}, e.name), s); }), nur ? null : h('button', { class: 'btn', onclick: () => { app.set({ aussehen: {} }); this.render(); } }, 'Alles zurücksetzen')); return nur ? f : h('details', { class: 'aussehen' }, h('summary', {}, 'Aussehen'), f);
+  }
+  aiPart(gefuehrt = false): HTMLElement {
+    const { app } = this, a = () => app.settings().ai; if (gefuehrt && !a().on) app.set({ ai: { ...a(), on: true, ...(imBrowserDabei() && !a().model ? { url: IM_BROWSER } : {}) } }); const put = (p: Partial<{ on: boolean; url: string; model: string }>) => app.set({ ai: { ...a(), ...p } });
     const dabei = imBrowserDabei(), state = h('p', { class: 'klein', role: 'status' });
     if (dabei && !a().on && !a().model) put({ url: IM_BROWSER });
     const inBrowser = () => dabei && a().url === IM_BROWSER;
@@ -32,7 +43,7 @@ export class SettingsView {
     const karten = h('div', { class: 'modelle' }); let laedt = '';
     const male = async (frisch = false) => {
       const b = await browserStand(frisch); if (!inBrowser()) return;
-      if (!b.geht) { karten.replaceChildren(h('p', { class: 'klein' }, 'Dieser Browser kann kein Modell ausführen. Es geht am Computer mit einem aktuellen Chrome, Edge oder Safari. Klare Sätze versteht ORDO auch ohne.')); return; }
+      if (!b.geht) { karten.replaceChildren(h('p', { class: 'klein' }, 'ordoProgramm' in window ? 'Die Grafik dieses Rechners reicht für ein Sprachmodell nicht aus. Klare Sätze versteht ORDO auch ohne.' : 'Dieser Browser kann kein Modell ausführen. Es geht am Computer mit einem aktuellen Chrome, Edge oder Safari. Klare Sätze versteht ORDO auch ohne.')); return; }
       karten.replaceChildren(...BROWSER_MODELLE.map((m) => { const da = b.da.includes(m.id), an = da && a().model === m.id;
         const bar = h('progress', { max: 1, value: 0, hidden: laedt !== m.id, 'aria-label': 'Fortschritt' });
         return h('div', { class: 'modell' + (an ? ' an' : '') }, h('div', {}, h('b', {}, m.name), h('span', {}, da ? (an ? 'wird benutzt' : 'geladen') : m.gb)), h('p', { class: 'klein' }, m.wofuer), bar, h('div', { class: 'reihe' },
@@ -53,11 +64,11 @@ export class SettingsView {
     const check = async () => { state.textContent = 'Prüfe …'; const names = await this.ai.models().catch((): string[] => []); if (inBrowser()) return; const first = names[0]; if (first && !names.includes(a().model)) put({ model: first }); fill(names); state.textContent = names.length ? (await this.ai.status()).text : 'Auf diesem Rechner antwortet kein Modell. Unten steht, wie du eines einrichtest.'; };
     const lokal = h('div', { class: 'felder' }, h('label', { class: 'feld' }, h('span', {}, 'Adresse'), url), h('label', { class: 'feld' }, h('span', {}, 'Modell'), pick), h('div', { class: 'reihe' }, h('button', { class: 'btn', onclick: () => void check() }, 'Prüfen')),
       h('details', {}, h('summary', {}, 'Ollama einrichten'), h('ol', {}, h('li', {}, 'Lade Ollama von ollama.com und installiere es.'), h('li', {}, 'Öffne das Terminal und gib ein: ', h('code', {}, 'ollama pull qwen3.5:4b')), ...(location.hostname === '127.0.0.1' || location.hostname === 'localhost' ? [] : [h('li', {}, 'Erlaube Ollama diese Seite. Mac: ', h('code', {}, `launchctl setenv OLLAMA_ORIGINS "${location.origin}"`), ' und Ollama neu starten. Windows: Umgebungsvariable OLLAMA_ORIGINS mit diesem Wert anlegen.')]), h('li', {}, 'Komm zurück und drücke „Prüfen“.')), h('p', { class: 'klein' }, 'Der Download ist etwa 3,5 GB groß; der Rechner sollte 8 GB Arbeitsspeicher haben. In Safari geht dieser Weg nur, wenn ORDO selbst auf dem Rechner läuft.')));
-    const wo = h('div', { class: 'umschalten', role: 'group', 'aria-label': 'Wo das Modell läuft' }, ...([[true, 'Im Browser'], [false, 'Mit Ollama']] as const).map(([b, l]) => h('button', { 'aria-pressed': String(inBrowser() === b), onclick: () => { if (inBrowser() === b) return; put({ url: b ? IM_BROWSER : url.value.trim() || STANDARD_ADRESSE, model: '' }); zeige(); } }, l)));
+    const wo = h('div', { class: 'umschalten', role: 'group', 'aria-label': 'Wo das Modell läuft' }, ...([[true, 'ordoProgramm' in window ? 'In ORDO' : 'Im Browser'], [false, 'Mit Ollama']] as const).map(([b, l]) => h('button', { 'aria-pressed': String(inBrowser() === b), onclick: () => { if (inBrowser() === b) return; put({ url: b ? IM_BROWSER : url.value.trim() || STANDARD_ADRESSE, model: '' }); zeige(); } }, l)));
     const zeige = () => { const b = inBrowser(); state.textContent = ''; karten.hidden = !b; lokal.hidden = b; wo.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', String((i === 0) === b))); if (b) void male(); else { fill([]); void check(); } };
-    const more = h('div', { class: 'felder', hidden: !a().on }, dabei ? wo : null, karten, lokal, state, h('p', { class: 'klein' }, 'Ein Modell irrt sich manchmal. Vor größeren Änderungen fragt ORDO deshalb nach.'));
+    const more = h('div', { class: 'felder', hidden: !a().on }, dabei && !gefuehrt ? wo : null, karten, lokal, state, h('p', { class: 'klein' }, 'Ein Modell irrt sich manchmal. Vor größeren Änderungen fragt ORDO deshalb nach.'));
     if (a().on) zeige();
-    return h('section', {}, h('h3', {}, 'KI auf diesem Gerät'), h('label', { class: 'schalter' }, h('input', { type: 'checkbox', role: 'switch', checked: a().on, onchange: (e: Event) => { const on = (e.target as HTMLInputElement).checked; put({ on }); more.hidden = !on; if (on) zeige(); } }), h('i', {}), 'Sprachmodell benutzen'), h('p', { class: 'klein' }, 'Kostenlos. Ohne Modell versteht ORDO klare Sätze, mit Modell auch freie. Deine Daten bleiben auf diesem Gerät.'), more);
+    return h('section', {}, gefuehrt ? null : h('h3', {}, 'KI auf diesem Gerät'), gefuehrt ? null : h('label', { class: 'schalter' }, h('input', { type: 'checkbox', role: 'switch', checked: a().on, onchange: (e: Event) => { const on = (e.target as HTMLInputElement).checked; put({ on }); more.hidden = !on; if (on) zeige(); } }), h('i', {}), 'Sprachmodell benutzen'), gefuehrt ? null : h('p', { class: 'klein' }, 'Kostenlos. Ohne Modell versteht ORDO klare Sätze, mit Modell auch freie. Deine Daten bleiben auf diesem Gerät.'), more);
   }
   private password(): void {
     const { app } = this, old = passwordField('Bisheriges Passwort', 'current-password'), fresh = passwordField('Neues Passwort', 'new-password'), again = passwordField('Neues Passwort wiederholen', 'new-password'), err = h('p', { class: 'fehler', role: 'alert' }), go = h('button', { class: 'btn stark' }, 'Ändern');

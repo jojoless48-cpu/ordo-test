@@ -5,14 +5,16 @@ import { mountCall } from './call/index.js';
 import { dayOf } from './core/calendar.js';
 import type { Day, Settings } from './core/model.js';
 import type { Ui } from './core/ports.js';
+import { POST_DA, Post } from './core/post.js';
 import { Store } from './core/store.js';
 import { CURSOR, Sync, type SyncState } from './core/sync.js';
 import { openIdb, ownTab, type Db } from './core/vault.js';
 import type { App, View } from './ui/app.js';
 import { CalendarView } from './ui/calendar-view.js';
 import { ContactsView } from './ui/contacts.js';
-import { confirmBox, dialog, h, icon, typing } from './ui/dom.js';
+import { calm, confirmBox, dialog, h, icon, typing } from './ui/dom.js';
 import { busyTab, entry, type Opened } from './ui/entry.js';
+import { einrichten } from './ui/einrichten.js';
 import { eventSheet } from './ui/event-sheet.js';
 import { makeGate } from './ui/gate.js';
 import { Line } from './ui/line.js';
@@ -23,18 +25,22 @@ import { Surface } from './ui/surface.js';
 import { Thread } from './ui/thread.js';
 import { freieTische } from './core/ort.js';
 import { pruefe } from './core/pruefe.js';
+import { ELEMENTE, pruefeAussehen, wert, type Aussehen, type Was } from './core/aussehen.js';
 
-const IDLE = 15 * 60_000, DARK = 'ordo-dunkel';
+const IDLE = 15 * 60_000, LOOK = 'ordo-aussehen';
 const base = new URL('.', location.href).href.replace(/\/$/, '');
 const host = document.getElementById('ordo')!;
 
-function theme(d: Settings['dark']): void {
-  try { localStorage.setItem(DARK, d); } catch { /* nur Bequemlichkeit */ }
-  const dark = d === 'an' || (d === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.dark = dark ? '1' : '0';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--grund').trim());
+/** Aussehen anwenden. Für den Start liegt eine Kopie ohne Inhalte in localStorage, damit nichts umspringt. */
+let gezeigt = '';
+function look(a: Aussehen | undefined, weich = false): void {
+  const all = Object.fromEntries((Object.keys(ELEMENTE) as Was[]).map((w) => [w, wert(a, w)])) as Record<Was, string>, hell = all.helligkeit, dark = hell === 'dunkel' || (hell === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches), neu = JSON.stringify([all, dark]); if (neu === gezeigt) return;
+  try { localStorage.setItem(LOOK, JSON.stringify(a ?? {})); } catch { /* nur Bequemlichkeit */ }
+  const tu = () => { const r = document.documentElement; for (const w of Object.keys(all) as Was[]) r.dataset[w] = all[w]; r.dataset.dark = dark ? '1' : '0'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(r).getPropertyValue('--grund').trim()); (window as Window & { ordoProgramm?: { groesse(f: number): void } }).ordoProgramm?.groesse({ klein: 0.88, normal: 1, gross: 1.15, sehr_gross: 1.32 }[all.groesse] ?? 1); };
+  const erst = !gezeigt; gezeigt = neu; const d = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void>; finished: Promise<void> } }; if (weich && !erst && d.startViewTransition && all.bewegung === 'voll' && !calm()) { const t = d.startViewTransition(tu); t.ready.catch(() => {}); t.finished.catch(() => {}); } else tu();
 }
-const early = () => { try { return (localStorage.getItem(DARK) as Settings['dark'] | null) ?? 'auto'; } catch { return 'auto' as const; } };
-theme(early()); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => theme(early()));
+const early = (): Aussehen => { try { return pruefeAussehen(JSON.parse(localStorage.getItem(LOOK) ?? '{}')); } catch { return {}; } };
+look(early()); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => look(early(), true));
 
 const hasServer = async () => { try { const r = await fetch(base + '/api/health', { signal: AbortSignal.timeout(2500), cache: 'no-store' }); return r.ok && ((await r.json()) as { ok?: boolean }).ok === true; } catch { return false; } };
 
@@ -68,12 +74,15 @@ function start(o: Opened, hooks: { trust: () => void }): void {
       if (e.k === 'event') { ui.show({ view: 'kalender', day: e.day < app.today() && e.repeat ? app.today() : e.day }); return; } if (e.k === 'contact') { ui.show({ view: 'kontakte', id }); return; }
       shell.go('flaeche', false); surface.focus(id);
     },
+    schreibe: (an, b, t) => { shell.go('kontakte', false); contacts.schreibe(an, b, t); },
+    kontakte: (w) => { shell.go('kontakte', false); contacts.tu(w); },
     startCall: (id) => { surface.commit(); void call.start(id); },
   };
+  const post = new Post(store);
   const app: App = {
-    store, ui, gate, vault, account: null, now: () => new Date(), today: () => dayOf(new Date()),
+    store, post, ui, gate, vault, account: null, now: () => new Date(), today: () => dayOf(new Date()),
     settings: () => store.get('settings', 'settings') ?? defaults,
-    set: (p) => { store.quiet({ ...app.settings(), ...p }); if (p.dark) theme(p.dark); },
+    set: (p) => { store.quiet({ ...app.settings(), ...p }); if (p.aussehen) look(p.aussehen, true); },
     openEvent: (e, day) => { surface.commit(); eventSheet(app, e, day); }, newEvent: ({ day, ...p }) => { surface.commit(); eventSheet(app, null, day, p); },
     undo: () => { surface.commit(); undoing = store.undo() ?? ''; if (!undoing) shell.toast('Nichts mehr rückgängig zu machen.'); }, redo: () => { store.redo(); },
     lock,
@@ -94,7 +103,7 @@ function start(o: Opened, hooks: { trust: () => void }): void {
     });
     app.account = { client: c, sync, email }; setTimeout(() => void sync.now(), password ? 700 : 0); addEventListener('online', () => void sync.now());
   } else store.onChange((cs) => void vault.write(cs.map((c) => [c.id, c.after && { e: c.after }] as const)));
-  if (!store.get('settings', 'settings')) store.quiet(defaults); theme(app.settings().dark);
+  if (!store.get('settings', 'settings')) store.quiet(defaults); look(app.settings().aussehen);
 
   /* ---------- Oberfläche ---------- */
   const surface = new Surface(shell.stage, app), thread = new Thread(shell.stage, app); surface.thread = thread;
@@ -108,22 +117,26 @@ function start(o: Opened, hooks: { trust: () => void }): void {
 
   let want: Parameters<Ui['show']>[0] | null = null;
   function arrive(v: View): void { surface.commit(); if (v === 'kalender') calendar.show(want?.view === 'kalender' ? want.day : undefined); if (v === 'kontakte') contacts.show(want?.view === 'kontakte' ? want.id : undefined); if (v === 'einstellungen') settings.render(); want = null; }
-  let queued = false;
+  let queued = false; const lagen: Record<string, string> = { kontakte: app.settings().aussehen?.kontakte ?? 'rand', kalender: app.settings().aussehen?.kalender ?? 'rand' };
+  shell.onLage = (id, wo) => { if (lagen[id] === wo || (lagen[id] === 'weg' && wo === 'rand')) return; lagen[id] = wo; app.set({ aussehen: { ...app.settings().aussehen, [id]: wo } }); };
   store.onChange((cs) => {
-    if (cs.some((c) => { const k = (c.after ?? c.before)?.k; return k === 'event' || k === 'task' || k === 'contact'; }) && !queued) { queued = true; queueMicrotask(() => { queued = false; thread.refresh(); if (shell.view === 'kalender') calendar.render(); if (shell.view === 'kontakte') contacts.render(); }); }
-    const s = cs.find((c) => c.id === 'settings')?.after; if (s?.k === 'settings') theme(s.dark);
+    if (cs.some((c) => { const k = (c.after ?? c.before)?.k; return k === 'event' || k === 'task' || k === 'contact' || k === 'brief' || k === 'konto'; }) && !queued) { queued = true; queueMicrotask(() => { queued = false; thread.refresh(); if (shell.isOpen('kalender')) calendar.render(); if (shell.isOpen('kontakte')) contacts.render(); warten(); }); }
+    const s = cs.find((c) => c.id === 'settings')?.after; if (s?.k === 'settings') { look(s.aussehen, true); for (const t of ['kontakte', 'kalender'] as const) { const w = s.aussehen?.[t]; if (w && w !== lagen[t]) { lagen[t] = w; shell.setze(t, w); } } }
   });
   if (o.broken) shell.toast(`${o.broken} ${o.broken === 1 ? 'Eintrag war' : 'Einträge waren'} beschädigt und ${o.broken === 1 ? 'lässt' : 'lassen'} sich nicht öffnen.`);
-  surface.el.focus({ preventScroll: true });
+  const warten = () => shell.setzeZahl('kontakte', post.menschen().leute.filter((m) => m.neu).length); warten(); post.start(); addEventListener('focus', () => { if (Date.now() - geholt > 60_000) { geholt = Date.now(); void post.hole(); } }); let geholt = Date.now();
+  settings.einrichten = () => einrichten(app, settings, () => contacts.datei());
+  window.ordoProgramm?.beiFassung?.((f) => shell.toast(f.fertig ? `Fassung ${f.neu} ist geladen. Sie wird beim Schließen eingesetzt.` : `Es gibt eine neue Fassung (${f.neu}).`, { label: f.fertig ? 'Jetzt neu starten' : 'Laden', run: () => { surface.commit(); void vault.flush().then(() => window.ordoProgramm?.neustart?.()); } }));
+  shell.restore(); surface.el.focus({ preventScroll: true }); if (POST_DA() && !app.settings().eingerichtet) settings.einrichten();
 
   /* ---------- Zeit: einmal je Minute, sonst Ruhe ---------- */
   let today: Day = app.today(); shell.setDay(String(+today.slice(8)));
-  const tick = () => { const d = app.today(); if (d !== today) { today = d; shell.setDay(String(+d.slice(8))); surface.newDay(); if (shell.view === 'kalender') calendar.render(); } thread.refresh(); if (shell.view === 'kalender') calendar.tick(); setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50); };
+  const tick = () => { const d = app.today(); if (d !== today) { today = d; shell.setDay(String(+d.slice(8))); surface.newDay(); if (shell.isOpen('kalender')) calendar.render(); } thread.refresh(); if (shell.isOpen('kalender')) calendar.tick(); setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50); };
   setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
 
   /* ---------- Plus ---------- */
   function plusMenu(): HTMLElement {
-    const items: [string, string, () => void][] = [['Notiz', 'N', () => { shell.go('flaeche', false); surface.add('note'); }], ['Liste', 'L', () => { shell.go('flaeche', false); surface.add('list'); }], ['Termin', 'T', () => app.newEvent({ day: app.today() })], ...(o.client || freieTische ? [['Anruf', 'A', () => ui.startCall()] as [string, string, () => void]] : []), ['Kontakt', '', () => { shell.go('kontakte', false); contacts.add(); }]];
+    const items: [string, string, () => void][] = [['Notiz', 'N', () => { shell.go('flaeche', false); surface.add('note'); }], ['Liste', 'L', () => { shell.go('flaeche', false); surface.add('list'); }], ['Termin', 'T', () => app.newEvent({ day: app.today() })], ...(o.client || freieTische ? [['Anruf', 'A', () => ui.startCall()] as [string, string, () => void]] : []), ['Kontakt', '', () => { shell.go('kontakte', false); contacts.add(); }], ['Karten einlesen', '', () => { shell.go('kontakte', false); contacts.einlesen([]); }]];
     const menu = h('div', { class: 'menue', role: 'menu', hidden: true }, ...items.map(([l, k, f]) => h('button', { role: 'menuitem', onclick: () => { shut(); f(); } }, l, k ? h('kbd', { 'aria-hidden': 'true' }, k) : null))), b = h('button', { class: 'plus', 'aria-label': 'Neu', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => (menu.hidden ? openIt() : shut()) }, icon('plus', 22)), box = h('div', { class: 'neu-knopf' }, b, menu);
     const shut = () => { menu.hidden = true; b.setAttribute('aria-expanded', 'false'); }, openIt = () => { menu.hidden = false; b.setAttribute('aria-expanded', 'true'); menu.querySelector('button')!.focus(); };
     box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget as Node)) shut(); });
@@ -147,8 +160,9 @@ function start(o: Opened, hooks: { trust: () => void }): void {
   for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(t, alive, { passive: true, capture: true });
   const idle = () => { if (document.documentElement.dataset.anruf) last = Date.now(); if (Date.now() - last >= IDLE) void lock(); else setTimeout(idle, Math.min(30_000, IDLE - (Date.now() - last) + 100)); }; setTimeout(idle, 30_000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { surface.commit(); void vault.flush(); } else if (Date.now() - last >= IDLE && !document.documentElement.dataset.anruf) void lock(); });
+  addEventListener('ordo-ende', () => { surface.commit(); void vault.flush(); }); // Programm wird geschlossen
   addEventListener('beforeunload', (e) => { surface.commit(); if (vault.unsaved) e.preventDefault(); });
-  async function shutDown(): Promise<void> { surface.commit(); call.destroy(); app.account?.sync.stop(); await vault.close(); store.clear(); }
+  async function shutDown(): Promise<void> { surface.commit(); post.stop(); call.destroy(); app.account?.sync.stop(); await vault.close(); store.clear(); }
   /** Neu laden leert den Arbeitsspeicher: danach gibt es hier keinen Schlüssel und keinen Klartext mehr */
   async function lock(): Promise<void> { host.classList.add('zu'); const c = o.client; await shutDown(); if (c?.token) await Promise.race([c.logout().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]); location.reload(); }
   leaveTab = async () => { const c = o.client; await shutDown(); if (c?.token) await Promise.race([c.logout().catch(() => {}), new Promise((r) => setTimeout(r, 800))]); };

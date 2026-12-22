@@ -12,6 +12,10 @@ export interface Ui {
   show(target: { view: 'flaeche' } | { view: 'kalender'; day?: Day } | { view: 'kontakte'; id?: Id } | { view: 'einstellungen' }): void;
   focus(id: Id): void; // Objekt auf der Fläche ins Bild holen
   startCall(contact?: Id): void;
+  /** Brief vorbereiten; gesendet wird erst durch den Menschen und die Schleuse */
+  schreibe?(an: string, betreff: string, text: string): void;
+  /** Kontakte ordnen, einlesen oder zum Weitergeben vorbereiten; hinaus geht erst nach der Schleuse */
+  kontakte?(w: { tu: 'ordnen' | 'einlesen' | 'weitergeben'; nach?: 'name' | 'treffen' | 'firma' | 'datum'; wer?: string; ziel?: 'excel' | 'supermailer' | 'iphone' | 'datei' }): void;
 }
 
 /** ai/index.ts → erzeugt von createAssistant() */

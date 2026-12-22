@@ -144,13 +144,13 @@ body { font: 400 15px/1.45 var(--schrift); color: var(--tinte); -webkit-font-smo
   .zustand { position: absolute; right: 20px; top: 10px; z-index: 31; min-height: 40px; color: var(--tinte-2) !important; font-size: 14px !important; }
 
   /* ---------- Ebenen: kommen immer vom selben Rand ---------- */
-  .schleier { position: absolute; inset: 0; z-index: 10; background: var(--grund) !important; opacity: 0; visibility: hidden; transition: opacity var(--lang) var(--sanft), visibility 0s var(--lang); }
-  &:not([data-ort=flaeche])[data-ort] .schleier { opacity: .62; visibility: visible; transition-delay: 0s; }
+  .schleier { position: absolute; inset: 0; z-index: 10; background: var(--grund) !important; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity var(--lang) var(--sanft), visibility 0s var(--lang); }
+  &:not([data-ort=flaeche])[data-ort] .schleier { pointer-events: auto; opacity: .62; visibility: visible; transition-delay: 0s; }
   .ebene { position: absolute; z-index: 20; top: 72px; bottom: 0; transition: transform var(--lang) var(--sanft); }
   .ebene-inhalt { height: 100%; background: var(--blatt); box-shadow: var(--schatten); overflow: hidden; visibility: hidden; transition: visibility 0s var(--lang); outline: 0; } .ebene.offen .ebene-inhalt { visibility: visible; transition-delay: 0s; box-shadow: var(--schatten-hoch); }
   .ebene.kalender { right: 0; width: calc(100vw - var(--rand) - 24px); transform: translateX(100%); } .ebene.kalender .ebene-inhalt { border-radius: var(--r-l) 0 0 0; }
-  .ebene.kontakte { left: 0; width: min(820px, calc(100vw - var(--rand) - 24px)); transform: translateX(-100%); } .ebene.kontakte .ebene-inhalt { border-radius: 0 var(--r-l) 0 0; }
-  .ebene.einstellungen { left: 0; top: 0; bottom: auto; max-height: 100%; width: min(420px, 100vw); transform: translateY(-102%); z-index: 25; display: grid; } .ebene.einstellungen .ebene-inhalt { overflow: auto; border-radius: 0 0 var(--r-l) 0; }
+  .ebene.kontakte { left: 0; width: min(940px, calc(100vw - var(--rand) - 24px)); transform: translateX(-100%); } .ebene.kontakte .ebene-inhalt { border-radius: 0 var(--r-l) 0 0; }
+  .ebene.einstellungen { left: 0; top: 0; bottom: auto; max-height: 100%; width: min(420px, 100vw); transform: translateY(-102%); z-index: 25; display: flex; flex-direction: column; } .ebene.einstellungen .ebene-inhalt { flex: 0 1 auto; min-height: 0; height: auto; overflow: auto; scrollbar-width: thin; border-radius: 0 0 var(--r-l) 0; }
   .ebene.offen { transform: none; }
   .lasche { position: absolute; top: 88px; width: 44px; min-height: 124px; padding: 16px 0 !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--blatt) !important; box-shadow: var(--schatten); font-weight: 540 !important; font-size: 14px !important; color: var(--tinte-2) !important; transition: transform var(--mittel) var(--sanft); }
   .lasche span { writing-mode: vertical-rl; } .lasche b { font-size: 19px; font-weight: 600; letter-spacing: -.02em; color: var(--tinte); }
@@ -242,6 +242,44 @@ body { font: 400 15px/1.45 var(--schrift); color: var(--tinte); -webkit-font-smo
 :is(.tuer, .dlg, .app) { & .eingabe { position: relative; } & .eingabe label { display: grid; gap: 5px; font-size: 14px; color: var(--tinte-2); } & .eingabe input { color: var(--tinte); font-size: 16px; min-height: 46px; } & .eingabe:has(.zeigen) input { padding-right: 96px; } & .zeigen { position: absolute; right: 4px; bottom: 3px; min-height: 40px; padding: 0 12px; font-size: 14px; color: var(--tinte-2); } }
 .dlg .eingabe { margin-top: 12px; }
 
+/* ---------- Schmale Seitenteile: am Handy und wenn man sie klein zieht ---------- */
+.app .ebene.schmal {
+    .kal-kopf { flex-wrap: wrap; gap: 4px 8px; padding: 14px 12px 6px 18px; } .kal-kopf h2 { min-width: 0; flex: 1; font-size: 19px; } .blaettern { margin-right: -4px; } .blaettern button { min-width: 44px; height: 44px; } .kal-kopf .umschalten { margin-left: 0; order: 3; } .umschalten button { min-height: 38px; } .kal-kopf .umschalten { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; margin-right: 6px; } .kal-kopf .umschalten button { text-align: center; }
+    .tagstreifen { display: grid; grid-template-columns: repeat(7, 1fr); padding: 6px 10px 8px; } .tagstreifen button { display: grid; justify-items: center; gap: 1px; min-height: 52px; align-content: center; border-radius: 10px; color: var(--tinte-2); font-size: 13px; } .tagstreifen b { font-size: 18px; font-weight: 540; color: var(--tinte); } .tagstreifen .an { background: var(--tinte); color: var(--grund); } .tagstreifen .an b { color: inherit; } .tagstreifen .heute b { text-decoration: underline 2.4px var(--faden); text-underline-offset: 5px; }
+    .termin-block { font-size: 15px !important; } .platz { inset: 0 0 0 11px; }
+    .tag { padding: 0; } .tag .zahl { width: 100%; height: 100%; display: grid; align-content: start; justify-items: center; gap: 7px; padding: 10px 0; text-align: center; border-radius: 0; } .striche { display: flex; gap: 3px; } .striche i { width: 7px; height: 3px; border-radius: 2px; background: var(--tinte-3); } .monat .tagkopf span { padding: 4px 0 8px; text-align: center; }
+    & .ebene-inhalt > .kontakte { grid-template-columns: 100%; } .links { border-right: 0; } .kontakte > .karte { display: none; } .kontakte.offen > .links { display: none; } .kontakte.offen > .karte { display: block; padding: 8px 20px 24px; } .zurueck { display: flex; align-items: center; min-height: 44px; margin-left: -8px !important; color: var(--tinte-2) !important; }
+}
+/* ---------- Seitenteile: anhängen, lösen, ziehen ---------- */
+.app {
+  .buehne { left: var(--links, 0px); right: var(--rechts, 0px); }
+  .oben { left: calc(50% + (var(--links, 0px) - var(--rechts, 0px)) / 2); width: min(560px, calc(100vw - var(--links, 0px) - var(--rechts, 0px) - 240px)); min-width: min(300px, 100vw); }
+  .griff { display: none; }
+  .ziehkante { display: none; position: absolute; z-index: 3; touch-action: none; }
+  .andocken { position: absolute; z-index: 40; top: 0; bottom: 0; width: 340px; background: color-mix(in srgb, var(--tinte) 7%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tinte) 30%, transparent); pointer-events: none; } .andocken[data-seite=links] { left: 0; } .andocken[data-seite=rechts] { right: 0; }
+  @media (min-width: 760px) {
+    .ebene:is(.kontakte, .kalender) { --griff: 38px; }
+    .ebene:is(.kontakte, .kalender) .ebene-inhalt { padding-top: var(--griff); }
+    .griff { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: var(--griff); display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 0 8px; cursor: grab; touch-action: none; visibility: hidden; } .offen > .griff { visibility: visible; } .zieht > .griff { cursor: grabbing; }
+    .griff i { position: absolute; left: 50%; top: 9px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--linie); } .griff:hover i { background: var(--tinte-3); }
+    .griff button { min-height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; font-weight: 520; color: var(--tinte-2); display: grid; place-items: center; } .griff button:hover { background: var(--grund); color: var(--tinte); } .griff .griff-zu { width: 30px; padding: 0; }
+    .ebene[data-seite=links] { left: 0; right: auto; } .ebene[data-seite=rechts] { right: 0; left: auto; }
+    .ebene[data-seite=links]:not(.offen) { transform: translateX(-100%); } .ebene[data-seite=rechts]:not(.offen) { transform: translateX(100%); }
+    .ebene[data-seite=links] .ebene-inhalt { border-radius: 0 var(--r-l) 0 0; } .ebene[data-seite=rechts] .ebene-inhalt { border-radius: var(--r-l) 0 0 0; }
+    .ebene[data-seite=links] .lasche { left: 100%; right: auto; border-radius: 0 var(--r-m) var(--r-m) 0; transform: translateX(-6px); } .ebene[data-seite=rechts] .lasche { right: 100%; left: auto; border-radius: var(--r-m) 0 0 var(--r-m); transform: translateX(6px); } .ebene[data-seite=links] .lasche span { rotate: 180deg; } .ebene[data-seite=rechts] .lasche span { rotate: none; }
+    .ebene[data-seite=links].kalender:not(.offen) .lasche { margin-top: 140px; } .ebene[data-seite=rechts].kontakte:not(.offen) .lasche { margin-top: 145px; }
+    .ebene.offen:is([data-art=fest], [data-art=frei]) .lasche { display: none; }
+    .ebene[data-art=fest] { top: 0; transition: transform var(--mittel) var(--sanft); } .ebene[data-art=fest] .ebene-inhalt { border-radius: 0; box-shadow: 0 0 0 1px var(--linie); } .ebene[data-art=fest]:not(.offen) { top: 72px; }
+    .ebene.offen[data-art=frei] { z-index: 28; bottom: auto; right: auto; transition: none; } .ebene.offen[data-art=frei] .ebene-inhalt { border-radius: var(--r-m); box-shadow: var(--schatten-hoch); }
+    .ebene.zieht, .misst .ebene { transition: none; } .misst { cursor: ew-resize; user-select: none; }
+    .offen > .ziehkante[data-z=innen] { display: block; top: 0; bottom: 0; width: 10px; cursor: ew-resize; } .ebene[data-seite=links] > [data-z=innen] { right: -5px; } .ebene[data-seite=rechts] > [data-z=innen] { left: -5px; } .ebene[data-art=frei] > [data-z=innen] { display: none; }
+    .ziehkante[data-z=innen]::after { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: var(--tinte); opacity: 0; transition: opacity var(--kurz); } .ziehkante[data-z=innen]:is(:hover, :focus-visible)::after { opacity: .5; }
+    .offen[data-art=frei] > .ziehkante:not([data-z=innen]) { display: block; }
+    [data-z=o], [data-z=u] { left: 12px; right: 12px; height: 8px; cursor: ns-resize; } [data-z=o] { top: -4px; } [data-z=u] { bottom: -4px; } [data-z=l], [data-z=r] { top: 12px; bottom: 12px; width: 8px; cursor: ew-resize; } [data-z=l] { left: -4px; } [data-z=r] { right: -4px; }
+    [data-z=ol], [data-z=or], [data-z=ul], [data-z=ur] { width: 18px; height: 18px; } [data-z=ol] { left: -5px; top: -5px; cursor: nwse-resize; } [data-z=ur] { right: -5px; bottom: -5px; cursor: nwse-resize; } [data-z=or] { right: -5px; top: -5px; cursor: nesw-resize; } [data-z=ul] { left: -5px; bottom: -5px; cursor: nesw-resize; }
+  }
+}
+
 /* ---------- Handy ---------- */
 @media (max-width: 760px) {
   :root { --leiste: calc(56px + env(safe-area-inset-bottom)); }
@@ -255,11 +293,6 @@ body { font: 400 15px/1.45 var(--schrift); color: var(--tinte); -webkit-font-smo
     &[data-ort=flaeche] .orte, &:not([data-ort]) .orte { border-top-color: transparent; }
     .faden { overflow-x: auto; overflow-y: hidden; pointer-events: auto; scrollbar-width: none; touch-action: pan-x; } .faden::-webkit-scrollbar { display: none; }
     .zustand { top: calc(62px + env(safe-area-inset-top)); right: 12px; }
-    .kal-kopf { flex-wrap: wrap; gap: 4px 8px; padding: 14px 12px 6px 18px; } .kal-kopf h2 { min-width: 0; flex: 1; font-size: 19px; } .blaettern { margin-right: -4px; } .blaettern button { min-width: 44px; height: 44px; } .kal-kopf .umschalten { margin-left: 0; order: 3; } .umschalten button { min-height: 38px; } .kal-kopf .umschalten { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; margin-right: 6px; } .kal-kopf .umschalten button { text-align: center; }
-    .tagstreifen { display: grid; grid-template-columns: repeat(7, 1fr); padding: 6px 10px 8px; } .tagstreifen button { display: grid; justify-items: center; gap: 1px; min-height: 52px; align-content: center; border-radius: 10px; color: var(--tinte-2); font-size: 13px; } .tagstreifen b { font-size: 18px; font-weight: 540; color: var(--tinte); } .tagstreifen .an { background: var(--tinte); color: var(--grund); } .tagstreifen .an b { color: inherit; } .tagstreifen .heute b { text-decoration: underline 2.4px var(--faden); text-underline-offset: 5px; }
-    .termin-block { font-size: 15px !important; } .platz { inset: 0 0 0 11px; }
-    .tag { padding: 0; } .tag .zahl { width: 100%; height: 100%; display: grid; align-content: start; justify-items: center; gap: 7px; padding: 10px 0; text-align: center; border-radius: 0; } .striche { display: flex; gap: 3px; } .striche i { width: 7px; height: 3px; border-radius: 2px; background: var(--tinte-3); } .monat .tagkopf span { padding: 4px 0 8px; text-align: center; }
-    .kontakte .ebene-inhalt > .kontakte { grid-template-columns: 100%; } .links { border-right: 0; } .kontakte > .karte { display: none; } .kontakte.offen > .links { display: none; } .kontakte.offen > .karte { display: block; padding: 8px 20px 24px; } .zurueck { display: flex; align-items: center; min-height: 44px; margin-left: -8px !important; color: var(--tinte-2) !important; }
     .suchen input { font-size: 16px; } .treffen button { min-height: 44px; }
   }
   .feld { grid-template-columns: 92px minmax(0, 1fr); } :is(.app, .dlg) :is(input:not([type=checkbox]), select, textarea) { font-size: 16px; }

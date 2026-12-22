@@ -1,0 +1,39 @@
+/* Bewegung: Papier, Schnur, Tinte. Jede Sache hat ihre eigene kleine Geste, immer als Antwort auf eine Handlung, nie von selbst.
+   Papier legt sich · Haken werden gezogen · Listen fächern auf · Seiten blättern · Fenster rollen sich ab. Nur transform, opacity, clip-path. */
+@keyframes papier-legen { from { opacity: 0; transform: translateY(-16px) rotate(-2.4deg) scale(1.05); } 60% { opacity: 1; } }
+@keyframes strich { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+@keyframes tupfen { 40% { transform: scale(.78); } }
+@keyframes auffaechern { from { opacity: 0; transform: translateY(-8px) rotateX(-28deg); } }
+@keyframes reinruecken { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes wachsen { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes abrollen { from { clip-path: inset(0 0 100% 0 round var(--r-l)); transform: translateY(-10px); } to { clip-path: inset(-40px -40px -40px -40px); transform: none; } }
+@keyframes welle { from { opacity: 0; transform: scale(.94); } }
+@keyframes ablaufen { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes ansetzen { from { transform: scale(.6); opacity: 0; } }
+.app {
+  .neu { animation: papier-legen var(--lang) var(--legen); transform-origin: 50% 0; }
+  .abhaken .sym path { stroke-dasharray: 22; } .abhaken.an .sym path { animation: strich var(--mittel) var(--sanft); } .abhaken:active i { animation: tupfen var(--mittel) var(--sanft); }
+  .menue { perspective: 500px; animation: none; } .menue button { animation: auffaechern var(--mittel) var(--sanft) backwards; transform-origin: 50% 0; } .menue button:nth-child(2) { animation-delay: 28ms; } .menue button:nth-child(3) { animation-delay: 56ms; } .menue button:nth-child(4) { animation-delay: 84ms; } .menue button:nth-child(5) { animation-delay: 112ms; }
+  .plus .sym { transition: transform var(--mittel) var(--legen); } .plus[aria-expanded=true] .sym { transform: rotate(135deg); }
+  .zeile { transition: box-shadow var(--mittel), transform var(--mittel) var(--legen); } .zeile:focus-within { transform: translateY(2px); }
+  .vorschlaege [role=option] { animation: reinruecken var(--mittel) var(--sanft) backwards; } .vorschlaege [role=option]:nth-child(2) { animation-delay: 22ms; } .vorschlaege [role=option]:nth-child(3) { animation-delay: 44ms; } .vorschlaege [role=option]:nth-child(n+4) { animation-delay: 66ms; }
+  .antwort { animation: wachsen var(--mittel) var(--sanft); }
+  .senden { transition: transform var(--mittel) var(--legen); } .senden:active { transform: translateY(-5px); }
+  .lasche { transition: transform var(--mittel) var(--legen), color var(--kurz); } .lasche:active { scale: .97; }
+  .ebene.offen :is(.kal-kopf, .links header) { animation: reinruecken var(--lang) var(--legen); }
+  .ebene.offen[data-art=frei]:not(.zieht) { animation: ansetzen var(--mittel) var(--legen); } .ebene.zieht[data-art=frei] .ebene-inhalt { box-shadow: 0 34px 60px -18px rgb(20 25 31 / .4); } .ebene .ebene-inhalt { transition: visibility 0s var(--lang), box-shadow var(--mittel); }
+  .andocken { animation: wachsen var(--mittel) var(--sanft); }
+  .termin-block { transition: box-shadow var(--kurz), filter var(--kurz); } @media (hover: hover) { .termin-block:hover { filter: brightness(.97); } }
+  .einstellungen.offen section { animation: reinruecken var(--lang) var(--legen) backwards; } .einstellungen.offen section:nth-of-type(2) { animation-delay: 40ms; } .einstellungen.offen section:nth-of-type(n+3) { animation-delay: 80ms; }
+  .schalter i, .schalter i::after { transition: background var(--mittel), transform var(--mittel) var(--legen); } .schalter:active i { scale: .95; }
+  .umschalten button { transition: background var(--mittel), box-shadow var(--mittel), color var(--kurz); } .umschalten button:active { transform: scale(.96); }
+  .meldung.da { overflow: hidden; } .meldung.da::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: .3; transform-origin: 0 50%; animation: ablaufen 6.5s linear forwards; } .meldung:hover::after { animation-play-state: paused; }
+  .papier { transition: transform var(--mittel) var(--legen); } .papier:active { transform: scale(.8); } @media (hover: hover) { .papier:hover { transform: translateY(-3px) rotate(-5deg); } }
+}
+.dlg[open]:not(.geht) { animation: abrollen var(--lang) var(--legen); } .dlg .btn { transition: transform var(--kurz) var(--sanft); } .btn:active { transform: scale(.97); }
+.fristwahl { animation: wachsen var(--mittel) var(--sanft); }
+.tuer .eintritt-faden path { stroke-dasharray: 1400; animation: strich-lang 900ms var(--legen); } @keyframes strich-lang { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
+/* Wechsel von Farbe, Schrift, Hell und Dunkel: die neue Fassung läuft wie Tinte von oben ein */
+::view-transition-old(root) { animation: none; } ::view-transition-new(root) { animation: tinte 520ms cubic-bezier(.2, .7, .2, 1); mix-blend-mode: normal; } @keyframes tinte { from { clip-path: ellipse(0% 0% at 50% 0%); } to { clip-path: ellipse(150% 150% at 50% 0%); } }
+@media (prefers-reduced-motion: reduce) { .app *, .dlg, .dlg *, .fristwahl, .tuer * { animation-duration: 1ms !important; animation-delay: 0s !important; } .meldung.da::after { display: none; } }
+:root[data-bewegung=aus] :is(.app, .dlg, .fristwahl, .tuer) :is(*, *::after) { animation-duration: 1ms !important; animation-delay: 0s !important; } :root[data-bewegung=aus] .meldung.da::after { display: none; }

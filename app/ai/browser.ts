@@ -59,6 +59,6 @@ export function alsQwen(nachrichten: Nachricht[], werkzeuge: Werkzeug[]): { role
 export async function browserFrage(id: string, nachrichten: Nachricht[], werkzeuge: Werkzeug[], signal: AbortSignal | undefined, onText: (roh: string) => void, onWarten?: () => void): Promise<string> {
   const halt = () => { try { w?.postMessage({ n: 0, t: 'halt' }); } catch { /* schon weg */ } }; signal?.addEventListener('abort', halt, { once: true });
   const uhr = setTimeout(halt, 300_000);
-  try { const a = await sende({ t: 'frage', id, nachrichten: alsQwen(nachrichten, werkzeuge), max: 700 }, (m) => { if (m.t === 'text') onText(m.text ?? ''); else if (m.t === 'warte') onWarten?.(); }); return a.text ?? ''; }
+  try { const a = await sende({ t: 'frage', id, nachrichten: alsQwen(nachrichten, werkzeuge), max: 1400 }, (m) => { if (m.t === 'text') onText(m.text ?? ''); else if (m.t === 'warte') onWarten?.(); }); return a.text ?? ''; }
   finally { clearTimeout(uhr); signal?.removeEventListener('abort', halt); }
 }

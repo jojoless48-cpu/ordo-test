@@ -4,7 +4,7 @@ import { newId, type Entity, type Event as Ev, type Id, type List, type Note, ty
 import { bounds, freePlace, hits, type Rect } from '../core/space.js';
 import type { Change, Origin } from '../core/store.js';
 import type { App } from './app.js';
-import { calm, clamp, firstLine, h, icon, typing } from './dom.js';
+import { calm, clamp, firstLine, h, icon, typing, davon } from './dom.js';
 import { press } from './drag.js';
 import type { Thread } from './thread.js';
 
@@ -242,7 +242,7 @@ export class Surface {
     this.bar.style.transform = `translate(${clamp(L + (b.w * z - w) / 2, 8, W - w - 8)}px, ${py}px)`;
   }
   remove(): void {
-    const ids = [...this.sel]; if (!ids.length) return; this.edit && (this.edit = null); const s = this.app.store, n = ids.length, one = s.get(ids[0]!, 'note') ? 'Notiz' : 'Liste';
+    const ids = [...this.sel]; if (!ids.length) return; this.edit && (this.edit = null); ids.forEach((id, i) => { const n = this.nodes.get(id); if (n) davon(n.el, i); }); const s = this.app.store, n = ids.length, one = s.get(ids[0]!, 'note') ? 'Notiz' : 'Liste';
     s.change('Gelöscht', (t) => { for (const id of ids) { for (const x of this.tasks.get(id) ?? []) t.del(x.id); t.del(id); } }); this.select([]); this.el.focus({ preventScroll: true });
     this.app.ui.toast(n > 1 ? `${n} Dinge gelöscht` : `${one} gelöscht`, { label: 'Rückgängig', run: () => this.app.undo() });
   }

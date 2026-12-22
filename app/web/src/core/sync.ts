@@ -14,7 +14,7 @@ export const CURSOR = '~abgleich';
 type Fields = Record<string, unknown>;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** Bleibt auf dem Gerät: Aussehen und KI-Adresse gehören zu diesem Rechner */
-const LOCAL_ONLY = new Set(['settings']);
+const LOCAL_ONLY = new Set(['settings', 'konto', 'brief', 'bild']);
 const LAYOUT = new Set(['x', 'y', 'w', 'h', 'z', 'order', 'paper', 'created', 'doneAt']);
 const NAME: Record<string, string> = { note: 'text', task: 'text', list: 'title', event: 'title', contact: 'name' };
 

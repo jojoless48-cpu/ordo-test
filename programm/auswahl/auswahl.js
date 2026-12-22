@@ -1,0 +1,2 @@
+const m = document.querySelector('main'); for (const q of await window.ordoProgramm.quellen()) { const b = document.createElement('button'), i = document.createElement('img'), t = document.createElement('span'); i.src = q.bild; i.alt = ''; t.textContent = q.ganz ? 'Ganzer Bildschirm' : q.name; b.append(i, t); b.onclick = () => window.ordoProgramm.waehle(q.id); m.append(b); }
+addEventListener('keydown', (e) => { if (e.key === 'Escape') window.ordoProgramm.waehle(''); });

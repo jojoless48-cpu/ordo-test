@@ -1,0 +1,24 @@
+# Erzeugt Fotos von erfundenen Visitenkarten, so schief, schattig und verrauscht wie vom Handy. Aufruf: python3 machen.py <Ordner>
+import sys, os, json, numpy as np, cv2, qrcode, subprocess
+from PIL import Image; import pillow_heif
+Z = sys.argv[1]; os.makedirs(Z, exist_ok=True); rng = np.random.default_rng(7)
+def qr(t, n): qrcode.make(t, border=2).save(f'{Z}/{n}.qr.png'); return f'<img src="{n}.qr.png" style="width:170px">'
+K = {
+ 'a1': ('Carlito', '#fff', '#1b2a3a', '<div style="font-size:30px;color:#0a5fa8;font-weight:700">Nordwerk Fensterbau GmbH</div><div style="margin-top:70px;font-size:40px;font-weight:700">Dr. Jörg Brandt</div><div>Leiter Vertrieb</div><div style="margin-top:50px;font-size:22px">Hafenstraße 12 · 20457 Hamburg<br>Tel. +49 40 123456-78 · Mobil +49 171 2345678<br>joerg.brandt@nordwerk.example.de<br>www.nordwerk-fenster.de</div>'),
+ 'a2': ('Fira Sans', '#14191f', '#f2f2f2', '<div style="font-size:44px;font-weight:600">Lea von der Heide</div><div style="color:#cdb26b">Creative Director</div><div style="margin-top:110px;font-size:23px">Studio Lichtblick<br>M 0151 98765432<br>lea@studio-lichtblick.de</div>'),
+ 'a3': ('Crimson Text', '#f7f3ea', '#222', '<div style="display:flex;justify-content:space-between"><div><div style="font-size:42px;letter-spacing:2px">MARTA KOWALSKI</div><div>Steuerberaterin</div><div style="margin-top:80px;font-size:24px">Kowalski &amp; Partner<br>Lindenallee 4a<br>50968 Köln<br>0221 / 44 55 66 0<br>kanzlei@kowalski-partner.de</div></div>' + qr('https://www.linkedin.com/in/marta-kowalski-steuer', 'a3') + '</div>'),
+ 'b1': ('DM Sans', '#fff', '#111', '<div style="display:flex;justify-content:space-between"><div><div style="font-size:36px;font-weight:700">Tom Becker</div><div>Head of Sales</div><div style="margin-top:60px;font-size:24px">Solaris Energy AG</div></div>' + qr('BEGIN:VCARD\nVERSION:3.0\nN:Becker;Tom;;;\nFN:Tom Becker\nORG:Solaris Energy AG\nTITLE:Head of Sales\nTEL;TYPE=WORK:+49 89 5550123\nTEL;TYPE=CELL:+49 160 5550199\nEMAIL:t.becker@solaris-energy.com\nURL:https://solaris-energy.com\nADR;TYPE=WORK:;;Sonnenweg 3;München;;80331;Deutschland\nEND:VCARD', 'b1') + '</div>'),
+ 'b2': ('DejaVu Sans', '#e9f0ee', '#123', '<div style="font-size:26px">Universität Musterstadt</div><div style="font-size:26px">Institut für Robotik</div><div style="margin-top:60px;font-size:34px;font-weight:700">Prof. Dr. Aylin Demir</div><div>Professorin für Regelungstechnik</div><div style="margin-top:50px;font-size:21px">Telefon: 0551 39-22110<br>Fax: 0551 39-22119<br>aylin.demir@uni-musterstadt.de</div>'),
+ 'b3': ('Carlito', '#fffdf5', '#1c3fa0', '<div style="font:46px Kalam,\'Comic Relief\';line-height:1.3">Angebot bis Freitag!<br>will 40 Stück</div>'),
+}
+html = lambda f, b, c, i: f'<body style="margin:0;background:{b};color:{c};font:27px \'{f}\';line-height:1.35"><div style="padding:56px 64px">{i}</div>'
+for n, (f, b, c, i) in K.items(): open(f'{Z}/{n}.html', 'w').write('<!doctype html><meta charset=utf-8>' + html(f, b, c, i))
+subprocess.run(['node', '--input-type=module', '-e', f"import {{chromium}} from '{os.path.dirname(os.path.abspath(__file__))}/../../node_modules/playwright/index.mjs'; const b=await chromium.launch(),p=await b.newPage({{viewport:{{width:1000,height:590}}}}); for(const n of {json.dumps(list(K))}){{await p.goto('file://{Z}/'+n+'.html');await p.waitForTimeout(200);await p.screenshot({{path:'{Z}/'+n+'.flach.png'}});}} await b.close();"], check=True)
+dreh = {'a1': 3, 'a2': -4, 'a3': 2, 'b1': 5, 'b2': 90, 'b3': -3}
+for n in K:
+    k = cv2.imread(f'{Z}/{n}.flach.png'); W, H = 3024, 2268; g = np.full((H, W, 3), (92, 124, 156), np.uint8); y = np.arange(H)[:, None]; m = (18 * np.sin(y / 9 + 6 * np.sin(np.arange(W)[None] / 700)) + rng.normal(0, 9, (H, W))).astype(np.float32); g = np.clip(g + m[..., None], 0, 255).astype(np.uint8)
+    s = 2.1 if n != 'b2' else 1.8; w, h = 1000 * s, 590 * s; a = np.deg2rad(dreh[n]); ecke = np.array([[-w/2, -h/2], [w/2, -h/2], [w/2, h/2], [-w/2, h/2]]) @ np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]]) + [W/2, H/2] + rng.uniform(-45, 45, (4, 2)); M = cv2.getPerspectiveTransform(np.float32([[0, 0], [1000, 0], [1000, 590], [0, 590]]), np.float32(ecke))
+    f = cv2.warpPerspective(k, M, (W, H), flags=cv2.INTER_AREA); ma = cv2.warpPerspective(np.full(k.shape[:2], 255, np.uint8), M, (W, H)); g[ma > 128] = f[ma > 128]; licht = np.linspace(1.05, 0.62, W)[None, :, None] * np.linspace(1, 0.86, H)[:, None, None]; g = np.clip(g * licht + rng.normal(0, 5, g.shape), 0, 255).astype(np.uint8); g = cv2.GaussianBlur(g, (0, 0), 1.1)
+    im = Image.fromarray(g[..., ::-1]); ex = im.getexif(); ex[36867] = ex[306] = '2026:04:21 14:02:11' if n[0] == 'a' else '2026:09:09 10:15:00'
+    if n == 'a2': pillow_heif.from_pillow(im).save(f'{Z}/{n}.heic', quality=70, exif=ex.tobytes())
+    else: im.save(f'{Z}/{n}.jpg', quality=80, exif=ex)

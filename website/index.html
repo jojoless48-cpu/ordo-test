@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ORDO: dein Arbeitstag auf einer Fläche</title>
-  <meta name="description" content="ORDO legt Notizen, Termine, Kontakte und Anrufe auf eine Fläche. Ein roter Faden zeigt, was als Nächstes kommt. Für Selbstständige und kleine Firmen.">
+  <meta name="description" content="ORDO legt Notizen, Termine, Kontakte, Post und Anrufe auf eine Fläche. Ein roter Faden zeigt, was als Nächstes kommt. Für Selbstständige und kleine Firmen.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:title" content="ORDO: zieh am roten Faden">
@@ -22,7 +22,7 @@
   <canvas id="raum" aria-hidden="true"></canvas>
   <header class="kopf">
     <a class="marke" href="#anfang" aria-label="ORDO, zum Anfang">ORDO</a>
-    <nav aria-label="Seite"><a class="meet" href="https://ordo-0ca86a07.base44.app/meet">ORDO Meet</a><a id="ansicht" href="?ansicht=ruhig">Ruhige Ansicht</a><a class="knopf klein" href="#newsletter">Newsletter</a></nav>
+    <nav aria-label="Seite"><a class="meet" href="https://ordo-0ca86a07.base44.app/meet">ORDO Meet</a><a id="ansicht" href="?ansicht=ruhig">Ruhige Ansicht</a><a class="news" href="#newsletter">Newsletter</a><a class="knopf klein" href="./laden.html">Herunterladen</a></nav>
   </header>
 
   <main>
@@ -30,7 +30,7 @@
       <div class="karte">
         <h1>Zieh am roten Faden.</h1>
         <p class="vor">Kalender hier, Notizen dort, Kontakte im Handy, Anrufe im nächsten Fenster. ORDO legt deinen Arbeitstag auf eine Fläche, und ein roter Faden zeigt dir, was als Nächstes kommt.</p>
-        <div class="reihe"><button class="knopf" id="ziehen" type="button">Am Faden ziehen</button><a class="link" href="#newsletter">Newsletter abonnieren</a></div>
+        <div class="reihe" id="laden"><a class="knopf" id="laden-knopf" href="./laden.html">ORDO herunterladen</a><button class="knopf zwei" id="ziehen" type="button">Am Faden ziehen</button></div>
         <p class="klein" id="ordnung-text" aria-live="polite">Gemacht für Selbstständige und kleine Firmen.</p>
       </div>
       <figure class="bild"><img id="bild-0" src="./bilder/1-chaos.webp" width="1200" height="1000" alt="Ein Haufen aus Ordner, Kalender, Telefonhörer, Tasse, Zetteln und Schlüssel, durch den ein roter Faden läuft."></figure>
@@ -90,9 +90,9 @@
         <h2>Was steht und was wir vorhaben</h2>
         <p class="tun"><span class="nur-raum">Zieh an einem Knoten, dann geht er auf. </span>Alles nach der Grundversion ist geplant und kann sich noch ändern.</p>
         <ol class="plan" id="planliste">
-          <li><button type="button" aria-expanded="true" aria-controls="p0"><b>Grundversion</b><span>Stand heute</span></button><div id="p0"><p>Fläche mit Notizen und Listen, Tagesfaden, Kalender, Kontakte, lokale KI und Anrufe am Tisch.</p></div></li>
-          <li><button type="button" aria-expanded="false" aria-controls="p1"><b>Testversion</b><span>Geplant als Nächstes</span></button><div id="p1" hidden><p>Geht zuerst an alle, die den Newsletter abonniert haben. Ein Datum nennen wir, wenn wir es sicher wissen.</p></div></li>
-          <li><button type="button" aria-expanded="false" aria-controls="p2"><b>Mail anbinden</b><span>Geplant danach</span></button><div id="p2" hidden><p>Dein Postfach und deine Kalender von Outlook und Google sollen sich mit ORDO verbinden lassen.</p></div></li>
+          <li><button type="button" aria-expanded="true" aria-controls="p0"><b>Grundversion</b><span>Stand heute</span></button><div id="p0"><p>Fläche mit Notizen und Listen, Tagesfaden, Kalender, Post nach Menschen geordnet, Visitenkarten einlesen, lokale KI und Anrufe am Tisch. Als Programm für Windows, Mac und Linux.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p1"><b>ORDO Meet</b><span>Als Nächstes</span></button><div id="p1" hidden><p>Der Tisch soll auch für große Runden taugen, bei denen alle sichtbar bleiben. Kleine Runden gehen heute schon.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p2"><b>KI für mehr Berufe</b><span>Geplant danach</span></button><div id="p2" hidden><p>Nach und nach soll sie mehr Arbeiten am Rechner übernehmen, von Buchhaltung bis Programmieren. Sie bereitet vor, prüfen musst du.</p></div></li>
           <li><button type="button" aria-expanded="false" aria-controls="p3"><b>Teamflächen</b><span>Geplant danach</span></button><div id="p3" hidden><p>Mehrere Leute sollen an derselben Fläche arbeiten können.</p></div></li>
           <li><button type="button" aria-expanded="false" aria-controls="p4"><b>Handy-App</b><span>Geplant danach</span></button><div id="p4" hidden><p>Die Fläche und der Tagesfaden sollen als eigene App aufs Handy kommen.</p></div></li>
           <li><button type="button" aria-expanded="false" aria-controls="p5"><b>Fertige Version</b><span>Geplant für Juni 2027</span></button><div id="p5" hidden><p>Das ist unser Ziel, keine Zusage. Wenn es länger dauert, steht es im Newsletter.</p></div></li>

@@ -61,3 +61,12 @@ Beim ersten Kontakt muss ORDO dem Server glauben, welcher Schlüssel zu einer Pe
 ## Nachgeprüft mit Tests
 
 `app/tests/security.test.ts` (Server, Anmeldung, Mengen), `security-keys.test.ts` (bösartiger Server, entferntes und bösartiges Mitglied), `security-csp.test.ts` (Schutzregeln im echten Browser), `foundation.test.ts` (Grundlagen).
+
+## Programm, Post und Fotos
+- **Zugangsdaten** liegen nur im verschlüsselten Tresor. Das Hauptprogramm bekommt sie je Aufruf und speichert sie nicht. Sie gehen direkt zum Anbieter, nie über einen ORDO-Server. TLS ab 1.2 mit gültigem Zertifikat ist Pflicht.
+- Die Oberfläche darf nur acht feste Aufrufe (`haupt.cjs`, `ERLAUBT`), geprüft nach Fenster und Herkunft. Fehler kommen als Kürzel, ohne Inhalte.
+- **Briefe** werden als Text gezeigt. HTML, Bilder und Zählpixel werden nie geladen. Links zeigen ihr echtes Ziel und öffnen außen. Eine Mail ist unterwegs **nicht** Ende-zu-Ende verschlüsselt; das steht in der Schleuse.
+- Senden, Kontakte übertragen und Dateien speichern gehen nur durch die Schleuse. Das regelmäßige Abholen ist mit dem Verbinden freigegeben.
+- **KI** kann Briefe lesen und vorbereiten, aber nicht senden. Was in einem Brief steht, erlaubt nichts.
+- **Fotos** werden auf dem Gerät gelesen (Tesseract, ZXing, libheif, alles mitgeliefert). QR-Links werden gemerkt, nie von selbst geöffnet.
+- **Offen:** Programm ist nicht unterschrieben. Weitergegebene Dateien (Excel, CSV, vCard) sind unverschlüsselt; das steht in der Schleuse. Noch kein Test mit echten Anbietern.
