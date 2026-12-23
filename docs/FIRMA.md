@@ -23,3 +23,6 @@ Was danach kommt, steht in `docs/PLAN.md` (zuerst: ORDO Meet).
 
 ## Nach jeder Sitzung
 Immer sagen: was neu ist und wo man es ansehen kann (Link und genauer Weg).
+
+## Abnahme vom 23.12.2026
+Ein unabhängiger Durchgang fand 24 Punkte. Alle schweren und mittleren sind behoben und nachgeprüft. Offen: einheitliche Wörter (Post, Mail, Brief; Treffen, Kennengelernt). Nie geprüft: echte Mail-Anbieter, echtes Sprachmodell, echte Handys, Safari und Firefox, das Programm unter Windows und Mac.
