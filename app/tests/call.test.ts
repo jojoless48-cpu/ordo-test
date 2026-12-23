@@ -65,6 +65,18 @@ describe('Tischstand', () => {
     for (let i = 0; i < 60; i++) m('k/karte-' + i, { art: 'notiz' }); expect(t.cards()).toHaveLength(LIMITS.cards); for (let i = 0; i < 200; i++) m('n/knoten-' + i, { art: 'frage', t: '', at: i }); expect(t.knots()).toHaveLength(LIMITS.knots);
     expect(cleanName('  Mia\n \u202E Moor')).toBe('Mia Moor'); expect(cleanName('x'.repeat(90))).toHaveLength(LIMITS.name);
   });
+  it('Knoten: niemand knüpft unter fremdem Namen, Urheber und Zeit bleiben beim Ändern', () => {
+    const here = new Set([ids[0]!, ids[1]!, ids[2]!]), names: Record<string, string> = { [ids[0]!]: 'Anna', [ids[1]!]: 'Ben', [ids[2]!]: 'Cem' };
+    const t = new TableState(ids[0]!, { here: (i) => here.has(i), name: (i) => names[i] }), k = (by: string, name: string, t = 'x', at = 5) => ({ art: 'aufgabe', t, by, name, at });
+    expect(t.merge(ids[2]!, [['n/knoten-a', k(ids[1]!, 'Ben'), 1, ids[2]]])).toEqual([]); // Cem gibt sich als Ben aus, Ben sitzt am Tisch
+    expect(t.merge(ids[2]!, [['n/knoten-b', k(ids[0]!, 'Anna'), 1, ids[2]]])).toEqual([]); // und nicht als ich
+    expect(t.merge(ids[2]!, [['n/knoten-c', k(ids[2]!, 'Chefin'), 1, ids[2]]])).toHaveLength(1); expect(t.knots()[0]).toMatchObject({ by: ids[2], name: 'Cem' }); // eigener Knoten, aber Name vom Gastgeber
+    t.merge(ids[1]!, [['n/knoten-d', k(ids[1]!, 'Ben', 'Plan', 9), 1, ids[1]]]);
+    t.merge(ids[2]!, [['n/knoten-d', k(ids[2]!, 'Cem', 'Mein Plan', 1), 2, ids[2]]]); expect(t.knots().find((n) => n.id === 'knoten-d')).toMatchObject({ by: ids[1], name: 'Ben', at: 9, t: 'Mein Plan' }); // Text darf jeder ändern
+    t.merge(ids[2]!, [['n/knoten-d', null, 3, ids[2]]]); t.merge(ids[2]!, [['n/knoten-d', k(ids[2]!, 'Cem', 'Plan', 1), 4, ids[2]]]); expect(t.knots().find((n) => n.id === 'knoten-d')).toMatchObject({ by: ids[1], at: 9 }); // gelöst und wieder geknüpft
+    here.delete(ids[1]!); expect(t.merge(ids[2]!, [['n/knoten-e', k(ids[1]!, 'Ben'), 5, ids[1]]])).toHaveLength(1); // wer gegangen ist, kommt nur weitergereicht an
+    expect(t.set('n/knoten-f', k(ids[1]!, 'Ben'))).toBeNull(); expect(t.set('n/knoten-g', { art: 'frage', t: '', name: 'egal', at: 1 })![1]).toMatchObject({ by: ids[0], name: 'Anna' });
+  });
   it('Meldungen in der Reihenfolge, in der die Hände hochgingen', () => {
     const t = new TableState(ids[0]!), p = { mic: true, cam: true, away: false, whisper: false, screen: false, writes: '' }; t.set('d/' + ids[0], { ...p, hand: 30 }); t.merge(ids[1]!, [['d/' + ids[1], { ...p, hand: 10 }, 1, ids[1]]]); t.merge(ids[2]!, [['d/' + ids[2], { ...p, hand: 20 }, 1, ids[2]]]);
     expect(t.hands(ids)).toEqual([ids[1], ids[2], ids[0]]); t.forget(ids[1]!); expect(t.hands(ids)).toEqual([ids[2], ids[0]]);

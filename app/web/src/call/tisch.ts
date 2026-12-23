@@ -59,7 +59,7 @@ export class Tisch {
   private menu: (() => void) | null = null; private blocked = false; private hint = !remembered('ordo-tisch-tipp');
 
   constructor(private o: TischOptions) {
-    this.state = new TableState(o.room.me.id); this.dev = o.devices ?? new Devices();
+    this.state = new TableState(o.room.me.id, { here: (id) => this.room.present().some((p) => p.id === id), name: (id) => this.room.people.find((p) => p.id === id)?.name }); this.dev = o.devices ?? new Devices();
     this.plate = h('div', { class: 'platte' }); this.cardsEl = h('div', { class: 'lage zettel-lage' }); this.peopleEl = h('div', { class: 'lage leute', role: 'group', 'aria-label': 'Am Tisch' });
     this.knotsEl = h('div', { class: 'lage knoten-lage', role: 'group', 'aria-label': 'Knoten im Gesprächsfaden' });
     this.center = h('div', { class: 'mitte' }); this.slips = h('div', { class: 'meldungen' }); this.live = h('div', { class: 'nur-hoeren', role: 'status', 'aria-live': 'polite' });
@@ -198,7 +198,7 @@ export class Tisch {
       seats.push({ id: p.id, name: p.name, me });
     }
     for (const c of this.calls) seats.push({ id: c.id, name: c.name, me: false, call: c.text });
-    for (const [id, p] of this.people) if (!seats.some((s) => s.id === id)) { this.people.delete(id); p.el.classList.add('geht'); setTimeout(() => p.el.remove(), 300); }
+    for (const [id, p] of this.people) if (!seats.some((s) => s.id === id)) { this.people.delete(id); p.el.classList.add('geht'); p.el.inert = true; p.el.setAttribute('aria-hidden', 'true'); setTimeout(() => p.el.remove(), 300); } // wer geht, ist nicht mehr zu bedienen und wird nicht mehr vorgelesen
     for (const s of seats) if (!this.people.has(s.id)) this.people.set(s.id, this.build(s));
     this.order = seats.map((s) => s.id);
     if (this.count !== seats.length) { this.count = seats.length; const near = this.near; if (near && this.people.has(near) && seats.length > 1) this.moveNear(near); else { this.near = null; this.put('s/' + this.room.id, [0]); } }

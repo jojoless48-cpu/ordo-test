@@ -45,4 +45,4 @@ export async function lab(o = {}) {
     async stop() { await browser.close(); await app.close(); await db.close(); },
   };
 }
-export const person = (pg, name) => pg.locator('.person', { has: pg.locator('.schild b', { hasText: name }) });
+export const person = (pg, name) => pg.locator('.person:not(.geht)', { has: pg.locator('.schild b', { hasText: name }) });

@@ -17,7 +17,7 @@ produkt (Oberfläche), ki, anruf, sicherheit, website, pruefer (unabhängige Abn
 Was danach kommt, steht in `docs/PLAN.md` (zuerst: ORDO Meet).
 
 ## Bekannt und offen
-- Am Tisch kann ein Mitglied einen Knoten unter fremdem Namen knüpfen.
+- Am Tisch: Knoten von Leuten, die schon gegangen sind, erreichen Neue nur weitergereicht und sind nicht nachprüfbar. (Behoben 23.12.: Knoten unter fremdem Namen von Anwesenden, Umschreiben des Urhebers.)
 - Ein bösartiger ORDO-Server kann bei Team-Flächen eine falsche Rolle „Besitzer“ behaupten; vor der Freigabe von Konten prüfen (Skript-Befund „rolle-besitzer“).
 - Der eigene Server hält WebSocket-Verbindungen zu unbekannten Pfaden offen.
 

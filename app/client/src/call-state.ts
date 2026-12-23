@@ -42,22 +42,40 @@ function check(key: string, v: unknown, from: string): unknown {
   if (RE.knot.test(key)) {
     if (v === null) return null;
     if (o.art !== 'entscheidung' && o.art !== 'aufgabe' && o.art !== 'frage') return undefined;
-    return { art: o.art, t: cleanText(o.t, LIMITS.knot), by: typeof o.by === 'string' ? o.by.slice(0, 40) : from, name: cleanName(o.name), at: num(o.at, 0, 1e15) ?? 0 } satisfies Knot;
+    return { art: o.art, t: cleanText(o.t, LIMITS.knot), by: typeof o.by === 'string' && RE.id.test(o.by) ? o.by : from, name: cleanName(o.name), at: num(o.at, 0, 1e15) ?? 0 } satisfies Knot;
   }
   return undefined;
 }
 
 export interface TableCard extends CardHead { id: string; x: number; y: number; z: number; text: string; items: (CardItem & { id: string })[] }
 
+/** Was der Tisch über die Leute weiß: wer gerade da ist und unter welchem Namen der Gastgeber sie hereingelassen hat */
+export interface TableWho { here?(id: string): boolean; name?(id: string): string | undefined }
+
 export class TableState {
   private m = new Map<string, { v: unknown; c: number; by: string }>();
+  /** Wer einen Knoten geknüpft hat und wann, festgehalten beim ersten Mal; Ändern und Lösen ändert das nie */
+  private origin = new Map<string, Pick<Knot, 'by' | 'name' | 'at'>>();
   private clock = 0;
-  constructor(readonly me: string) {}
+  constructor(readonly me: string, private who: TableWho = {}) {}
+
+  /** Knoten: nur wer ihn knüpft, steht als Urheber drin. Neu von jemand anderem als dem Urheber wird nur angenommen,
+      wenn der Urheber nicht am Tisch ist (dann kann er nur weitergereicht ankommen). undefined = verwerfen */
+  private author(key: string, v: unknown, from: string): unknown {
+    if (!v || !RE.knot.test(key)) return v;
+    const k = v as Knot, o = this.origin.get(key);
+    if (o) return { ...k, ...o };
+    if (k.by !== from && (from === this.me || k.by === this.me || this.who.here?.(k.by))) return undefined;
+    const first = { by: k.by, name: this.who.name?.(k.by) ?? k.name, at: k.at };
+    this.origin.set(key, first);
+    return { ...k, ...first };
+  }
 
   /** Eigene Änderung; liefert den Eintrag zum Verschicken oder null, wenn er ungültig oder unverändert ist */
   set(key: string, value: unknown): Entry | null {
-    const v = check(key, value, this.me);
-    if (v === undefined || this.full(key)) return null;
+    if (this.full(key)) return null;
+    const v = this.author(key, check(key, value, this.me), this.me);
+    if (v === undefined) return null;
     const cur = this.m.get(key);
     if (cur && JSON.stringify(cur.v) === JSON.stringify(v)) return null;
     const c = ++this.clock;
@@ -72,10 +90,10 @@ export class TableState {
       if (!Array.isArray(e) || typeof e[0] !== 'string' || typeof e[2] !== 'number' || !Number.isSafeInteger(e[2]) || e[2] < 1 || typeof e[3] !== 'string' || !RE.id.test(e[3])) continue;
       const [key, raw, c, by] = e as Entry;
       if (c > this.clock + LIMITS.jump) continue; // niemand darf den Zähler so weit drehen, dass andere nichts mehr ändern können
-      const v = check(key, raw, from);
-      if (v === undefined) continue;
       const cur = this.m.get(key);
       if (!cur && this.full(key)) continue;
+      const v = this.author(key, check(key, raw, from), from);
+      if (v === undefined) continue;
       this.clock = Math.max(this.clock, c);
       if (cur && (cur.c > c || (cur.c === c && cur.by >= by))) continue;
       const same = cur && JSON.stringify(cur.v) === JSON.stringify(v);
@@ -118,7 +136,7 @@ export class TableState {
     return { ...h, id, x, y, z, text: (this.m.get(`k/${id}/t`)?.v as string | undefined) ?? '', items };
   }
   cards(): TableCard[] { const out: TableCard[] = []; for (const k of this.m.keys()) if (RE.card.test(k)) { const c = this.card(k.slice(2)); if (c) out.push(c); } return out.sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1)); }
-  knots(): (Knot & { id: string })[] { const out: (Knot & { id: string })[] = []; for (const [k, e] of this.m) if (k.startsWith('n/') && e.v) out.push({ ...(e.v as Knot), id: k.slice(2) }); return out.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)); }
+  knots(): (Knot & { id: string })[] { const out: (Knot & { id: string })[] = []; for (const [k, e] of this.m) if (k.startsWith('n/') && e.v) { const n = e.v as Knot; out.push({ ...n, name: this.who.name?.(n.by) ?? n.name, id: k.slice(2) }); } return out.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)); }
   /** Meldungen in der Reihenfolge, in der die Hände hochgingen */
   hands(ids: string[]): string[] { return ids.filter((i) => (this.presence(i)?.hand ?? 0) > 0).sort((a, b) => this.presence(a)!.hand - this.presence(b)!.hand || (a < b ? -1 : 1)); }
 }

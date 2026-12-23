@@ -52,6 +52,7 @@ Für „neu geladen“ liegen Raumschlüssel, eigener Gesprächsschlüssel und G
 ## Grenzen
 - 6 Personen, 8 Wartende, 12 Stunden je Tisch, 4 offene Tische je Konto, 64 KB je Signal.
 - 24 Zettel zu 4000 Zeichen, 60 Punkte je Liste, 100 Knoten.
+- Knoten: Als Urheber steht nur, wer ihn selbst geschickt hat; der Name kommt aus der Gästeliste des Gastgebers, nicht aus dem Knoten. Wer und wann bleibt beim Ändern, Lösen und Wiederknüpfen gleich; den Text darf jeder ändern. Nicht abgedeckt: Knoten von jemandem, der schon gegangen ist, kommen bei Neuen nur weitergereicht an und sind nicht nachprüfbar (dafür bräuchte es eine Unterschrift je Person).
 - Schreiben zwei im selben Moment auf denselben Zettel, gewinnt die letzte Änderung des ganzen Texts. Solange jemand schreibt, ist der Zettel für andere gesperrt.
 - Ist der Gastgeber weg, kann niemand Neues herein. Sind alle weg oder laden gleichzeitig neu, ist der Tischstand verloren.
 - Bei direkter Verbindung sehen die Personen am Tisch gegenseitig ihre IP-Adresse.
