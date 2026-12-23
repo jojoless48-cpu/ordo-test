@@ -209,7 +209,7 @@ export class Tisch {
       seats.push({ id: p.id, name: p.name, me });
     }
     for (const c of this.calls) seats.push({ id: c.id, name: c.name, me: false, call: c.text });
-    for (const [id, p] of this.people) if (!seats.some((s) => s.id === id)) { this.people.delete(id); if (p.call) { p.el.remove(); continue; } p.el.classList.add('geht'); p.el.inert = true; setTimeout(() => p.el.remove(), 300); } // auf den leeren Stuhl setzt sich gleich jemand
+    for (const [id, p] of this.people) if (!seats.some((s) => s.id === id)) { this.people.delete(id); if (p.call) { p.el.remove(); continue; } p.el.classList.add('geht'); p.el.inert = true; p.el.setAttribute('aria-hidden', 'true'); setTimeout(() => p.el.remove(), 300); } // auf den leeren Stuhl setzt sich gleich jemand
     for (const s of seats) if (!this.people.has(s.id)) this.people.set(s.id, this.build(s));
     this.order = seats.map((s) => s.id);
     if (this.count !== seats.length) { this.count = seats.length; const near = this.near; if (near && this.people.has(near) && seats.length > 1) this.moveNear(near); else { this.near = null; this.put('s/' + this.room.id, [0]); } }
