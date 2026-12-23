@@ -1,4 +1,4 @@
-# ORDO als Firma
+# Unyo als Firma
 
 ## Mitarbeiter (`.claude/agents/`)
 produkt (Oberfläche), ki, anruf, sicherheit, website, pruefer (unabhängige Abnahme). Der Leiter teilt zu, führt zusammen und veröffentlicht. Sparsam: höchstens ein Mitarbeiter gleichzeitig, nur wenn die Aufgabe groß ist; gezielte Tests statt aller.
@@ -14,11 +14,17 @@ produkt (Oberfläche), ki, anruf, sicherheit, website, pruefer (unabhängige Abn
 7. **Programm unterschreiben** (Windows-Zertifikat, Apple-Konto): ohne warnen beide Systeme beim ersten Start. Kostet jährlich.
 8. **Echte Mailkonten** (Gmail, iCloud, GMX) sind noch nicht getestet, nur eigene Prüf-Server.
 
-Was danach kommt, steht in `docs/PLAN.md` (zuerst: ORDO Meet).
+Was danach kommt, steht in `docs/PLAN.md` (zuerst: Unyo Meet).
+
+## Name
+Seit 23.12.2026 heißt das Produkt **Unyo** (vorher ORDO). Unverändert bleiben müssen: appId `app.ordo.programm`, Adresse `ordo://app`, Datenordner „ORDO“, Schlüsselnamen (`ordo-…`), Datenbank `ordo`, die Fläche „ORDO Anruf“. Sonst gehen bestehende Daten verloren. Noch offen: Markenprüfung (EUIPO, DPMA), Domain, Repo- und Base44-Adresse.
+
+## Website
+Text plus acht fertige Filme, die beim Hinscrollen einmal ablaufen. Quelle der Filme ist die frühere 3D-Fassung `website/werkstatt.html` (geht nicht online): `npx vite build && node scripts/filme.mjs [name]`, etwa 3 Minuten je Film.
 
 ## Bekannt und offen
 - Am Tisch: Weitergesagte Knoten sind nur gekennzeichnet („Cem (laut Ben)“). Beweisbar wären sie erst mit einer Unterschrift je Knoten.
-- Ein bösartiger ORDO-Server kann bei Team-Flächen eine falsche Rolle „Besitzer“ behaupten; vor der Freigabe von Konten prüfen (Skript-Befund „rolle-besitzer“).
+- Ein bösartiger Unyo-Server kann bei Team-Flächen eine falsche Rolle „Besitzer“ behaupten; vor der Freigabe von Konten prüfen (Skript-Befund „rolle-besitzer“).
 - Der eigene Server hält WebSocket-Verbindungen zu unbekannten Pfaden offen.
 
 ## Nach jeder Sitzung

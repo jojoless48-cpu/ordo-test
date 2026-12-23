@@ -1,16 +1,16 @@
-# ORDO Grundversion – Bauplan
+# Unyo Grundversion – Bauplan
 
 Stand 22.12.2026. Verbindlich für alle, die mitbauen. Der volle alte Stand (Testversion mit allen Funktionen, Outlook-/Google-Anbindung) liegt unverändert im Zweig `voll-2026-12-22`, seine Beschreibung in `docs/archiv/`.
 
 ## Idee
-**ORDO ist der rote Faden durch deinen Tag.** Eine ruhige Fläche, auf der alles liegt, und ein roter Faden, der zeigt, was als Nächstes kommt. Der rote Faden ist das eine Erkennungszeichen: in der App (Tagesfaden), im Anruf (Gesprächsfaden), auf der Website (3D).
+**Unyo ist der rote Faden durch deinen Tag.** Eine ruhige Fläche, auf der alles liegt, und ein roter Faden, der zeigt, was als Nächstes kommt. Der rote Faden ist das eine Erkennungszeichen: in der App (Tagesfaden), im Anruf (Gesprächsfaden), auf der Website (3D).
 
 ## Was drin ist – und sonst nichts
 1. **Fläche**: unendlich, Notizen und Listen mit Aufgaben. Verschieben, Größe, Farbe, mehrere auswählen, Rückgängig.
 2. **Tagesfaden**: roter Faden am unteren Rand der Fläche; Termine und fällige Aufgaben von heute hängen daran, ein Knoten zeigt „jetzt“. Notiz auf den Faden ziehen = Termin.
 3. **Kalender**: Woche und Monat, Termine mit Wiederholung.
 4. **Kontakte**: Liste, Suche, eine Karte pro Person, direkt anrufen.
-5. **Eine Zeile** („Frag ORDO“): suchen, anlegen, ändern, fragen. Mit lokalem KI-Modell auf dem eigenen Rechner oder ohne Modell mit festen Sätzen.
+5. **Eine Zeile** („Frag Unyo“): suchen, anlegen, ändern, fragen. Mit lokalem KI-Modell auf dem eigenen Rechner oder ohne Modell mit festen Sätzen.
 6. **Anruf „Am Tisch“**: eigenes Anrufsystem, siehe unten.
 7. **Sicherheit**: Ende-zu-Ende-Verschlüsselung, Schleuse für alles nach außen, Protokoll.
 
@@ -18,7 +18,7 @@ NICHT bauen, auch nicht als Knopf, Platzhalter oder „bald“: Mail, Nachrichte
 
 ## Zwei Betriebsarten, dieselbe App
 - **Nur dieses Gerät**: ohne Server und Konto. Alles liegt mit einem Passwort verschlüsselt im Tresor des Browsers (IndexedDB). Anrufe gehen so nicht, das steht ehrlich da.
-- **Mit Konto**: ORDO-Server (eigener Rechner oder gemietet), verschlüsselter Abgleich zwischen Geräten, Anrufe.
+- **Mit Konto**: Unyo-Server (eigener Rechner oder gemietet), verschlüsselter Abgleich zwischen Geräten, Anrufe.
 
 ## Aufteilung
 | Ordner | Inhalt |

@@ -9,7 +9,7 @@ export class Shell {
   private lage = lies(); private ziel: HTMLElement; /** Reicht der Platz nur für ein angehängtes Teil, bleibt das zuletzt benutzte */ private zuletzt: Teil = 'kalender';
   constructor(host: HTMLElement, private onView: (v: View) => void) {
     this.stage = h('div', { class: 'buehne' }); this.top = h('div', { class: 'oben' }); this.toastEl = h('div', { class: 'meldung', role: 'status', 'aria-live': 'polite' }); this.day = h('b', { 'aria-hidden': 'true' }); this.veil = h('button', { class: 'schleier', 'aria-label': 'Zurück zur Fläche', tabindex: -1, onclick: () => this.go('flaeche') });
-    const mark = h('button', { class: 'marke', 'aria-label': 'Einstellungen', title: 'Einstellungen', onclick: () => this.toggle('einstellungen') }, 'ORDO'); this.tabs.set('einstellungen', [mark]);
+    const mark = h('button', { class: 'marke', 'aria-label': 'Einstellungen', title: 'Einstellungen', onclick: () => this.toggle('einstellungen') }, 'Unyo'); this.tabs.set('einstellungen', [mark]);
     this.root = h('div', { class: 'app' }, this.stage, this.veil);
     for (const [id, label] of [['kontakte', 'Kontakte'], ['kalender', 'Kalender'], ['einstellungen', 'Einstellungen']] as const) {
       const inner = h('div', { class: 'ebene-inhalt', role: 'region', 'aria-label': label }), el = h('div', { class: 'ebene ' + id }, ...(id === 'einstellungen' ? [] : [this.griff(id)]), inner, ...(id === 'einstellungen' ? [] : this.raender(id)));

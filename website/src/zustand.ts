@@ -82,7 +82,7 @@ export const EINBLICK = [[2, 0, 0, 0], [2, 0, 2, 0], [2, 0, 0, 0], [2, 0, 0, 0],
 export const PERSONEN = ['Mira', 'Jonas', 'Aylin', 'Tom'] as const;
 export const PLAN = [
   { kurz: 'Grundversion', wann: 'Stand heute' },
-  { kurz: 'ORDO Meet', wann: 'Als Nächstes' },
+  { kurz: 'Unyo Meet', wann: 'Als Nächstes' },
   { kurz: 'Mehr Berufe', wann: 'Geplant danach' },
   { kurz: 'Teamflächen', wann: 'Geplant danach' },
   { kurz: 'Handy-App', wann: 'Geplant danach' },

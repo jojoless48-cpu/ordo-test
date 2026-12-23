@@ -1,4 +1,4 @@
-# ORDO App
+# Unyo App
 
 ```bash
 npm install

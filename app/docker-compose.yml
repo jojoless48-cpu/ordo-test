@@ -1,4 +1,4 @@
-# ORDO auf dem eigenen Server. Nur Caddy (80/443) ist von außen erreichbar, Datenbank und ORDO-Server nicht.
+# Unyo auf dem eigenen Server. Nur Caddy (80/443) ist von außen erreichbar, Datenbank und Unyo-Server nicht.
 #
 # 1. Domain auf den Server zeigen lassen, Firewall: 80/tcp, 443/tcp, 443/udp
 # 2. EINMAL Geheimnisse anlegen, außerhalb dieses Ordners (nicht bei jedem Start neu – sonst passt das Datenbank-Passwort nicht mehr):
@@ -72,7 +72,7 @@ services:
         done
     networks: [ daten ]
   turn:
-    # Reicht nur verschlüsselte Anruf-Pakete weiter, kann sie nicht lesen. Zugang nur mit kurzlebigen Schlüsseln vom ORDO-Server.
+    # Reicht nur verschlüsselte Anruf-Pakete weiter, kann sie nicht lesen. Zugang nur mit kurzlebigen Schlüsseln vom Unyo-Server.
     <<: *streng
     image: coturn/coturn:4.6
     profiles: [ "anrufe" ]

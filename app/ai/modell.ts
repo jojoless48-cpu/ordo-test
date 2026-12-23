@@ -70,7 +70,7 @@ export async function runde(adresse: string, art: Vorhanden['art'], model: strin
   try {
     let r = await fetch(adresse + (art === 'ollama' ? '/api/chat' : '/v1/chat/completions'), { ...fest, method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: stopp.signal });
     if (r.status === 400 && art === 'ollama') { const { think: _t, ...ohne } = body as Record<string, unknown>; r = await fetch(adresse + '/api/chat', { ...fest, method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ohne), signal: stopp.signal }); }
-    if (!r.ok) throw new ModellFehler(r.status === 404 ? 'Das Modell ist auf diesem Rechner nicht vorhanden.' : r.status === 403 ? 'Ollama lässt diese Seite nicht zu. Wie du das änderst, steht in der Anleitung zur KI.' : r.status === 400 ? 'Dieses Modell kann nicht mit ORDO arbeiten. Nimm bitte eines, das Werkzeuge unterstützt.' : 'Das Modell auf diesem Rechner meldet einen Fehler.');
+    if (!r.ok) throw new ModellFehler(r.status === 404 ? 'Das Modell ist auf diesem Rechner nicht vorhanden.' : r.status === 403 ? 'Ollama lässt diese Seite nicht zu. Wie du das änderst, steht in der Anleitung zur KI.' : r.status === 400 ? 'Dieses Modell kann nicht mit Unyo arbeiten. Nimm bitte eines, das Werkzeuge unterstützt.' : 'Das Modell auf diesem Rechner meldet einen Fehler.');
     if (!r.body) throw new ModellFehler('Das Modell hat nichts geantwortet.');
     const lies = r.body.getReader(), dec = new TextDecoder(); let rest = '';
     const zeile = (z: string) => { const s = z.trim().replace(/^data:\s*/, ''); if (!s || s === '[DONE]' || s[0] !== '{') return; let j: unknown; try { j = JSON.parse(s); } catch { return; } nimm(j as Record<string, unknown>); };

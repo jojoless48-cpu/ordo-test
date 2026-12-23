@@ -590,7 +590,7 @@ export class Tisch {
     if (this.center.dataset.was === want) return; this.center.dataset.was = want;
     if (want === 'allein') this.center.replaceChildren(h('p', { class: 'gross' }, 'Der Tisch ist gedeckt.'), h('p', {}, 'Noch sitzt du allein hier.'), ...(this.o.invite ? [button('Jemanden einladen', () => this.o.invite!(), 'knopf dunkel')] : []));
     else if (want === 'tuer') this.center.replaceChildren(h('p', { class: 'gross' }, 'Du stehst vor der Tür.'), h('p', {}, 'Du hast angeklopft. Gleich lässt dich jemand herein. Bis dahin sieht und hört dich niemand.'));
-    else if (want === 'niemand') this.center.replaceChildren(h('p', { class: 'gross' }, 'Hier sitzt gerade niemand.'), h('p', {}, 'Lass die Seite offen. Sobald jemand am Tisch ist, klopft ORDO für dich an.'));
+    else if (want === 'niemand') this.center.replaceChildren(h('p', { class: 'gross' }, 'Hier sitzt gerade niemand.'), h('p', {}, 'Lass die Seite offen. Sobald jemand am Tisch ist, klopft Unyo für dich an.'));
     else this.center.replaceChildren(...(want === 'weg' ? [h('p', {}, 'Einen Moment …')] : []));
   }
   private tipDone(): void { if (!this.hint) return; this.hint = false; remember('ordo-tisch-tipp'); this.draw(); }
@@ -621,7 +621,7 @@ export class Tisch {
     if (lost && !this.relayT && !this.relayLost) this.relayT = setTimeout(() => { this.relayT = undefined; this.relayLost = this.room.relayState.link === 'lost'; this.draw(); }, 3000);
     if (!lost) { clearTimeout(this.relayT); this.relayT = undefined; this.relayLost = false; }
     const live = this.order.some((i) => ['da', 'schwach'].includes(this.people.get(i)?.link ?? '') && i !== this.room.id);
-    this.once('netz', this.relayLost, live ? 'Das Gespräch läuft weiter, aber gerade kann niemand dazukommen. ORDO verbindet neu.' : 'Keine Verbindung. ORDO versucht es weiter.');
+    this.once('netz', this.relayLost, live ? 'Das Gespräch läuft weiter, aber gerade kann niemand dazukommen. Unyo verbindet neu.' : 'Keine Verbindung. Unyo versucht es weiter.');
     this.once('ton', this.blocked, 'Dein Browser hält den Ton noch zurück.', [['Ton einschalten', () => this.sound.unlock()]]);
     const mt = this.dev.micTrouble, ct = this.dev.camTrouble;
     this.once('mikro', !!mt && !this.up, `Dein Mikrofon ${mt ? TROUBLE[mt] : ''}. Du hörst alle, sie hören dich nicht.${mt === 'verweigert' ? ' Erlaube es links neben der Adresse.' : ''}`, [['Noch einmal', () => { this.unnote('mikro'); this.dev.micTrouble = null; void this.toggleMic(); }], ['Nur zuhören', () => { this.dev.micTrouble = null; this.draw(); }]]);

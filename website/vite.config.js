@@ -7,7 +7,7 @@ const seite = (n) => resolve(import.meta.dirname, `${n}.html`);
 const datei = resolve(import.meta.dirname, 'rechtliches.json'), da = existsSync(datei), angaben = JSON.parse(readFileSync(da ? datei : resolve(import.meta.dirname, 'rechtliches.beispiel.json'), 'utf8'));
 if (!da && process.env.VEROEFFENTLICHEN) throw new Error('rechtliches.json fehlt');
 const sicher = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const fuellen = { name: 'angaben', transformIndexHtml: { order: 'pre', handler: (h) => h.replace(/%([A-Z]+)%/g, (g, k) => (k in angaben ? sicher(angaben[k]) : g)).replace('<meta charset="utf-8">', process.env.VEROEFFENTLICHEN ? '<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'self\'; img-src \'self\' blob: data:; font-src \'self\'; connect-src \'self\'; form-action \'self\'; base-uri \'none\'">' : '<meta charset="utf-8">') } };
+const fuellen = { name: 'angaben', transformIndexHtml: { order: 'pre', handler: (h) => h.replace(/%([A-Z]+)%/g, (g, k) => (k in angaben ? sicher(angaben[k]) : g)).replace('<meta charset="utf-8">', process.env.VEROEFFENTLICHEN ? '<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'self\'; img-src \'self\' blob: data:; font-src \'self\'; media-src \'self\'; connect-src \'self\'; form-action \'self\'; base-uri \'none\'">' : '<meta charset="utf-8">') } };
 export default defineConfig({
   plugins: [fuellen],
   base: './',
@@ -17,6 +17,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     chunkSizeWarningLimit: 900,
-    rollupOptions: { input: Object.fromEntries(['index', 'impressum', 'datenschutz'].map((n) => [n, seite(n)])) },
+    /* werkstatt.html ist die alte 3D-Fassung; sie dient nur noch zum Rendern der Filme und Bilder und geht nie online. */
+    rollupOptions: { input: Object.fromEntries(['index', 'impressum', 'datenschutz', ...(process.env.VEROEFFENTLICHEN ? [] : ['werkstatt'])].map((n) => [n, seite(n)])) },
   },
 });

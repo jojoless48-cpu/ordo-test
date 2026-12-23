@@ -1,5 +1,5 @@
-/** Der Tresor zum Ausprobieren. Dasselbe Verfahren wie in ORDO (Argon2id, dann AES-GCM 256), nur mit weniger Rechenaufwand, damit es auch am Handy geht. Nichts wird gespeichert. */
-const MASS = { m: 19456, t: 2 }; // ORDO selbst: 65536 und 3
+/** Der Tresor zum Ausprobieren. Dasselbe Verfahren wie in Unyo (Argon2id, dann AES-GCM 256), nur mit weniger Rechenaufwand, damit es auch am Handy geht. Nichts wird gespeichert. */
+const MASS = { m: 19456, t: 2 }; // Unyo selbst: 65536 und 3
 let helfer: Worker | undefined, inhalt: { salz: Uint8Array<ArrayBuffer>; iv: Uint8Array<ArrayBuffer>; daten: Uint8Array<ArrayBuffer> } | undefined;
 async function schluessel(losung: string, salz: Uint8Array) {
   helfer ??= new Worker(new URL('./ableiten.ts', import.meta.url), { type: 'module' }); const h = helfer;

@@ -1,4 +1,4 @@
-/* ORDO Ende-zu-Ende-Verschlüsselung (läuft im Browser, in der App und in Node 20+, nur WebCrypto + Argon2id).
+/* Unyo Ende-zu-Ende-Verschlüsselung (läuft im Browser, in der App und in Node 20+, nur WebCrypto + Argon2id).
    Schlüssel-Kette:
      Passwort --Argon2id--> authKey (geht an den Server, nur zur Anmeldung) + masterKey (bleibt auf dem Gerät)
      masterKey entschlüsselt den Datenschlüssel; der Datenschlüssel entschlüsselt den privaten ECDH-Schlüssel.

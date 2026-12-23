@@ -13,7 +13,7 @@ export async function lab(o = {}) {
   const [app_, gast] = await Promise.all([out('./call-harness.ts'), out('../web/src/call/gast.ts')]);
   const face = "@font-face{font-family:'Geist Variable';src:url(/font.woff2) format('woff2');font-weight:100 900}";
   const files = {
-    '/test': ['text/html', `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORDO</title><link rel="stylesheet" href="/test.css"><script type="module" src="/test.js"></script><body><div id="app"></div></body></html>`],
+    '/test': ['text/html', `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unyo</title><link rel="stylesheet" href="/test.css"><script type="module" src="/test.js"></script><body><div id="app"></div></body></html>`],
     '/test.js': ['text/javascript', app_.js], '/test.css': ['text/css', face + app_.css], ...Object.fromEntries(['/gast', '/meet'].map((p) => [p, ['text/html', readFileSync(here('../web/src/call/gast.html'), 'utf8')]])), '/gast.js': ['text/javascript', gast.js], '/gast.css': ['text/css', face + gast.css],
     '/font.woff2': ['font/woff2', readFileSync(here('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'))],
   };

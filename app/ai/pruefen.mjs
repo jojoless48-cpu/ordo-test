@@ -69,5 +69,5 @@ zeiten.shift(); zeiten.sort((x, y) => x - y); const p = Math.round((100 * gut) /
 if (schlecht.length) { aus('\nNicht wie erwartet:'); for (const x of schlecht) aus(`- ${x.satz}\n    Antwort: ${x.text.replace(/\n/g, ' / ').slice(0, 200)}\n    Geändert: ${x.d.join(' | ') || 'nichts'}`); }
 aus(`\nErgebnis: ${gut} von ${SAETZE.length} richtig (${p} %). Davon falsch gespeichert oder vorgeschlagen: ${schaden}.`);
 aus(`Übliche Dauer je Satz: ${zeiten[Math.floor(zeiten.length / 2)].toFixed(1)} s (ohne den ersten, der das Modell lädt).`);
-aus(p >= 85 && schaden <= 2 ? 'Das Modell passt gut zu ORDO.' : p >= 65 ? 'Brauchbar, aber lies Bestätigungen genau. Ein größeres Modell wäre besser.' : 'Dieses Modell reicht nicht. Ohne Modell bist du mit klaren Sätzen besser dran.');
+aus(p >= 85 && schaden <= 2 ? 'Das Modell passt gut zu Unyo.' : p >= 65 ? 'Brauchbar, aber lies Bestätigungen genau. Ein größeres Modell wäre besser.' : 'Dieses Modell reicht nicht. Ohne Modell bist du mit klaren Sätzen besser dran.');
 process.exit(p >= 65 ? 0 : 1);

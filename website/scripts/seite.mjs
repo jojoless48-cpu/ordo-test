@@ -6,7 +6,7 @@ const aus = process.env.AUS ?? new URL('../aufnahmen', import.meta.url).pathname
 const srv = await preview({ preview: { port: 0 }, logLevel: 'silent' }), url = srv.resolvedUrls.local[0];
 const br = await chromium.launch(), p = await br.newPage({ viewport: { width: b, height: h }, deviceScaleFactor: +(process.env.DSF ?? 1), hasTouch: b < 800, isMobile: b < 800 });
 p.on('pageerror', (e) => console.log('FEHLER', e.stack?.slice(0, 600))); p.on('console', (m) => !/GL Driver/.test(m.text()) && console.log(m.text().slice(0, 300)));
-await p.goto(url + '?pruef=1'); await p.waitForFunction('window.ordo', null, { timeout: 90000 }); await p.evaluate("ordo.b.anhalten=true;document.documentElement.style.scrollBehavior='auto'");
+await p.goto(url + 'werkstatt.html?pruef=1'); await p.waitForFunction('window.ordo', null, { timeout: 90000 }); await p.evaluate("ordo.b.anhalten=true;document.documentElement.style.scrollBehavior='auto'");
 const lauf = (t) => p.evaluate(`(()=>{const r=ordo.lauf(${t});return [r.calls,r.dreiecke]})()`);
 const zu = async (k) => { await p.evaluate(`(()=>{const z=ordo.ziel,i=Math.floor(${k});scrollTo(0,z(i)+(${k}%1?(z(i+1)-z(i))*(${k}%1):0))})()`); await p.waitForTimeout(120); };
 const tat = {

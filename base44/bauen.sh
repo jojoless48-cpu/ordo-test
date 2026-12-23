@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Holt ORDO aus GitHub und legt nach public/: Website auf /, ORDO Meet auf /meet, die bisherige Web-Fassung auf /app/. Aufruf: bash bauen.sh [Zweig]
+# Holt Unyo aus GitHub und legt nach public/: Website auf /, Unyo Meet auf /meet, die bisherige Web-Fassung auf /app/. Aufruf: bash bauen.sh [Zweig]
 # rechtliches.json (Impressum) liegt nur hier in der App, nie im öffentlichen Repo.
 set -euo pipefail
 Z="${1:-main}"; D=/tmp/ordo-bau; APP=6b2aeb0230df19a80ca86a07; HIER="$PWD"; test -s rechtliches.json

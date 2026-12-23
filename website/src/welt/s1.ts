@@ -1,4 +1,4 @@
-/** Kapitel 1: der Haufen. Ziehen am Faden legt alles in Reih und Glied; der Faden schreibt „ordo". */
+/** Kapitel 1: der Haufen. Ziehen am Faden legt alles in Reih und Glied; der Faden schreibt „unyo". */
 import * as T from 'three';
 import * as C from 'cannon-es';
 import { klemm, misch, naeher, V, weich, zufall } from './kit';
@@ -7,14 +7,12 @@ import { aufEbene, kastenTreffer, type Griff, type Kontext, type Station } from 
 import * as D from './dinge';
 import { hoere, setze, w } from '../zustand';
 
-/** „ordo" als ein Strich: x nach rechts, y nach oben, x-Höhe 1; dritter Wert hebt an Kreuzungen */
-const ORDO: [number, number, number?][] = [
-  [-0.5, 0.05], [-0.1, 0.38], [0.22, 0.86], [0.56, 1.02], [0.2, 0.9, 1.3], [0, 0.5, 0.4], [0.16, 0.1], [0.54, -0.02], [0.92, 0.14], [1.06, 0.52], [0.92, 0.9], [0.62, 1.03, 1.4], [0.62, 0.84, 1.5], [0.95, 0.72, 1.4], [1.3, 0.8],
-  [1.56, 1.02], [1.7, 1.2], [1.8, 1.06], [2.04, 0.98], [2.18, 0.84], [2.12, 0.45], [2.16, 0.12], [2.42, 0.0], [2.72, 0.24], [3.0, 0.72], [3.36, 1.0], [3.74, 0.93], [3.34, 1.02, 1.5], [3.0, 0.82, 1.3], [2.87, 0.42, 0.6], [3.06, 0.05], [3.4, 0.02], [3.72, 0.34], [3.88, 0.95], [3.97, 1.65], [3.92, 2.12], [3.8, 2.02], [3.8, 1.4, 0.6], [3.84, 0.75, 1.5], [3.92, 0.2], [4.16, -0.01], [4.46, 0.2], [4.78, 0.72],
-  [5.16, 1.02], [4.82, 0.9, 1.3], [4.62, 0.5, 1.2], [4.78, 0.1], [5.16, -0.02], [5.54, 0.14], [5.68, 0.52], [5.54, 0.9], [5.24, 1.03, 1.4], [5.24, 0.84, 1.5], [5.57, 0.72, 1.4], [6.0, 0.8], [6.45, 0.9],
+/** „unyo" als ein Strich: x nach rechts, y nach oben, x-Höhe 1 (hier um 1 angehoben, damit die Unterlänge des y Platz hat); dritter Wert hebt an Kreuzungen */
+const WORT: [number, number, number?][] = [
+  [-0.5, 0.05], [-0.3, 1.5], [-0.12, 1.9], [0.05, 2.0], [0.14, 1.85], [0.14, 1.4], [0.18, 1.15], [0.32, 1.0], [0.55, 1.0], [0.78, 1.15], [0.92, 1.5], [0.98, 2.0], [0.98, 1.5], [1.0, 1.15], [1.1, 1.0], [1.3, 1.02], [1.42, 1.4], [1.5, 1.8], [1.62, 1.98], [1.78, 1.92], [1.86, 1.6], [1.86, 1.02], [1.88, 1.55, 0.5], [2.04, 1.9], [2.22, 2.0], [2.38, 1.85], [2.42, 1.5], [2.42, 1.15], [2.55, 1.0], [2.8, 1.2], [2.98, 1.62], [3.06, 1.98], [3.06, 1.4], [3.12, 1.12], [3.28, 1.0], [3.5, 1.04], [3.72, 1.3], [3.86, 1.98], [3.86, 1.3], [3.83, 0.5], [3.7, 0.0], [3.45, -0.15], [3.28, 0.05], [3.45, 0.4, 1.3], [3.9, 0.75], [4.3, 1.12], [4.62, 1.72], [5.0, 2.02], [4.66, 1.9, 1.3], [4.46, 1.5, 1.2], [4.62, 1.1], [5.0, 0.98], [5.38, 1.14], [5.52, 1.52], [5.38, 1.9], [5.08, 2.03, 1.4], [5.08, 1.84, 1.5], [5.41, 1.72, 1.4], [5.84, 1.8], [6.45, 0.9],
 ];
 export const ordoKurve = (g: number, mx: number, mz: number, schluss: T.Vector3[] = [], anfang: T.Vector3[] = []) => {
-  const k = new T.CatmullRomCurve3([...anfang, ...ORDO.map(([x, y, h]) => V((x - 2.75) * g + mx, DICKE * (1 + (h ?? 0) * 1.5), -(y - 0.8) * g + mz)), ...schluss], false, 'centripetal'); k.arcLengthDivisions = 600; return k;
+  const k = new T.CatmullRomCurve3([...anfang, ...WORT.map(([x, y, h]) => V((x - 2.75) * g + mx, DICKE * (1 + (h ?? 0) * 1.5), -(y - 0.8) * g + mz)), ...schluss], false, 'centripetal'); k.arcLengthDivisions = 600; return k;
 };
 interface Koerper { m: T.Mesh; k: C.Body; reihe: number; slot: T.Vector3; dreh: T.Quaternion; von: T.Vector3; vonQ: T.Quaternion; o: number; ordnung: boolean; hoch: number; rang: number; aufQ: T.Quaternion; zieh?: T.Vector3; hind: Hindernis }
 

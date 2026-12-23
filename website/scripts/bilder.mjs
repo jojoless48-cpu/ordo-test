@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'; import { mkdirSync, writeFileSync }
 const { chromium } = createRequire('/opt/node-tools/')('playwright');
 const aus = new URL('../public/bilder/', import.meta.url).pathname; mkdirSync(aus, { recursive: true });
 const srv = await preview({ preview: { port: 0 }, logLevel: 'silent' }), br = await chromium.launch(), p = await br.newPage({ viewport: { width: 1200, height: 1000 } });
-await p.goto(srv.resolvedUrls.local[0] + '?pruef=1&stufe=1'); await p.waitForFunction('window.ordo', null, { timeout: 90000 }); await p.evaluate('ordo.b.anhalten=true');
+await p.goto(srv.resolvedUrls.local[0] + 'werkstatt.html?pruef=1&stufe=1'); await p.waitForFunction('window.ordo', null, { timeout: 90000 }); await p.evaluate('ordo.b.anhalten=true');
 await p.evaluate(`(()=>{const b=ordo.b;b.anhalten=true;b.flach.value=1;b.frei=()=>({x:50,y:40,b:innerWidth-100,h:innerHeight-80});b.c=0;window.K=0;b.lage=()=>K;window.an=(k)=>{K=k;b.c=k};window.foto=(t,q)=>{b.zeichne();return b.canvas.toDataURL(t,q).split(',')[1]}})()`);
 const foto = async (name, js, t, typ = 'webp') => { await p.evaluate(js); await p.evaluate(`ordo.lauf(${t})`); const d = Buffer.from(await p.evaluate(`foto('image/${typ}',.84)`), 'base64'); writeFileSync(aus + name + (typ === 'webp' ? '.webp' : '.jpg'), d); console.log(name, Math.round(d.length / 1024), 'KB'); };
 const Z = (js) => `(()=>{const {w,setze}=ordo;${js}})()`;

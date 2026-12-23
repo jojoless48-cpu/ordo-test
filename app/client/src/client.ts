@@ -1,4 +1,4 @@
-/* ORDO Client: Anmeldung, Flächen, verschlüsselte Objekte, Echtzeit-Sync.
+/* Unyo Client: Anmeldung, Flächen, verschlüsselte Objekte, Echtzeit-Sync.
    Läuft im Browser, in der App und in Node. Alles wird VOR dem Senden verschlüsselt. */
 import * as C from './crypto.js';
 
@@ -179,7 +179,7 @@ export class OrdoClient {
     if (t === 'new') { this.trust.people.push({ userId: p.userId, email: p.email.toLowerCase(), publicKey: p.publicKey, verified: false, since: Date.now() }); this.trustChanged(); }
     return t;
   }
-  /** Nach dem Vergleichen des Fingerabdrucks (persönlich oder am Telefon, nicht über ORDO). Wirft 'fingerprint_mismatch', wenn er nicht passt. */
+  /** Nach dem Vergleichen des Fingerabdrucks (persönlich oder am Telefon, nicht über Unyo). Wirft 'fingerprint_mismatch', wenn er nicht passt. */
   async markVerified(userId: string, fingerprint: string): Promise<void> {
     const p = this.trust.people.find((x) => x.userId === userId), norm = (s: string) => s.replace(/[^0-9a-f]/gi, '').toUpperCase();
     if (!p) throw new OrdoError(404, 'not_found');

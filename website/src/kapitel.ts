@@ -17,7 +17,7 @@ function versucheFremd() {
 export function kapitel() {
   // 1
   $('ziehen').addEventListener('click', () => setze('ordnung', !w.ordnung));
-  hoere('ordnung', (v) => { $('ziehen').textContent = v ? 'Wieder mischen' : 'Am Faden ziehen'; $('ordnung-text').textContent = v ? 'Ordo ist Latein und heißt Ordnung.' : 'Gemacht für Selbstständige und kleine Firmen.'; });
+  hoere('ordnung', (v) => { $('ziehen').textContent = v ? 'Wieder mischen' : 'Am Faden ziehen'; $('ordnung-text').textContent = v ? 'Unyo kommt von unio, Latein für Einheit.' : 'Gemacht für Selbstständige und kleine Firmen.'; });
 
   // 2
   const knoepfe = w.zettel.map((z, i) => {
@@ -73,7 +73,7 @@ export function kapitel() {
     if (!p || (war === 'offen' && !notiz.value.trim())) { sagT(p ? 'Schreib erst etwas auf den Zettel.' : 'Trag ein Passwort ein.'); (p ? notiz : losung).focus(); return; }
     setze('tresor', 'rechnet'); sagT('Der Schlüssel wird berechnet. Das dauert mit Absicht.');
     try {
-      if (war === 'offen') { const { platte, sekunden } = await schliesse(notiz.value, p); setze('platte', platte); losung.value = ''; setze('tresor', 'zu'); const s = Math.max(0.1, sekunden).toFixed(1).replace('.', ','); sagT(`Zu. Den Schlüssel zu berechnen hat ${s} Sekunden gedauert. So viel kostet auch jeder Rateversuch. In ORDO ist es noch mehr Arbeit.`); }
+      if (war === 'offen') { const { platte, sekunden } = await schliesse(notiz.value, p); setze('platte', platte); losung.value = ''; setze('tresor', 'zu'); const s = Math.max(0.1, sekunden).toFixed(1).replace('.', ','); sagT(`Zu. Den Schlüssel zu berechnen hat ${s} Sekunden gedauert. So viel kostet auch jeder Rateversuch. In Unyo ist es noch mehr Arbeit.`); }
       else { const t = await oeffne(p); if (t === null) { setze('tresor', 'zu'); setze('falsch', w.falsch + 1); sagT('Falsches Passwort, der Tresor bleibt zu. Einen zweiten Weg hinein gibt es nicht.'); losung.select(); } else { notiz.value = t; setze('notiz', t); offen2(); sagT(`Offen. Auf dem Zettel steht: „${t}“`); } }
     } catch { setze('tresor', war); sagT('Das hat dein Browser nicht geschafft. Lade die Seite neu und versuch es noch einmal.'); }
   });

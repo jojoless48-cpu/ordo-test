@@ -1,4 +1,4 @@
-/* ORDO Meet: ohne Konto an den Tisch, als Gast mit Link oder mit einem neuen eigenen Tisch. Der Schlüssel hinter dem # verschwindet als Allererstes aus der Adresszeile. */
+/* Unyo Meet: ohne Konto an den Tisch, als Gast mit Link oder mit einem neuen eigenen Tisch. Der Schlüssel hinter dem # verschwindet als Allererstes aus der Adresszeile. */
 const fromHash = location.hash.slice(1); if (location.hash) history.replaceState(null, '', location.pathname);
 
 import '../design/tokens.css';
@@ -32,7 +32,7 @@ function page(cls: string, ...kids: (Node | string | null)[]): void { root.repla
 const sicher = () => h('p', { class: 'klein fuss' }, 'Ton, Bild und Zettel gehen verschlüsselt von Gerät zu Gerät. Nichts wird aufgenommen.');
 
 if (secret) { keep(); lobby(secret); }
-else if (fromHash) page('schmal', h('h1', {}, 'Dieser Link ist unvollständig'), h('p', {}, 'Bitte lass ihn dir noch einmal schicken und öffne ihn ganz.'), button('Zu ORDO Meet', start, 'knopf papier'));
+else if (fromHash) page('schmal', h('h1', {}, 'Dieser Link ist unvollständig'), h('p', {}, 'Bitte lass ihn dir noch einmal schicken und öffne ihn ganz.'), button('Zu Unyo Meet', start, 'knopf papier'));
 else start();
 
 /** Ohne Link: eigenen Tisch aufmachen oder einen Link einsetzen */
@@ -40,8 +40,8 @@ function start(): void {
   kept = null; keep();
   const err = h('p', { class: 'fehler', role: 'alert' }), link = h('input', { type: 'text', inputMode: 'url', placeholder: 'Link einsetzen', 'aria-label': 'Link zu einem Tisch', autocomplete: 'off', spellcheck: false });
   const join = h('form', { class: 'mit-link', novalidate: true, on: { submit: (e: Event) => { e.preventDefault(); const t = link.value.trim(), sec = decodeSecret(t.includes('#') ? t.slice(t.indexOf('#') + 1) : t); if (!sec) { setText(err, 'Das ist kein vollständiger Link zu einem Tisch.'); link.focus(); return; } kept = { secret: t.slice(t.indexOf('#') + 1) }; keep(); lobby(sec); } } }, link, h('button', { type: 'submit', class: 'knopf papier' }, 'Hingehen'));
-  const open = button('Neuen Tisch aufmachen', () => { open.disabled = true; void newTable().then((n) => lobby(n.secret, n)).catch(() => { open.disabled = false; setText(err, 'Das hat nicht geklappt. ORDO Meet braucht eine sichere Verbindung (https).'); }); }, 'knopf dunkel gross');
-  page('empfang', h('div', { class: 'worte' }, h('h1', {}, 'ORDO Meet'), h('p', { class: 'einleitung' }, freieTische ? 'Setzt euch an einen Tisch, auch wenn ihr weit auseinander seid. Mach einen auf und schick den Link herum. Niemand braucht ein Konto.' : 'Mit einem Link setzt du dich ohne Konto dazu. Einen neuen Tisch machst du in ORDO auf.'),
+  const open = button('Neuen Tisch aufmachen', () => { open.disabled = true; void newTable().then((n) => lobby(n.secret, n)).catch(() => { open.disabled = false; setText(err, 'Das hat nicht geklappt. Unyo Meet braucht eine sichere Verbindung (https).'); }); }, 'knopf dunkel gross');
+  page('empfang', h('div', { class: 'worte' }, h('h1', {}, 'Unyo Meet'), h('p', { class: 'einleitung' }, freieTische ? 'Setzt euch an einen Tisch, auch wenn ihr weit auseinander seid. Mach einen auf und schick den Link herum. Niemand braucht ein Konto.' : 'Mit einem Link setzt du dich ohne Konto dazu. Einen neuen Tisch machst du in Unyo auf.'),
     freieTische ? open : null, h('div', { class: 'dazu' }, h('p', {}, 'Du hast schon einen Link?'), join, err)), h('div', { class: 'schaubild', 'aria-hidden': 'true' }, runde()),
     h('p', { class: 'klein fuss' }, 'Bis sechs Personen. Ton, Bild und Zettel gehen verschlüsselt von Gerät zu Gerät. Nichts wird aufgenommen.'));
 }
@@ -96,6 +96,6 @@ function after(sec: RoomSecret, r: Result, host: boolean): void {
   page('schmal ende', h('h1', {}, t), r.reason === 'denied' ? h('p', {}, 'Man hat dich nicht hereingelassen. Vielleicht passt es ein anderes Mal.') : null,
     r.knots.length || cards.length ? h('div', { class: 'mitnehmen' }, h('h2', {}, 'Das ist vom Gespräch geblieben'), r.knots.length ? h('div', { class: 'am-schnuerchen' }, ...r.knots.map((k) => h('div', { class: 'mit' }, knotSvg(k.art), h('span', {}, h('b', {}, k.t || K[k.art]), h('small', {}, K[k.art] + ', ' + k.name))))) : null, ...cards.map((c) => h('div', { class: 'mit' }, h('span', {}, h('b', {}, c.text.split('\n')[0]!.slice(0, 80) || 'Zettel'), h('small', {}, 'Zettel vom Tisch')))),
       button('Alles kopieren', () => { navigator.clipboard.writeText(text).then(() => setText(state, 'Kopiert.'), () => setText(state, 'Kopieren geht hier nicht.')); }, 'knopf papier'), state) : null,
-    host || r.reason !== 'left' ? button('Zu ORDO Meet', start, 'knopf dunkel') : button('Noch einmal anklopfen', () => lobby(sec), 'knopf dunkel'),
-    h('p', { class: 'klein fuss' }, 'Du kannst dieses Fenster schließen. Auf diesem Gerät merkt sich ORDO nur deinen Namen.'));
+    host || r.reason !== 'left' ? button('Zu Unyo Meet', start, 'knopf dunkel') : button('Noch einmal anklopfen', () => lobby(sec), 'knopf dunkel'),
+    h('p', { class: 'klein fuss' }, 'Du kannst dieses Fenster schließen. Auf diesem Gerät merkt sich Unyo nur deinen Namen.'));
 }

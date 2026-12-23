@@ -1,4 +1,4 @@
-/* Fotos lesen, ganz auf dem Gerät: Text (Tesseract) und QR-Codes (ZXing). Beide Teile liefert ORDO selbst aus, nichts wird hochgeladen oder nachgeladen. */
+/* Fotos lesen, ganz auf dem Gerät: Text (Tesseract) und QR-Codes (ZXing). Beide Teile liefert Unyo selbst aus, nichts wird hochgeladen oder nachgeladen. */
 import { createWorker, PSM, type Worker as Leser } from 'tesseract.js';
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 import { dayOf } from './calendar.js';

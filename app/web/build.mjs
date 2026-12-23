@@ -15,7 +15,7 @@ if (ki) {
   const k = await build({ entryPoints: { ki: join(src, 'ki/arbeiter.ts') }, bundle: true, format: 'esm', target: ['es2022', 'chrome113', 'safari26'], minify: true, metafile: true, outdir: tmp, legalComments: 'none', entryNames: '[name]-[hash]', external: ['url', 'fs', 'path', 'module', 'ws', 'perf_hooks', 'worker_threads'], logLevel: 'error' });
   arbeiter = './' + basename(Object.keys(k.metafile.outputs)[0]); cpSync(kiDir, join(tmp, 'ki'), { recursive: true });
 }
-/* Lesen von Fotos: Texterkennung, QR-Codes, iPhone-Bilder. Alles aus festen npm-Fassungen, von ORDO selbst ausgeliefert */
+/* Lesen von Fotos: Texterkennung, QR-Codes, iPhone-Bilder. Alles aus festen npm-Fassungen, von Unyo selbst ausgeliefert */
 { const m = join(here, '../node_modules'), z = join(tmp, 'lesen'), nimm = (von, nach) => cpSync(join(m, von), join(z, nach)); mkdirSync(z); nimm('tesseract.js/dist/worker.min.js', 'leser.js'); nimm('tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'kern.js'); for (const l of ['deu', 'eng']) nimm(`@tesseract.js-data/${l}/4.0.0_best_int/${l}.traineddata.gz`, l + '.traineddata.gz'); nimm('zxing-wasm/dist/reader/zxing_reader.wasm', 'codes.wasm'); await build({ entryPoints: [join(src, 'ki/heic.ts')], outfile: join(z, 'heic.js'), bundle: true, minify: true, format: 'iife', external: ['fs', 'path', 'crypto'], logLevel: 'error' }); }
 const CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' wss://actors.base44-realtime.dev http://127.0.0.1:* http://localhost:* https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' blob: data:; media-src blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
 const csp = base44 ? `<meta http-equiv="Content-Security-Policy" content="${CSP}">\n` : '';
@@ -35,7 +35,7 @@ writeFileSync(join(tmp, 'index.html'), `<!doctype html>
 ${csp}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#EEF0F1">
-<title>ORDO</title>
+<title>Unyo</title>
 <link rel="icon" href="./zeichen.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./zeichen-180.png">
 <link rel="manifest" href="./app.webmanifest">
@@ -46,13 +46,13 @@ ${csp}<meta name="viewport" content="width=device-width, initial-scale=1, viewpo
 </head>
 <body>
 <div id="ordo"></div>
-<noscript>ORDO braucht JavaScript. Alles bleibt dabei auf deinem Gerät.</noscript>
+<noscript>Unyo braucht JavaScript. Alles bleibt dabei auf deinem Gerät.</noscript>
 </body>
 </html>
 `);
 const meet = readFileSync(join(src, 'call/gast.html'), 'utf8').replace('<meta charset="utf-8">\n', `<meta charset="utf-8">\n${csp}`).replace('<link rel="stylesheet" href="./gast.css">', `<link rel="icon" href="./zeichen.svg" type="image/svg+xml">\n<link rel="stylesheet" href="./${schrift}">\n<link rel="stylesheet" href="./${gast.css}">`).replace('src="./gast.js"', `src="./${gast.f}"`);
 writeFileSync(join(tmp, 'meet.html'), meet);
-writeFileSync(join(tmp, 'app.webmanifest'), JSON.stringify({ name: 'ORDO', short_name: 'ORDO', lang: 'de', start_url: './', scope: './', display: 'standalone', background_color: '#EEF0F1', theme_color: '#EEF0F1', icons: [{ src: './zeichen-192.png', sizes: '192x192', type: 'image/png' }, { src: './zeichen-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: './zeichen-maske-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
+writeFileSync(join(tmp, 'app.webmanifest'), JSON.stringify({ name: 'Unyo', short_name: 'Unyo', lang: 'de', start_url: './', scope: './', display: 'standalone', background_color: '#EEF0F1', theme_color: '#EEF0F1', icons: [{ src: './zeichen-192.png', sizes: '192x192', type: 'image/png' }, { src: './zeichen-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: './zeichen-maske-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
 /* Nur die App-Hülle; der Name des Speichers hängt am Inhalt, alte werden beim Wechsel entfernt */
 const shell = readdirSync(tmp).filter((f) => !f.startsWith('gast') && !f.startsWith('ki') && f !== 'lesen' && f !== 'meet.html' && f !== 'sw.js' && f !== 'index.html'), v = createHash('sha256').update(readFileSync(join(tmp, 'index.html'))).update(shell.join()).digest('hex').slice(0, 12);
 writeFileSync(join(tmp, 'sw.js'), readFileSync(join(src, 'sw.js'), 'utf8').replace('__NAME__', 'ordo-' + v).replace('__DATEIEN__', JSON.stringify(['./', ...shell.map((f) => './' + f)])));

@@ -14,7 +14,7 @@ export interface EntryOptions { db: Db; meta: VaultMeta | null; server: boolean;
 export function entry(host: HTMLElement, o: EntryOptions): Promise<Opened> {
   return new Promise((done) => {
     const sheet = h('main', { class: 'eintritt' }), thread = s('svg', { class: 'eintritt-faden', viewBox: '0 0 1000 200', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, s('path', { d: 'M0 40C180 190 330 178 480 96S760 20 1000 70', 'vector-effect': 'non-scaling-stroke' }));
-    const wrap = h('div', { class: 'tuer' }, thread, h('div', { class: 'marke' }, 'ORDO'), sheet); host.append(wrap);
+    const wrap = h('div', { class: 'tuer' }, thread, h('div', { class: 'marke' }, 'Unyo'), sheet); host.append(wrap);
     const finish = (r: Opened) => { if (calm()) wrap.remove(); else { wrap.classList.add('auf'); setTimeout(() => wrap.remove(), 420); } done(r); };
     const page = (...kids: (Node | string | null)[]) => { sheet.replaceChildren(...kids.filter((k): k is Node | string => k !== null)); const t = sheet.querySelector('input') ?? sheet.querySelector('h1'); if (t) { if (t.matches('h1')) t.tabIndex = -1; t.focus(); } if (!calm()) sheet.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
     const link = (t: string, f: () => void) => h('button', { type: 'button', class: 'btn leise', onclick: f }, t);
@@ -25,7 +25,7 @@ export function entry(host: HTMLElement, o: EntryOptions): Promise<Opened> {
       page(h('h1', {}, title), intro ? h('p', {}, intro) : null, h('form', { novalidate: true, onsubmit: async (e: Event) => { e.preventDefault(); if (go.disabled) return; const fehlt = [...sheet.querySelectorAll<HTMLInputElement>('input[type=password]')].find((x) => !x.value); if (fehlt) { err.textContent = 'Gib dein Passwort ein.'; fehlt.focus(); return; } go.disabled = true; go.textContent = 'Einen Moment …'; err.textContent = ''; await new Promise((r) => setTimeout(r, 30)); try { await act(); } catch (x) { err.textContent = passwordWords(x); sheet.querySelector<HTMLInputElement>('input[type=password]')?.select(); } go.disabled = false; go.textContent = button; } }, ...fields, err, go), ...after);
     };
 
-    const choice = () => page(h('h1', {}, 'ORDO einrichten'), h('div', { class: 'zwei' },
+    const choice = () => page(h('h1', {}, 'Unyo einrichten'), h('div', { class: 'zwei' },
       h('button', { onclick: vaultNew }, h('b', {}, 'Nur dieses Gerät'), h('span', {}, freieTische ? 'Ohne Konto. Alles liegt verschlüsselt hier. Anrufe gehen per Link.' : 'Ohne Konto. Alles liegt verschlüsselt hier. Anrufe gehen so nicht.')),
       h('button', { onclick: login }, h('b', {}, 'Mit Konto'), h('span', {}, 'Auf allen deinen Geräten, Ende-zu-Ende verschlüsselt. Mit Anrufen.'))));
     const back = () => (o.server ? link('Zurück', choice) : null);
@@ -75,5 +75,5 @@ export function entry(host: HTMLElement, o: EntryOptions): Promise<Opened> {
 }
 /** Anderer Tab hat den Tresor offen */
 export function busyTab(host: HTMLElement, take: () => void): () => void {
-  const el = h('div', { class: 'tuer' }, h('div', { class: 'marke' }, 'ORDO'), h('main', { class: 'eintritt' }, h('h1', {}, 'ORDO ist schon offen'), h('p', {}, 'Damit nichts durcheinander kommt, schreibt immer nur ein Tab. Der andere speichert und sperrt sich, wenn du hier weitermachst.'), h('button', { class: 'btn stark', onclick: take }, 'Hier weitermachen'))); host.append(el); el.querySelector('button')!.focus(); return () => el.remove();
+  const el = h('div', { class: 'tuer' }, h('div', { class: 'marke' }, 'Unyo'), h('main', { class: 'eintritt' }, h('h1', {}, 'Unyo ist schon offen'), h('p', {}, 'Damit nichts durcheinander kommt, schreibt immer nur ein Tab. Der andere speichert und sperrt sich, wenn du hier weitermachst.'), h('button', { class: 'btn stark', onclick: take }, 'Hier weitermachen'))); host.append(el); el.querySelector('button')!.focus(); return () => el.remove();
 }

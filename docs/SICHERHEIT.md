@@ -1,4 +1,4 @@
-# Sicherheit von ORDO
+# Sicherheit von Unyo
 
 Stand 22.12.2026. Diese Seite sagt, was geschützt ist, was nicht, und was noch fehlt. „Unhackbar“ gibt es nicht. **Vor dem öffentlichen Start muss eine unabhängige Fachfirma Server und Verschlüsselung prüfen.** Bisher haben nur wir selbst geprüft.
 
@@ -19,7 +19,7 @@ Stand 22.12.2026. Diese Seite sagt, was geschützt ist, was nicht, und was noch 
 - wann du angemeldet bist und wann du etwas änderst
 - wie viele Einträge du hast und wie groß sie ungefähr sind
 - wer mit wem eine Fläche teilt und welche Rechte er hat
-- deine Internet-Adresse, solange du verbunden bist. ORDO schreibt sie nicht ins Protokoll; für die Bremse wird nur ein unkenntlicher Wert gespeichert.
+- deine Internet-Adresse, solange du verbunden bist. Unyo schreibt sie nicht ins Protokoll; für die Bremse wird nur ein unkenntlicher Wert gespeichert.
 - bei Anrufen: wer den Raum öffnet und wie viele verbunden sind. Bild und Ton nicht. Die Teilnehmer sehen gegenseitig ihre Internet-Adressen, weil sie direkt verbunden sind.
 
 ## Was NICHT geschützt ist
@@ -36,7 +36,7 @@ Stand 22.12.2026. Diese Seite sagt, was geschützt ist, was nicht, und was noch 
 
 ## Fingerabdrücke vergleichen
 
-Beim ersten Kontakt muss ORDO dem Server glauben, welcher Schlüssel zu einer Person gehört. Vergleicht den Fingerabdruck einmal persönlich oder am Telefon, nicht über ORDO selbst. Danach merkt sich das Gerät den Schlüssel. Ändert er sich, stoppt ORDO und fragt. Das ist harmlos, wenn die Person ein neues Konto hat. Es kann aber auch jemand sein, der sich dazwischenschaltet.
+Beim ersten Kontakt muss Unyo dem Server glauben, welcher Schlüssel zu einer Person gehört. Vergleicht den Fingerabdruck einmal persönlich oder am Telefon, nicht über Unyo selbst. Danach merkt sich das Gerät den Schlüssel. Ändert er sich, stoppt Unyo und fragt. Das ist harmlos, wenn die Person ein neues Konto hat. Es kann aber auch jemand sein, der sich dazwischenschaltet.
 
 ## Betrieb
 
@@ -63,7 +63,7 @@ Beim ersten Kontakt muss ORDO dem Server glauben, welcher Schlüssel zu einer Pe
 `app/tests/security.test.ts` (Server, Anmeldung, Mengen), `security-keys.test.ts` (bösartiger Server, entferntes und bösartiges Mitglied), `security-csp.test.ts` (Schutzregeln im echten Browser), `foundation.test.ts` (Grundlagen).
 
 ## Programm, Post und Fotos
-- **Zugangsdaten** liegen nur im verschlüsselten Tresor. Das Hauptprogramm bekommt sie je Aufruf und speichert sie nicht. Sie gehen direkt zum Anbieter, nie über einen ORDO-Server. TLS ab 1.2 mit gültigem Zertifikat ist Pflicht.
+- **Zugangsdaten** liegen nur im verschlüsselten Tresor. Das Hauptprogramm bekommt sie je Aufruf und speichert sie nicht. Sie gehen direkt zum Anbieter, nie über einen Unyo-Server. TLS ab 1.2 mit gültigem Zertifikat ist Pflicht.
 - Die Oberfläche darf nur acht feste Aufrufe (`haupt.cjs`, `ERLAUBT`), geprüft nach Fenster und Herkunft. Fehler kommen als Kürzel, ohne Inhalte.
 - **Briefe** werden als Text gezeigt. HTML, Bilder und Zählpixel werden nie geladen. Links zeigen ihr echtes Ziel und öffnen außen. Eine Mail ist unterwegs **nicht** Ende-zu-Ende verschlüsselt; das steht in der Schleuse.
 - Senden, Kontakte übertragen und Dateien speichern gehen nur durch die Schleuse. Das regelmäßige Abholen ist mit dem Verbinden freigegeben.

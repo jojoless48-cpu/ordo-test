@@ -1,4 +1,4 @@
-/* Der Link zum Tisch: kopieren, verschicken. Gleich für App und ORDO Meet. */
+/* Der Link zum Tisch: kopieren, verschicken. Gleich für App und Unyo Meet. */
 import { gastLink } from '../core/ort.js';
 import { button, h, sheet } from './dom.js';
 import type { Tisch } from './tisch.js';

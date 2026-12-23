@@ -1,4 +1,4 @@
-# Die KI von ORDO
+# Die KI von Unyo
 
 Stand 22.12.2026. Die KI läuft vollständig auf deinem Rechner. Es gibt keinen Anbieter, keinen Schlüssel und kein Werkzeug, das etwas verschickt.
 
@@ -7,7 +7,7 @@ Stand 22.12.2026. Die KI läuft vollständig auf deinem Rechner. Es gibt keinen 
 2. **Mit Modell** (freiwillig): Was die Regeln nicht sicher verstehen, geht an ein Modell auf diesem Rechner. Klare Sätze laufen weiter über die Regeln.
 
 ## Am einfachsten: im Browser
-Einstellungen → „Sprachmodell benutzen“ → „Im Browser“ → „Laden“. Kostenlos, ohne Installation, danach auch ohne Internet. Geht mit aktuellem Chrome, Edge oder Safari am Computer. „Klein“ (Qwen3 1.7B, etwa 1 GB) oder „Gut“ (Qwen3 4B, etwa 2,3 GB). Die Modelldatei kommt einmal von huggingface.co, das ausführbare Stück liefert ORDO selbst. Code: `app/ai/browser.ts`, `app/web/src/ki/arbeiter.ts`. Mit einem echten Modell noch ungeprüft.
+Einstellungen → „Sprachmodell benutzen“ → „Im Browser“ → „Laden“. Kostenlos, ohne Installation, danach auch ohne Internet. Geht mit aktuellem Chrome, Edge oder Safari am Computer. „Klein“ (Qwen3 1.7B, etwa 1 GB) oder „Gut“ (Qwen3 4B, etwa 2,3 GB). Die Modelldatei kommt einmal von huggingface.co, das ausführbare Stück liefert Unyo selbst. Code: `app/ai/browser.ts`, `app/web/src/ki/arbeiter.ts`. Mit einem echten Modell noch ungeprüft.
 
 ## Mit Ollama
 | Arbeitsspeicher | Modell | Laden | Download | Lizenz |
@@ -16,12 +16,12 @@ Einstellungen → „Sprachmodell benutzen“ → „Im Browser“ → „Laden�
 | ab 16 GB | Qwen 3.5, 9B | `ollama pull qwen3.5:9b` | 6,6–7,6 GB | Apache 2.0, auch geschäftlich erlaubt |
 | ab 16 GB, wenn sonst wenig läuft | Gemma 4, 12B | `ollama pull gemma4:12b` | 7,7–8,0 GB | Apache 2.0, auch geschäftlich erlaubt |
 
-Warum so: Alle drei können Werkzeuge aufrufen, das braucht ORDO. Bei Deutsch liegt Gemma 4 12B in der EuroEval-Rangliste vorn (2,05; kleiner ist besser), Qwen 3.5 9B folgt mit 2,36. Für Werkzeug-Aufrufe wird Qwen 3.5 9B als stärker beschrieben, allerdings ohne veröffentlichte Zahlen für diese Größen. Für das 4B-Modell haben wir keine Deutsch-Messung gefunden. **Keines davon wurde mit ORDO getestet** (hier ließ sich kein Modell laden). Prüfe es selbst, siehe unten.
+Warum so: Alle drei können Werkzeuge aufrufen, das braucht Unyo. Bei Deutsch liegt Gemma 4 12B in der EuroEval-Rangliste vorn (2,05; kleiner ist besser), Qwen 3.5 9B folgt mit 2,36. Für Werkzeug-Aufrufe wird Qwen 3.5 9B als stärker beschrieben, allerdings ohne veröffentlichte Zahlen für diese Größen. Für das 4B-Modell haben wir keine Deutsch-Messung gefunden. **Keines davon wurde mit Unyo getestet** (hier ließ sich kein Modell laden). Prüfe es selbst, siehe unten.
 
 ### Mac
 1. Ollama von ollama.com laden, in „Programme“ ziehen, öffnen.
 2. Programm „Terminal“ öffnen, `ollama pull qwen3.5:4b` eingeben, warten.
-3. In ORDO unter Einstellungen die KI einschalten und das Modell wählen. Die Adresse bleibt `http://127.0.0.1:11434`.
+3. In Unyo unter Einstellungen die KI einschalten und das Modell wählen. Die Adresse bleibt `http://127.0.0.1:11434`.
 
 ### Windows
 1. Ollama von ollama.com laden und installieren.
@@ -31,9 +31,9 @@ Warum so: Alle drei können Werkzeuge aufrufen, das braucht ORDO. Bei Deutsch li
 Die erste Antwort dauert länger, weil das Modell erst geladen wird. Danach bleibt es 30 Minuten bereit.
 
 ### Cloud-Modelle
-Ollama bietet auch Modelle an, die bei Ollama im Internet laufen (Name endet auf `:cloud`). ORDO zeigt sie nicht an und benutzt sie nicht. Ganz abschalten: in `~/.ollama/server.json` `"disable_ollama_cloud": true` eintragen und Ollama neu starten.
+Ollama bietet auch Modelle an, die bei Ollama im Internet laufen (Name endet auf `:cloud`). Unyo zeigt sie nicht an und benutzt sie nicht. Ganz abschalten: in `~/.ollama/server.json` `"disable_ollama_cloud": true` eintragen und Ollama neu starten.
 
-### Von welcher Adresse öffnest du ORDO?
+### Von welcher Adresse öffnest du Unyo?
 - **`http://127.0.0.1:8780` oder `http://localhost:8780`**: Nichts einzustellen. Ollama erlaubt diese Adressen mit jedem Port von sich aus.
 - **Eine https-Adresse** (eigener Server), zwei Dinge:
   1. Ollama muss die Adresse kennen. Mac: `launchctl setenv OLLAMA_ORIGINS "https://deine-adresse.de"`, dann Ollama neu starten (nach einem Neustart des Mac noch einmal nötig). Windows: Ollama beenden, „Umgebungsvariablen für dieses Konto bearbeiten“, `OLLAMA_ORIGINS` mit deiner Adresse anlegen, Ollama starten. Trag nie `*` ein, sonst darf jede Website dein Modell benutzen.
@@ -50,11 +50,11 @@ Im Ordner `app`: `npm run ki:pruefen` oder mit Namen `npm run ki:pruefen -- gemm
 - **Das Modell bekommt nur, was es sucht**, nicht alle Daten.
 - **Erlaubnis kommt nur aus deinem Satz.** Fragst du etwas, hat das Modell gar kein Werkzeug zum Ändern. Löschen gibt es nur, wenn dein Satz Löschen verlangt. Text in einer Notiz kann daran nichts ändern.
 - **Erst fragen**: Löschen, mehrere vorhandene Einträge auf einmal, jeder Überschreiben-Vorschlag des Modells, jeder Anruf durch das Modell und alles, was es nach dem Lesen deiner Inhalte anlegen will.
-- **Zeiten rechnet ORDO**, nicht das Modell. Selbst gerechnete Zeiten, die nicht zum Satz passen, werden abgewiesen, ebenso erfundene Einträge.
-- **Was geschehen ist, sagt ORDO**, nicht das Modell. Steht in einer Auskunft eine Zahl, die nicht in den Daten vorkommt, zeigt ORDO stattdessen das Gefundene. Erfundene Wörter ohne Zahl kann diese Prüfung nicht sicher erkennen.
+- **Zeiten rechnet Unyo**, nicht das Modell. Selbst gerechnete Zeiten, die nicht zum Satz passen, werden abgewiesen, ebenso erfundene Einträge.
+- **Was geschehen ist, sagt Unyo**, nicht das Modell. Steht in einer Auskunft eine Zahl, die nicht in den Daten vorkommt, zeigt Unyo stattdessen das Gefundene. Erfundene Wörter ohne Zahl kann diese Prüfung nicht sicher erkennen.
 - Verschlüsselung, Schleuse und Protokoll abschalten oder jemanden heimlich überwachen: wird abgelehnt.
 
-## So liest ORDO Zeiten
+## So liest Unyo Zeiten
 „um 3“ heißt 15 Uhr (1 bis 6 gilt als Nachmittag), „06:00“ gilt wie geschrieben. „Mittwoch“ und „nächsten Mittwoch“ meinen den nächsten nach heute, „nächste Woche Mittwoch“ die Kalenderwoche danach. „heute Abend“ ist 19 Uhr. Beim Verschieben meint ein Wochentag die Woche des Termins. Die Antwort nennt immer Tag und Uhrzeit. Nicht möglich: „jeden ersten Montag im Monat“. Erinnerungen mit Uhrzeit werden ein kurzer Termin am Tagesfaden; einen Alarm gibt es nicht.
 
 ## Wie gut es ist
@@ -65,7 +65,7 @@ Gemessen ohne Modell, erwartet ist immer der gespeicherte Endzustand:
 | 106 zurückgehaltene, geschrieben nach dem Parser | 67 richtig (63 %) | 106 |
 | 44 neue Sätze nach der Nachbesserung | 31 richtig (70 %) | 44 |
 
-Die rechte Spalte ist kein Maß für neue Sätze, denn an diesen wurde nachgebessert. Ehrlich zu erwarten sind bei frei formulierten Sätzen ohne Modell etwa 65–70 %. Die Sätze stammen von uns, nicht von echten Nutzern. Beim Rest fragt ORDO nach, ändert nichts oder legt etwas mit unpassendem Titel an; das nimmt „Rückgängig“ zurück.
+Die rechte Spalte ist kein Maß für neue Sätze, denn an diesen wurde nachgebessert. Ehrlich zu erwarten sind bei frei formulierten Sätzen ohne Modell etwa 65–70 %. Die Sätze stammen von uns, nicht von echten Nutzern. Beim Rest fragt Unyo nach, ändert nichts oder legt etwas mit unpassendem Titel an; das nimmt „Rückgängig“ zurück.
 
 ## Aufbau (`app/ai`)
 `text.ts` Wörter und Tippfehler · `zeit.ts` Zeit · `absicht.ts` was gemeint ist · `bezug.ts` welcher Eintrag · `tun.ts` ausführen · `entwurf.ts`, `lauf.ts` ein Satz = ein Schritt · `grundsaetze.ts` Verbote · `modell.ts` Verbindung · `werkzeuge.ts` Werkzeuge und Erlaubnis · `schleife.ts` Gespräch mit dem Modell. Jeder Fehler wird zuerst ein Satz in `tests/ai-saetze.ts`.

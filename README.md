@@ -1,9 +1,9 @@
-# ORDO
+# Unyo
 
 Der rote Faden durch deinen Tag: Notizen, Listen, Kalender, Kontakte, eine lokale KI und Anrufe „am Tisch“ auf einer Fläche. Ende-zu-Ende verschlüsselt.
 
 - App: https://ordo-0ca86a07.base44.app
-- ORDO Meet (Anruf ohne Konto): https://ordo-0ca86a07.base44.app/meet
+- Unyo Meet (Anruf ohne Konto): https://ordo-0ca86a07.base44.app/meet
 
 | Ordner | Inhalt |
 |---|---|

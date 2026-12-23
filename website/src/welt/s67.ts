@@ -83,7 +83,7 @@ export function station7(c: Kontext): Station {
   const sn = schnuerung(c.faden, UB, UH, 0.3, 0.085); sn.g.position.y = 0.14; sn.g.children.forEach((q) => (q.name = 'schnur')); post.add(sn.g); sn.wickle(0);
 
   // liegt unter dem Umschlag und kommt erst zum Vorschein, wenn er abgeflogen ist
-  const dank = c.ding(blatt(2.6, 1.7, { feld: c.bogen.feld(2.6, 1.7, (x) => { schreib(x, 'Danke!', 0.45, 0.95, 0.72, HAND, FARBE.tinte, 600); schreib(x, 'Bis bald, ORDO', 0.5, 1.35, 0.27, HAND, FARBE.tinte2, 600); }, 150), farbe: 'butter', d: 0.004, r: 0.02, nx: 2, nz: 2 })); dank.position.y = 0.003; dank.rotation.y = 0.07; dank.castShadow = false; dank.name = 'dank'; g.add(dank);
+  const dank = c.ding(blatt(2.6, 1.7, { feld: c.bogen.feld(2.6, 1.7, (x) => { schreib(x, 'Danke!', 0.45, 0.95, 0.72, HAND, FARBE.tinte, 600); schreib(x, 'Bis bald, Unyo', 0.5, 1.35, 0.27, HAND, FARBE.tinte2, 600); }, 150), farbe: 'butter', d: 0.004, r: 0.02, nx: 2, nz: 2 })); dank.position.y = 0.003; dank.rotation.y = 0.07; dank.castShadow = false; dank.name = 'dank'; g.add(dank);
 
   // Karte, auf der die getippte Adresse steht
   const s = new Schrift(KB, KH, 170), karte = c.ding(blatt(KB, KH, { feld: s.feld, d: 0.04, r: 0.08, nx: 10, nz: 10, biege: (x, z) => V(x, 0.03 * Math.cos((x / KB) * PI), z) }), s.stoff); karte.name = 'karte'; post.add(karte); let neu = true;
@@ -94,7 +94,7 @@ export function station7(c: Kontext): Station {
       x.font = `600 58px ${HAND}`;
       if (x.measureText(t).width / 100 <= KB - 0.9) schreib(x, t, 0.45, 1.64, 0.58, HAND, FARBE.tinte, 600);
       else { const i = t.indexOf('@') > 0 ? t.indexOf('@') : Math.ceil(t.length / 2); schreib(x, t.slice(0, i), 0.45, 1.64, 0.55, HAND, FARBE.tinte, 600, KB - 0.9); schreib(x, t.slice(i), 0.45, 2.44, 0.55, HAND, FARBE.tinte, 600, KB - 2.2); }
-      x.strokeStyle = FARBE.tinte2; x.lineWidth = 0.03; x.strokeRect(KB - 1.25, KH - 1.35, 0.85, 1.0); schreib(x, 'ORDO', KB - 1.13, KH - 0.76, 0.24, TEXT, FARBE.tinte2, 650, 0.6);
+      x.strokeStyle = FARBE.tinte2; x.lineWidth = 0.03; x.strokeRect(KB - 1.25, KH - 1.35, 0.85, 1.0); schreib(x, 'Unyo', KB - 1.13, KH - 0.76, 0.24, TEXT, FARBE.tinte2, 650, 0.6);
     }); neu = true;
   }, true);
 

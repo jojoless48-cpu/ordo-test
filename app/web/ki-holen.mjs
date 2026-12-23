@@ -1,4 +1,4 @@
-// Holt den ausführbaren Teil der Browser-KI (MLC, Apache-2.0) in web/ki. Feste Fassung, jede Datei gegen ihre Prüfsumme; ORDO liefert sie danach selbst aus.
+// Holt den ausführbaren Teil der Browser-KI (MLC, Apache-2.0) in web/ki. Feste Fassung, jede Datei gegen ihre Prüfsumme; Unyo liefert sie danach selbst aus.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

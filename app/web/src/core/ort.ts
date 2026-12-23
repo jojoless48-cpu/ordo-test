@@ -1,8 +1,8 @@
-/* Wo ORDO gerade läuft. Beim Bauen für Base44 setzt build.mjs die App-Kennung; auf dem eigenen Server bleibt sie leer. */
+/* Wo Unyo gerade läuft. Beim Bauen für Base44 setzt build.mjs die App-Kennung; auf dem eigenen Server bleibt sie leer. */
 import { WsRelay, type WsRelayOptions } from '../../../client/src/call.js';
 import { base44Dial } from '../../../client/src/call-dial.js';
 declare const __BASE44__: string; declare const __PROGRAMM__: boolean;
-/** Hier liegen Website und ORDO Meet; Gäste kommen immer im Browser */
+/** Hier liegen Website und Unyo Meet; Gäste kommen immer im Browser */
 export const NETZ = 'https://ordo-0ca86a07.base44.app';
 export const PROGRAMM = typeof __PROGRAMM__ === 'boolean' && __PROGRAMM__;
 export const BASE44 = typeof __BASE44__ === 'string' ? __BASE44__ : '';

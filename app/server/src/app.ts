@@ -1,4 +1,4 @@
-/* ORDO Server: Konten (Zero-Knowledge), Flächen mit Mitgliedern, verschlüsselte Objekte, Echtzeit-Benachrichtigung.
+/* Unyo Server: Konten (Zero-Knowledge), Flächen mit Mitgliedern, verschlüsselte Objekte, Echtzeit-Benachrichtigung.
    Grundsatz: Der Server sieht nie Klartext und nie einen Schlüssel. Er prüft nur, WER etwas lesen/schreiben darf. */
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import websocket from '@fastify/websocket';
@@ -22,7 +22,7 @@ const EMAIL = z.string().trim().toLowerCase().email().max(254);
 /* Anruf-Netz: STUN für direkte Verbindungen, optional eigener TURN-Server (coturn, „use-auth-secret“), der nur verschlüsselte Pakete weiterreicht */
 export interface IceOptions { stun?: string[]; turn?: string[]; turnSecret?: string; ttlSeconds?: number }
 /* Verbindungen zu Anbietern: nur öffentliche Kennungen. Die Anmeldung beim Anbieter läuft direkt im Browser (PKCE),
-   Zugangsschlüssel des Anbieters erreichen den ORDO-Server nie unverschlüsselt. */
+   Zugangsschlüssel des Anbieters erreichen den Unyo-Server nie unverschlüsselt. */
 export interface ProviderOptions { microsoft?: { clientId: string; authority?: string; api?: string }; google?: { clientId: string; auth?: string; people?: string; calendar?: string; userinfo?: string } }
 /* Obergrenzen je Konto gegen Vollschreiben und Überlasten; für einen eigenen Server frei wählbar */
 export interface Limits { spaces: number; itemsPerSpace: number; bytesPerUser: number; membersPerSpace: number; sessions: number; socketsPerUser: number; registerPerHour: number; preloginPerHour: number; lookupsPerHour: number; burst: number; perSecond: number }

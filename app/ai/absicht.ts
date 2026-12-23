@@ -36,7 +36,7 @@ export interface Verstanden { absicht: Absicht; sicher: boolean }
 /* ---------- Wörterbuch ---------- */
 const ARTIKEL = W('nen ne ner nem der die das den dem des ein eine einen einem einer eines mein meine meinen meinem meiner unser unsere unseren unserem unserer dein deine');
 const FUELL = W('bitte mal eben kurz schnell doch noch einfach gerade gern gerne danke dann auch mir uns wieder nochmal jetzt unbedingt endlich');
-const VORSPANN = W('hey hallo hi he ok okay also ja so ordo du bitte und dann ach äh ähm hm mal ach nee nein');
+const VORSPANN = W('hey hallo hi he ok okay also ja so ordo unyo du bitte und dann ach äh ähm hm mal ach nee nein');
 const TYP = new Map<string, Art>(([['termin', 'termin termine termins treffen meeting besprechung verabredung ereignis'], ['aufgabe', 'aufgabe aufgaben todo todos to-do to-dos punkt task'], ['notiz', 'notiz notizen zettel notitz'], ['liste', 'liste listen einkaufsliste'], ['kontakt', 'kontakt kontakte kontakten adresse']] as [Art, string][]).flatMap(([a, l]) => [...W(l)].map((w) => [w, a] as [string, Art])));
 /** Wörter, die nur die Art nennen und im Titel nichts verloren haben */
 const TYPWORT = W('termin termine aufgabe aufgaben todo todos to-do notiz notizen zettel kontakt kontakte liste punkt task notitz');
@@ -170,7 +170,7 @@ export function verstehe(src: string, jetzt: Date): Verstanden | null {
   if (hoeflich && ts.some((t) => t.t === 'erinnern') && ts.some((t) => W('mich uns').has(t.t))) { erinnern = true; ts = ts.filter((t) => !W('mich uns erinnern daran').has(t.t)); }
   if (!ts.length) return ja({ a: 'nichts', text: 'Hallo. Sag mir, was ich anlegen, ändern oder suchen soll.' });
   if (ts.length > 2 && ts.at(-1)!.t === 'vergessen' && ts.at(-2)!.t === 'nicht') { muss = true; ts = ts.slice(0, -2); }
-  if (ts.length > 1 && W('bitte danke ordo okay ok mal').has(ts.at(-1)!.t)) ts = ts.slice(0, -1);
+  if (ts.length > 1 && W('bitte danke ordo unyo okay ok mal').has(ts.at(-1)!.t)) ts = ts.slice(0, -1);
   while (ts.length && ts.at(-1)!.raw === ',') ts.pop();
   const n = ts.length, w0 = ts[0]!.t, wl = ts.at(-1)!.t;
 

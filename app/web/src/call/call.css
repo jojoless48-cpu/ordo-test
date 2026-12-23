@@ -139,7 +139,7 @@
 .zug-inhalt.zieht { animation: ziehen 900ms var(--sanft) 1; }
 @keyframes ziehen { 0% { transform: none; } 18% { transform: translateY(26px); } 40% { transform: translateY(-3px); } 58% { transform: translateY(15px); } 80%, 100% { transform: none; } }
 
-/* ---------- ORDO Meet: Empfang, Vorraum, Abschied ---------- */
+/* ---------- Unyo Meet: Empfang, Vorraum, Abschied ---------- */
 body.gast-seite { margin: 0; background: var(--grund); min-height: 100dvh; }
 .vorraum { min-height: 100dvh; padding: 28px 20px max(20px, env(safe-area-inset-bottom)); display: grid; align-content: center; justify-items: center; gap: 16px; text-align: center; } .vorraum h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 600; letter-spacing: -.025em; line-height: 1.12; } .vorraum > p { max-width: 46ch; }
 .vorraum :is(input) { width: 100%; min-height: 50px; padding: 10px 14px; border: 1.5px solid var(--tinte-3); border-radius: var(--r-m); background: var(--blatt); font-size: 16px; user-select: text; -webkit-user-select: text; } .vorraum input::placeholder { color: var(--tinte-2); opacity: 1; }

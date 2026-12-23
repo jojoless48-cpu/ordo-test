@@ -3,13 +3,13 @@
 Regel: Nichts geht verloren. Der volle Stand vor dem Kürzen liegt im Zweig `voll-2026-12-22`, die alten Beschreibungen in `docs/archiv/`. Neue Ideen kommen unten auf die Merkliste.
 
 ## 0. Beta (seit 23.12.2026)
-- Die Website bietet keinen Download mehr an, nur die Bewerbung für die Beta. Wer angenommen wird, bekommt ORDO nach dem offiziellen Start 6 Monate gratis.
+- Die Website bietet keinen Download mehr an, nur die Bewerbung für die Beta. Wer angenommen wird, bekommt Unyo nach dem offiziellen Start 6 Monate gratis.
 - Bewerbungen liegen in Base44 in `BetaBewerbung`, nur für Verwalter lesbar. Zusagen schickt niemand von selbst: erst mit Freigabe.
 - Entschieden am 23.12.2026: Wer die 6 Gratismonate beginnt, gibt dabei Zahlungsdaten an; danach startet das Abo von selbst. Dafür nötig: Bezahldienst (Kartendaten nie bei uns), Preis und Startdatum gut sichtbar vor dem Knopf „zahlungspflichtig bestellen“, Bestätigung per Mail, Kündigungsknopf, Erinnerung vor der ersten Abbuchung. Im Beta-Formular werden keine Zahlungsdaten abgefragt.
 - Merken: Zusagen einlösen können, wenn es Bezahlung gibt. Bewerbungen ohne Zusage zum Start löschen.
 - Newsletter (monatlich, damals mit 3 Gratismonaten) ruht. Die alte Seite dafür liegt in der Geschichte von `website/`, zuletzt in `77fe79b`, ebenso die Download-Seite `laden.html`.
 
-## 1. ORDO Meet perfekt machen (zuerst, sobald die App online ist und gut läuft)
+## 1. Unyo Meet perfekt machen (zuerst, sobald die App online ist und gut läuft)
 **Was bleibt:** der Tisch und das Teilen des Bildschirms in der Mitte. Das ist der Kern.
 
 **Frage:** Was, wenn 100 Leute da sind? Alle müssen sichtbar sein und an den Tisch passen.
@@ -28,8 +28,8 @@ Regel: Nichts geht verloren. Der volle Stand vor dem Kürzen liegt im Zweig `vol
 
 ## 2. KI anlernen, Beruf für Beruf
 Ziel: alle Arbeiten am Rechner. Reihenfolge: Büro und Vertrieb, dann Buchhaltung, Steuern und Berichte für Selbstständige, dann Programmieren, danach der Rest.
-- Rechnen tut immer ORDO selbst, nie das Modell. Buchhaltung braucht dafür eigene Bausteine: Belege, Konten, Umsatzsteuer, Ausgabenliste, Export für Steuerprogramme.
-- Bei Steuern und Recht steht immer dabei: ORDO ist kein Steuerberater, ein Fachmensch prüft.
+- Rechnen tut immer Unyo selbst, nie das Modell. Buchhaltung braucht dafür eigene Bausteine: Belege, Konten, Umsatzsteuer, Ausgabenliste, Export für Steuerprogramme.
+- Bei Steuern und Recht steht immer dabei: Unyo ist kein Steuerberater, ein Fachmensch prüft.
 - Werkzeug: Übungsgespräche mit den echten Werkzeugen erzeugen, Modell nachtrainieren (braucht eine Grafikkarte), gegen feste Prüfaufgaben messen. Nur besser gemessene Modelle kommen in die App.
 - Anpassung an den Menschen: Antworten aus der Einrichtung (Arbeit, Anrede, Länge) sind drin. Weitere Fragen unauffällig dort, wo man eine Funktion zum ersten Mal benutzt.
 
@@ -39,4 +39,4 @@ Kleiner Server in Deutschland (Vorschlag: Hetzner CX33) plus Domain. Vertrag üb
 ## Merkliste
 **Herausgenommen am 22.12.2026 (liegt fertig im Zweig `voll-2026-12-22` oder ist im Archiv beschrieben):** Bereiche, Mindmaps und Zweige, Widgets, Sticker, Teamflächen und Ausschnitt-Werkzeug, Telefon mit Leitungen, Nachrichten aus Messengern, Dateien aus Speichern, Firmenarchiv, Meine Karte mit QR-Code, Messe-Modus und Nachfassen, Tagesbrief, Wochenrückblick, Spracheingabe, Verbindung zu Microsoft 365 und Google über deren Anmeldung.
 
-**Ideen:** Haptik (Vibrieren) am Handy · Outlook und Microsoft 365 (braucht eine Anmeldung von ORDO bei Microsoft) · mehrere Karten auf einem Foto · Handschrift besser lesen (größeres Modell mit Augen) · Foto direkt vom Handy an ORDO schicken · bessere KI auf eigenem Server oder bezahlt, freiwillig über die Schleuse · unterschriebenes Programm ohne Warnung beim Start (kostet jährlich) · Update-Dateien zusätzlich mit eigenem Schlüssel unterschreiben, damit ein gekapertes GitHub-Konto nicht reicht.
+**Ideen:** Haptik (Vibrieren) am Handy · Outlook und Microsoft 365 (braucht eine Anmeldung von Unyo bei Microsoft) · mehrere Karten auf einem Foto · Handschrift besser lesen (größeres Modell mit Augen) · Foto direkt vom Handy an Unyo schicken · bessere KI auf eigenem Server oder bezahlt, freiwillig über die Schleuse · unterschriebenes Programm ohne Warnung beim Start (kostet jährlich) · Update-Dateien zusätzlich mit eigenem Schlüssel unterschreiben, damit ein gekapertes GitHub-Konto nicht reicht.

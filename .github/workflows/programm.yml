@@ -1,4 +1,4 @@
-# Baut ORDO für Windows, Mac und Linux und legt die Dateien als Fassung ab. Startet NUR von Hand: Actions → „Programm bauen“ → Run workflow.
+# Baut Unyo für Windows, Mac und Linux und legt die Dateien als Fassung ab. Startet NUR von Hand: Actions → „Programm bauen“ → Run workflow.
 name: Programm bauen
 on:
   workflow_dispatch:
@@ -30,8 +30,8 @@ jobs:
         with:
           name: ${{ matrix.os }}
           path: |
-            programm/fertig/ORDO-Windows.exe
-            programm/fertig/ORDO-Linux.AppImage
+            programm/fertig/Unyo-Windows.exe
+            programm/fertig/Unyo-Linux.AppImage
             programm/fertig/latest*.yml
             programm/fertig/*.blockmap
           if-no-files-found: error
@@ -57,7 +57,7 @@ jobs:
         with:
           name: macos-latest
           path: |
-            programm/fertig/ORDO-Mac.dmg
+            programm/fertig/Unyo-Mac.dmg
             programm/fertig/latest*.yml
             programm/fertig/*.blockmap
           if-no-files-found: error
@@ -70,8 +70,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: dateien, merge-multiple: true, pattern: '{windows,ubuntu}-latest' }
       - run: |
-          cd dateien && sha256sum ORDO-* > Pruefsummen.txt
-          gh release create "v0.1.${GITHUB_RUN_NUMBER}" ORDO-* latest*.yml Pruefsummen.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ORDO 0.1.${GITHUB_RUN_NUMBER}" --notes "Erste Fassungen. Noch ohne Unterschrift, deshalb warnen Windows und Mac beim ersten Start."
+          cd dateien && sha256sum Unyo-* > Pruefsummen.txt
+          gh release create "v0.1.${GITHUB_RUN_NUMBER}" Unyo-* latest*.yml Pruefsummen.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Unyo 0.1.${GITHUB_RUN_NUMBER}" --notes "Erste Fassungen. Noch ohne Unterschrift, deshalb warnen Windows und Mac beim ersten Start."
         env: { GH_TOKEN: '${{ github.token }}' }
   mac-dazu:
     needs: [mac, ablegen]
@@ -81,5 +81,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: macos-latest, path: dateien }
-      - run: cd dateien && gh release upload "v0.1.${GITHUB_RUN_NUMBER}" ORDO-Mac.dmg $(ls latest-mac.yml 2>/dev/null) --repo "$GITHUB_REPOSITORY"
+      - run: cd dateien && gh release upload "v0.1.${GITHUB_RUN_NUMBER}" Unyo-Mac.dmg $(ls latest-mac.yml 2>/dev/null) --repo "$GITHUB_REPOSITORY"
         env: { GH_TOKEN: '${{ github.token }}' }

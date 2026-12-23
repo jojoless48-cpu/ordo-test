@@ -95,7 +95,7 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
       ring(); r.timer = setInterval(ring, RING);
     } catch (e) {
       const code = (e as { code?: string }).code;
-      fail(code === 'not_found' ? `Zu ${email} gibt es kein ORDO-Konto. Mit einem Link geht es auch ohne.` : code === 'key_changed' ? `Bei ${c.name} hat sich der Sicherheitsschlüssel geändert. Frag erst persönlich nach, ob das stimmt.` : 'Das Klingeln hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.', code === 'key_changed' ? [] : [link]);
+      fail(code === 'not_found' ? `Zu ${email} gibt es kein Unyo-Konto. Mit einem Link geht es auch ohne.` : code === 'key_changed' ? `Bei ${c.name} hat sich der Sicherheitsschlüssel geändert. Frag erst persönlich nach, ob das stimmt.` : 'Das Klingeln hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.', code === 'key_changed' ? [] : [link]);
     }
   }
   async function pairs(cl: CallClient) { return (await cl.listSpaces()).filter((s) => s.kind === 'team' && s.name === SPACE); }
@@ -186,7 +186,7 @@ export function mountCall(root: HTMLElement, deps: MountDeps): CallController {
       if (offers.has(i.spaceId)) continue;
       const who = contactOf(mail(i.from))?.name, changed = i.trust === 'changed';
       const end = () => { offers.get(i.spaceId)?.remove(); offers.delete(i.spaceId); };
-      const el = rope('frage', [h('p', {}, h('b', {}, who ?? i.from), ' möchte dich über ORDO anrufen.', who ? h('small', {}, i.from) : null), h('p', { class: 'klein' }, changed ? 'Vorsicht: Der Sicherheitsschlüssel dieser Person hat sich geändert. Frag erst persönlich nach.' : 'Das fragt ORDO nur beim ersten Mal.'),
+      const el = rope('frage', [h('p', {}, h('b', {}, who ?? i.from), ' möchte dich über Unyo anrufen.', who ? h('small', {}, i.from) : null), h('p', { class: 'klein' }, changed ? 'Vorsicht: Der Sicherheitsschlüssel dieser Person hat sich geändert. Frag erst persönlich nach.' : 'Das fragt Unyo nur beim ersten Mal.'),
         h('div', { class: 'zug-knoepfe' }, changed ? null : button('Erlauben', () => { end(); cl.acceptInvite(i.spaceId).catch(() => ui.toast('Das hat nicht geklappt. Versuch es noch einmal.')); }, 'knopf dunkel'), button('Nein', () => { end(); void cl.declineInvite(i.spaceId).catch(() => {}); }, 'knopf leise'))]);
       offers.set(i.spaceId, el); layer.append(el); tug(el);
     }

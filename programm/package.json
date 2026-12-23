@@ -1,10 +1,10 @@
 {
   "name": "ordo",
-  "productName": "ORDO",
+  "productName": "Unyo",
   "version": "0.1.0",
   "private": true,
-  "description": "ORDO – Notizen, Kalender, Kontakte und Anrufe auf einer Fläche",
-  "author": "ORDO",
+  "description": "Unyo – Notizen, Kalender, Kontakte und Anrufe auf einer Fläche",
+  "author": "Unyo",
   "homepage": "https://ordo-0ca86a07.base44.app",
   "main": "haupt.cjs",
   "scripts": {
@@ -27,7 +27,7 @@
   },
   "build": {
     "appId": "app.ordo.programm",
-    "artifactName": "ORDO-${os}-${arch}.${ext}",
+    "artifactName": "Unyo-${os}-${arch}.${ext}",
     "directories": {
       "output": "fertig",
       "buildResources": "bilder"
@@ -65,8 +65,8 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "artifactName": "ORDO-Windows.${ext}",
-      "shortcutName": "ORDO",
+      "artifactName": "Unyo-Windows.${ext}",
+      "shortcutName": "Unyo",
       "installerLanguages": [
         "de_DE",
         "en_US"
@@ -87,11 +87,11 @@
       "identity": "-",
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
-      "artifactName": "ORDO-Mac.${ext}",
+      "artifactName": "Unyo-Mac.${ext}",
       "minimumSystemVersion": "12.0",
       "extendInfo": {
-        "NSCameraUsageDescription": "ORDO braucht die Kamera nur, wenn du am Tisch sitzt und sie einschaltest.",
-        "NSMicrophoneUsageDescription": "ORDO braucht das Mikrofon nur, wenn du am Tisch sitzt und es einschaltest."
+        "NSCameraUsageDescription": "Unyo braucht die Kamera nur, wenn du am Tisch sitzt und sie einschaltest.",
+        "NSMicrophoneUsageDescription": "Unyo braucht das Mikrofon nur, wenn du am Tisch sitzt und es einschaltest."
       }
     },
     "linux": {
@@ -105,7 +105,7 @@
       ],
       "icon": "bilder/icon.png",
       "category": "Office",
-      "artifactName": "ORDO-Linux.${ext}"
+      "artifactName": "Unyo-Linux.${ext}"
     },
     "publish": {
       "provider": "github",

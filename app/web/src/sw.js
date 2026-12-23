@@ -1,4 +1,4 @@
-/* Hält nur die App-Hülle bereit, damit ORDO offline startet. Daten und /api gehen nie durch diesen Speicher. */
+/* Hält nur die App-Hülle bereit, damit Unyo offline startet. Daten und /api gehen nie durch diesen Speicher. */
 const NAME = '__NAME__', FILES = __DATEIEN__;
 self.addEventListener('install', (e) => e.waitUntil(caches.open(NAME).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('ordo-') && k !== NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

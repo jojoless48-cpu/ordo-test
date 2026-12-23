@@ -1,4 +1,4 @@
-// ORDO auf Base44, nachgestellt: gebaute Ausgabe + der echte Actor aus base44/actors/Tisch (kleine Laufzeit-Hülle). Meet ohne Konto, Anruf aus dem Tresor, Browser-KI.
+// Unyo auf Base44, nachgestellt: gebaute Ausgabe + der echte Actor aus base44/actors/Tisch (kleine Laufzeit-Hülle). Meet ohne Konto, Anruf aus dem Tresor, Browser-KI.
 import { chromium } from 'playwright'; import http from 'node:http'; import { readFileSync, existsSync, writeFileSync, rmSync } from 'node:fs'; import { execSync } from 'node:child_process'; import { WebSocketServer } from 'ws'; import { join, extname } from 'node:path';
 const APP = 'a'.repeat(24), SHOTS = process.argv[2]; execSync(`node web/build.mjs --base44=${APP}`); const pub = 'web/public';
 let src = readFileSync('../base44/actors/Tisch/entry.ts', 'utf8').replace(/^import .*base44.*$/gm, ''); const tmp = join(process.cwd(), 'tests/.actor.mjs');
@@ -22,7 +22,7 @@ const A = await page(); await A.goto(U + '/meet'); await shot(A, 'meet-start'); 
 const G = await gast(A, 'Ben', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await A.waitForTimeout(600); await shot(A, 'meet-zu-zweit'); await shot(G, 'meet-handy');
 await A.getByRole('button', { name: 'Geräte' }).click(); ok(await see(A.getByLabel('Mikrofon'), 5000) && await A.getByLabel('Mikrofon').locator('option').count() > 1, 'Geräte wählbar'); await A.keyboard.press('Escape');
 await A.reload(); ok(await see(A.getByRole('button', { name: 'Wieder hinsetzen' })), 'Neu geladen: Platz ist noch frei'); await A.getByRole('button', { name: 'Wieder hinsetzen' }).click(); ok(await bild(A), 'Gastgeberin wieder am Tisch');
-await A.getByRole('button', { name: 'Gehen' }).click(); ok(await see(A.getByRole('button', { name: 'Zu ORDO Meet' })), 'Nach dem Gehen zurück zu Meet');
+await A.getByRole('button', { name: 'Gehen' }).click(); ok(await see(A.getByRole('button', { name: 'Zu Unyo Meet' })), 'Nach dem Gehen zurück zu Meet');
 /* 2. Anruf aus der App, nur Tresor */
 const V = await page(); await V.goto(U + '/'); await V.waitForSelector('input[type=password]'); for (const f of await V.locator('input[type=password]').all()) await f.fill('Regenschirm-Tasse-41'); await V.getByRole('button', { name: 'Anlegen' }).click(); await see(V.locator('.flaeche')); await V.keyboard.press('a'); await V.getByRole('button', { name: /inladen/ }).first().click(); await V.getByRole('button', { name: /Link für Gäste/ }).click(); await V.getByRole('button', { name: 'Freigeben', exact: true }).click(); await gast(V, 'Cem'); await V.getByRole('button', { name: 'Gehen' }).click();
 /* 3. Browser-KI: Arbeiter startet unter der CSP, Grafik wird erkannt, Ladefehler ist verständlich */

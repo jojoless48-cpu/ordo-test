@@ -1,4 +1,4 @@
-/* ORDO als Programm. Die Oberfläche liegt im Programm und läuft unter ordo://app, abgeschottet ohne Zugriff auf Node.
+/* Unyo als Programm. Die Oberfläche liegt im Programm und läuft unter ordo://app, abgeschottet ohne Zugriff auf Node.
    Nach draußen gehen nur: der Zugang zur Tisch-Vermittlung, die Leitung dorthin, Anrufe selbst und (nach Freigabe) Modelldaten.
    Verbundene Mail- und Kalenderkonten spricht post.cjs direkt an; Zugangsdaten liegen nur im Tresor der Oberfläche. */
 const { app, BrowserWindow, Menu, protocol, net, session, shell, screen, ipcMain, desktopCapturer, dialog } = require('electron');
@@ -9,6 +9,8 @@ const CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src
 protocol.registerSchemesAsPrivileged([{ scheme: 'ordo', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
 if (app.isPackaged) process.env.ORDO_GEPACKT = '1'; // Prüf-Zertifikate gelten nur ungepackt
 if (process.env.ORDO_DATEN && !app.isPackaged) app.setPath('userData', process.env.ORDO_DATEN);
+/* Der Name ist jetzt Unyo; die Daten bleiben im bisherigen Ordner „ORDO“, damit nach dem Update nichts verloren geht. */
+else app.setPath('userData', join(app.getPath('appData'), 'ORDO'));
 for (const x of ['disable-component-update', 'disable-domain-reliability', 'no-pings']) app.commandLine.appendSwitch(x); app.commandLine.appendSwitch('disable-features', 'MediaRouter,OptimizationHints,AutofillServerCommunication');
 let fenster = null;
 if (!app.requestSingleInstanceLock()) app.quit(); else {
@@ -62,7 +64,7 @@ const LAGE = () => join(app.getPath('userData'), 'fenster.json');
 function oeffne() {
   let l = {}; try { l = JSON.parse(readFileSync(LAGE(), 'utf8')); } catch { /* erstes Mal */ }
   const passt = Number.isFinite(l.x) && screen.getAllDisplays().some(({ workArea: a }) => l.x < a.x + a.width - 80 && l.x + l.width > a.x + 80 && l.y >= a.y - 10 && l.y < a.y + a.height - 80);
-  fenster = new BrowserWindow({ width: l.width || 1320, height: l.height || 860, ...(passt ? { x: l.x, y: l.y } : {}), minWidth: 420, minHeight: 520, show: false, title: 'ORDO', backgroundColor: '#EEF0F1', autoHideMenuBar: true, icon: process.platform === 'linux' ? join(WURZEL, 'zeichen-512.png') : undefined, webPreferences: { preload: join(__dirname, 'bruecke.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: process.platform === 'darwin' } });
+  fenster = new BrowserWindow({ width: l.width || 1320, height: l.height || 860, ...(passt ? { x: l.x, y: l.y } : {}), minWidth: 420, minHeight: 520, show: false, title: 'Unyo', backgroundColor: '#EEF0F1', autoHideMenuBar: true, icon: process.platform === 'linux' ? join(WURZEL, 'zeichen-512.png') : undefined, webPreferences: { preload: join(__dirname, 'bruecke.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: process.platform === 'darwin' } });
   if (l.maximiert) fenster.maximize(); fenster.once('ready-to-show', () => fenster.show()); let t; const merk = () => { clearTimeout(t); t = setTimeout(() => { if (fenster) void writeFile(LAGE(), JSON.stringify({ ...fenster.getNormalBounds(), maximiert: fenster.isMaximized() })).catch(() => {}); }, 400); };
   for (const e of ['resize', 'move', 'maximize', 'unmaximize']) fenster.on(e, merk); fenster.on('closed', () => { fenster = null; });
   fenster.webContents.on('will-prevent-unload', (e) => e.preventDefault()); /* Der Tresor schreibt beim Schließen zu Ende (siehe unten) */
@@ -81,9 +83,9 @@ async function waehleBildschirm(req, antwort) {
 function menue() {
   const mac = process.platform === 'darwin';
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(mac ? [{ label: 'ORDO', submenu: [{ role: 'about', label: 'Über ORDO' }, { type: 'separator' }, { role: 'hide', label: 'ORDO ausblenden' }, { role: 'hideOthers', label: 'Andere ausblenden' }, { type: 'separator' }, { role: 'quit', label: 'ORDO beenden' }] }] : []),
+    ...(mac ? [{ label: 'Unyo', submenu: [{ role: 'about', label: 'Über Unyo' }, { type: 'separator' }, { role: 'hide', label: 'Unyo ausblenden' }, { role: 'hideOthers', label: 'Andere ausblenden' }, { type: 'separator' }, { role: 'quit', label: 'Unyo beenden' }] }] : []),
     { label: 'Bearbeiten', submenu: [{ role: 'cut', label: 'Ausschneiden' }, { role: 'copy', label: 'Kopieren' }, { role: 'paste', label: 'Einfügen' }, { role: 'selectAll', label: 'Alles auswählen' }] },
     { label: 'Fenster', submenu: [{ role: 'togglefullscreen', label: 'Vollbild' }, { role: 'minimize', label: 'Verkleinern' }, { role: 'close', label: 'Schließen' }, ...(app.isPackaged ? [] : [{ role: 'toggleDevTools', label: 'Entwickler' }])] },
-    { label: 'Hilfe', submenu: [{ label: `Fassung ${app.getVersion()}`, enabled: false }, { label: 'Nach neuer Fassung sehen', click: () => void shell.openExternal(FASSUNGEN) }, { label: 'ORDO Meet im Browser', click: () => void shell.openExternal(NETZ + '/meet') }] },
+    { label: 'Hilfe', submenu: [{ label: `Fassung ${app.getVersion()}`, enabled: false }, { label: 'Nach neuer Fassung sehen', click: () => void shell.openExternal(FASSUNGEN) }, { label: 'Unyo Meet im Browser', click: () => void shell.openExternal(NETZ + '/meet') }] },
   ]));
 }

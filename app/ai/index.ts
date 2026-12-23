@@ -1,4 +1,4 @@
-/* ORDO KI: ein Vertrag, zwei Stufen. Klare Sätze laufen sofort über feste Regeln; nur was die nicht sicher verstehen, geht an das
+/* Unyo KI: ein Vertrag, zwei Stufen. Klare Sätze laufen sofort über feste Regeln; nur was die nicht sicher verstehen, geht an das
    Modell auf diesem Rechner – falls eines eingestellt ist. Verbindungen ins Internet gibt es hier nicht. */
 import type { Assistant, AssistantDeps, AssistantStatus, Reply } from '../web/src/core/ports.js';
 import { teile, verstehe, type Verstanden } from './absicht.js';
@@ -12,7 +12,7 @@ export { BROWSER_MODELLE, browserAbbrechen, browserEntfernen, browserLaden, brow
 export { pruefeAdresse, STANDARD_ADRESSE } from './modell.js';
 export { GRUNDSAETZE } from './grundsaetze.js';
 
-const OHNE_MODELL = ' Freie Sätze, Texte und Änderungen am Aussehen versteht ORDO mit dem Sprachmodell; einschalten kannst du es in den Einstellungen.';
+const OHNE_MODELL = ' Freie Sätze, Texte und Änderungen am Aussehen versteht Unyo mit dem Sprachmodell; einschalten kannst du es in den Einstellungen.';
 const NICHTVERSTANDEN = 'Das habe ich nicht verstanden. Es wurde nichts geändert. Versuch es zum Beispiel so: „Zahnarzt morgen um 15 Uhr“ oder „Milch auf die Einkaufsliste“.';
 const MAX_ZEICHEN = 4000;
 
@@ -40,8 +40,8 @@ export function createAssistant(deps: AssistantDeps): Assistant {
       const e = regeln(); return { ...e, text: e.kind === 'unknown' ? r.grund : `${e.text}\n${r.grund}` };
     },
     async status(): Promise<AssistantStatus> {
-      const m = modellAn(); if (!m) return { mode: 'regeln', text: 'Ohne Modell: ORDO versteht klare Sätze sofort.' };
-      const a = pruefeAdresse(m.url); if (!a) return { mode: 'regeln', text: 'Die Adresse gehört nicht zu diesem Rechner. ORDO spricht nur mit einem Modell unter 127.0.0.1 oder localhost.' };
+      const m = modellAn(); if (!m) return { mode: 'regeln', text: 'Ohne Modell: Unyo versteht klare Sätze sofort.' };
+      const a = pruefeAdresse(m.url); if (!a) return { mode: 'regeln', text: 'Die Adresse gehört nicht zu diesem Rechner. Unyo spricht nur mit einem Modell unter 127.0.0.1 oder localhost.' };
       const l = await modelle(a);
       if (a === IM_BROWSER) { const b = BROWSER_MODELLE.find((x) => x.id === m.model); return l.namen.includes(m.model) ? { mode: 'modell', model: b?.name, text: `Das Modell „${b?.name}“ läuft in diesem Browser.` } : { mode: 'regeln', text: 'Das Modell ist auf diesem Gerät noch nicht geladen.' }; }
       if (!l.erreicht) return { mode: 'regeln', text: 'Das Modell auf diesem Rechner antwortet nicht. Läuft Ollama? Klare Sätze gehen trotzdem.' };

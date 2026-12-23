@@ -45,7 +45,7 @@ function deute(e: unknown): PostFehler {
   if (x.responseCode && x.responseCode >= 500) return new PostFehler('abgelehnt'); return new PostFehler('netz');
 }
 async function mitImap<T>(k: Konto, f: (c: ImapFlow) => Promise<T>): Promise<T> {
-  if (!k.imap) throw new PostFehler('adresse'); const c = new ImapFlow({ host: k.imap.host, port: k.imap.port, secure: k.imap.tls, ...(k.imap.tls ? {} : { doSTARTTLS: true }), auth: { user: k.benutzer, pass: k.passwort }, logger: false, tls, connectionTimeout: 15_000, greetingTimeout: 10_000, socketTimeout: 60_000, clientInfo: { name: 'ORDO' } });
+  if (!k.imap) throw new PostFehler('adresse'); const c = new ImapFlow({ host: k.imap.host, port: k.imap.port, secure: k.imap.tls, ...(k.imap.tls ? {} : { doSTARTTLS: true }), auth: { user: k.benutzer, pass: k.passwort }, logger: false, tls, connectionTimeout: 15_000, greetingTimeout: 10_000, socketTimeout: 60_000, clientInfo: { name: 'Unyo' } });
   c.on('error', () => { /* kommt beim Aufruf an */ }); try { await c.connect(); return await f(c); } catch (e) { throw deute(e); } finally { await c.logout().catch(() => c.close()); }
 }
 const smtp = (k: Konto) => { if (!k.smtp) throw new PostFehler('adresse'); return nodemailer.createTransport({ host: k.smtp.host, port: k.smtp.port, secure: k.smtp.tls, requireTLS: !k.smtp.tls, auth: { user: k.benutzer, pass: k.passwort }, tls, connectionTimeout: 15_000, greetingTimeout: 10_000, socketTimeout: 60_000, disableFileAccess: true, disableUrlAccess: true }); };

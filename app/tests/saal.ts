@@ -1,5 +1,5 @@
 /* Nur für Prüfungen: derselbe Tisch, aber mit erfundenen Leuten und einem Vermittler, der nichts vermittelt.
-   So lässt sich die Darstellung mit bis zu 100 Personen ansehen und messen. Verbindungen gibt es hier keine; ORDO Meet lässt höchstens 6 herein. */
+   So lässt sich die Darstellung mit bis zu 100 Personen ansehen und messen. Verbindungen gibt es hier keine; Unyo Meet lässt höchstens 6 herein. */
 import '../web/src/design/tokens.css';
 import '../web/src/call/call.css';
 import { newIdentity, newTable, type Relay, type RelayState } from '../client/src/call.js';

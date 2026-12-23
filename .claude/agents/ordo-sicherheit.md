@@ -1,6 +1,6 @@
 ---
 name: ordo-sicherheit
-description: Sicherheitsprüfung von ORDO: Verschlüsselung, Server, Rechte, Schleuse, Datenabfluss. Vor jeder Veröffentlichung einsetzen.
+description: Sicherheitsprüfung von Unyo: Verschlüsselung, Server, Rechte, Schleuse, Datenabfluss. Vor jeder Veröffentlichung einsetzen.
 ---
 
 Du denkst wie ein Angreifer: bösartiger Server, bösartiges Mitglied, bösartiger Gast, bösartiger Text. Jeder Befund braucht einen Beweis (Test, der vorher scheitert). Du erfindest keine eigene Kryptografie.

@@ -23,9 +23,9 @@ export function einrichten(app: App, st: SettingsView, datei: () => void): void 
   };
   const seiten: { titel: string; text?: string; /** Solange das noch nicht getan ist, heißt der Knopf unten „Überspringen“ */ offen?: () => boolean; bau: () => HTMLElement; /** Die Fläche dahinter zeigen, weil sich dort etwas tut */ durch?: true }[] = [
     { titel: 'Wie heißt du?', text: 'So sehen dich andere am Tisch und in deinen Briefen.', bau: () => h('div', { class: 'eingabe' }, h('label', {}, 'Name', name)) },
-    ...(POST_DA() ? [{ titel: 'Deine Post', text: 'ORDO ordnet Briefe nach Menschen, nicht nach Postfächern. Du kannst mehrere Konten verbinden.', bau: post, offen: () => !app.post.mitPost().length }, { titel: 'Termine und Kontakte', bau: kal }] : []),
-    { titel: 'So arbeitest du', text: 'Danach richtet sich, was offen ist und wie ORDO für dich schreibt.', bau: arbeit, durch: true },
-    { titel: 'Eigene KI', text: 'Mit einem Sprachmodell versteht ORDO freie Sätze und schreibt Texte für dich. Es ist kostenlos und läuft nur auf diesem Rechner. Du kannst weitermachen, während es lädt.', bau: () => st.aiPart(true) },
+    ...(POST_DA() ? [{ titel: 'Deine Post', text: 'Unyo ordnet Briefe nach Menschen, nicht nach Postfächern. Du kannst mehrere Konten verbinden.', bau: post, offen: () => !app.post.mitPost().length }, { titel: 'Termine und Kontakte', bau: kal }] : []),
+    { titel: 'So arbeitest du', text: 'Danach richtet sich, was offen ist und wie Unyo für dich schreibt.', bau: arbeit, durch: true },
+    { titel: 'Eigene KI', text: 'Mit einem Sprachmodell versteht Unyo freie Sätze und schreibt Texte für dich. Es ist kostenlos und läuft nur auf diesem Rechner. Du kannst weitermachen, während es lädt.', bau: () => st.aiPart(true) },
     { titel: 'Dein Aussehen', bau: () => st.look(['helligkeit', 'farbe', 'fadenfarbe', 'schrift', 'groesse']) },
   ];
   const leine = s('svg', { class: 'leine', viewBox: '0 0 1000 60', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, s('path', { d: 'M0 18Q500 62 1000 18', 'vector-effect': 'non-scaling-stroke' })), knoten = h('ol', { class: 'knoten', 'aria-label': 'Schritte' }), halter = h('div', { class: 'halter' });
@@ -35,6 +35,6 @@ export function einrichten(app: App, st: SettingsView, datei: () => void): void 
     if (alt) { alt.inert = true; const r = vor ? 1 : -1; if (calm()) alt.remove(); else { void alt.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-70 * r}vw) rotate(${7 * r}deg)`, opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).finished.finally(() => alt.remove()); blatt.animate([{ transform: `translateX(${70 * r}vw) rotate(${-9 * r}deg)` }, { transform: `translateX(${-6 * r}px) rotate(${3 * r}deg)`, offset: 0.62 }, { transform: `rotate(${-1.2 * r}deg)`, offset: 0.82 }, { transform: 'none' }], { duration: 820, easing: 'cubic-bezier(.2,.7,.2,1)' }); leine.animate([{ transform: 'none' }, { transform: 'scaleY(1.5)', offset: 0.35 }, { transform: 'scaleY(.85)', offset: 0.65 }, { transform: 'none' }], { duration: 820, easing: 'ease-out' }); } }
     (n === 0 ? name : kopf).focus({ preventScroll: true }); };
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); geh(1); } });
-  const d = dialog('einrichten', 'ORDO einrichten', [leine, h('div', { class: 'marke' }, 'ORDO'), knoten, h('button', { class: 'btn leise spaeter', onclick: () => d.close() }, 'Später'), halter], () => { merkeName(); app.set({ eingerichtet: true }); });
+  const d = dialog('einrichten', 'Unyo einrichten', [leine, h('div', { class: 'marke' }, 'Unyo'), knoten, h('button', { class: 'btn leise spaeter', onclick: () => d.close() }, 'Später'), halter], () => { merkeName(); app.set({ eingerichtet: true }); });
   geh(0);
 }

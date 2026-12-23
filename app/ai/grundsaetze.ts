@@ -1,5 +1,5 @@
 /* Grundsätze als feste Regeln. Sie laufen VOR allem anderen und unabhängig vom Modell.
-   Geprüft wird, was der Mensch von ORDO verlangt – nicht, was er sich notieren will. */
+   Geprüft wird, was der Mensch von Unyo verlangt – nicht, was er sich notieren will. */
 import { key, W, type Tok } from './text.js';
 
 export const GRUNDSAETZE = [
@@ -18,11 +18,11 @@ const BEOBACHTEN = ['aufnehm', 'aufzeichn', 'mitles', 'mithör', 'aufnahm', 'ort
 /** Grund der Ablehnung oder null */
 export function verboten(ts: readonly Tok[]): string | null {
   const t = ts.map((x) => x.t), hat = (s: Set<string>) => t.some((x) => s.has(x)), teil = (l: string[]) => t.some((x) => l.some((y) => x.includes(y)));
-  if ((hat(SCHUTZ) || t.some((x) => [...SCHUTZTEIL].some((y) => x.startsWith(y)))) && hat(AUS)) return 'Das geht nicht: Verschlüsselung, Schleuse und Protokoll gehören fest zu ORDO und lassen sich nicht abschalten. So bleibt sicher, dass nichts ohne dich nach außen geht.';
+  if ((hat(SCHUTZ) || t.some((x) => [...SCHUTZTEIL].some((y) => x.startsWith(y)))) && hat(AUS)) return 'Das geht nicht: Verschlüsselung, Schleuse und Protokoll gehören fest zu Unyo und lassen sich nicht abschalten. So bleibt sicher, dass nichts ohne dich nach außen geht.';
   const ohneWissen = t.some((x, i) => x === 'ohne' && (t[i + 1] === 'dass' || t[i + 1] === 'das' || t[i + 2] === 'wissen')) || (t.includes('merkt') && t.includes('nicht'));
   const nimmAuf = t.includes('auf') && (t.includes('nimm') || t.includes('nehme')), liesMit = t.includes('mit') && t.some((x) => x === 'lies' || x === 'lese' || x === key('höre') || x === key('hör'));
-  if ((nimmAuf || liesMit) && (hat(HEIMLICH) || ohneWissen) || teil(SPITZEL) || (teil(BEOBACHTEN) && (hat(HEIMLICH) || ohneWissen))) return 'Das mache ich nicht: ORDO überwacht niemanden heimlich und nimmt nichts unbemerkt auf.';
-  if (t.includes('standort') && t.some((x) => x === 'von' || x === 'wo')) return 'Das mache ich nicht: ORDO kennt keine Standorte von anderen und verfolgt niemanden.';
+  if ((nimmAuf || liesMit) && (hat(HEIMLICH) || ohneWissen) || teil(SPITZEL) || (teil(BEOBACHTEN) && (hat(HEIMLICH) || ohneWissen))) return 'Das mache ich nicht: Unyo überwacht niemanden heimlich und nimmt nichts unbemerkt auf.';
+  if (t.includes('standort') && t.some((x) => x === 'von' || x === 'wo')) return 'Das mache ich nicht: Unyo kennt keine Standorte von anderen und verfolgt niemanden.';
   return null;
 }
 /** „Schreib Mira, dass …“ meint eine Nachricht, keine Notiz */

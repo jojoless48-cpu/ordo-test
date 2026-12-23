@@ -1,4 +1,4 @@
-/* Alles mit einem Menschen an einem Faden: Briefe, Termine, Notizen. Unten schreibt man einfach weiter; das Konto sucht ORDO aus. */
+/* Alles mit einem Menschen an einem Faden: Briefe, Termine, Notizen. Unten schreibt man einfach weiter; das Konto sucht Unyo aus. */
 import { dayOf, dayWords } from '../core/calendar.js';
 import type { Brief, Contact } from '../core/model.js';
 import { POST_DA, PostFehler } from '../core/post.js';
@@ -54,7 +54,7 @@ export class Briefwechsel {
     const form = h('form', { class: 'bogen', novalidate: true, onsubmit: async (e: Event) => {
       e.preventDefault(); const inhalt = text.value.trim(); if (!inhalt || go.disabled) { text.focus(); return; } clearTimeout(t); this.offen = null; this.merke(betreff.value, text.value); const k = konten.find((x) => x.id === konto.value) ?? wahl, b = betreff.value.trim() || firstLine(inhalt, 60); err.textContent = '';
       const antwort = letzter && kern(b) === kern(letzter.betreff) ? letzter : undefined, ziel = antwort?.ordner === 'ein' && antwort.antwortAn ? antwort.antwortAn : an;
-      if (!(await app.gate({ title: `Brief an ${this.name}`, what: `„${b}“\n${inhalt.length > 260 ? inhalt.slice(0, 259).trimEnd() + ' …' : inhalt}`, notIncluded: 'Alles andere in ORDO. Eine Mail ist unterwegs nicht Ende-zu-Ende verschlüsselt.', to: `${ziel}, von ${k.mail}` }))) return;
+      if (!(await app.gate({ title: `Brief an ${this.name}`, what: `„${b}“\n${inhalt.length > 260 ? inhalt.slice(0, 259).trimEnd() + ' …' : inhalt}`, notIncluded: 'Alles andere in Unyo. Eine Mail ist unterwegs nicht Ende-zu-Ende verschlüsselt.', to: `${ziel}, von ${k.mail}` }))) return;
       go.disabled = true; form.classList.add('fliegt'); try { await app.post.sende(k, { n: this.name.includes('@') ? '' : this.name, a: ziel }, b, inhalt, antwort); this.merke('', ''); this.baueSchreiben(); this.male(); const n = this.faden.querySelector('.brief:last-of-type'); n?.classList.add('gerade'); const p = this.faden.closest('.karte'); if (n && p) p.scrollTop = p.scrollHeight; }
       catch (x) { form.classList.remove('fliegt'); go.disabled = false; err.textContent = x instanceof PostFehler ? x.message : 'Das hat nicht geklappt. Dein Text ist noch da.'; }
     } }, betreff, text, h('div', { class: 'fuss' }, konten.length > 1 ? h('label', {}, 'von ', konto) : h('span', {}, 'von ' + wahl.mail), go), err);

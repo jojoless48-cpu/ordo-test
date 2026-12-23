@@ -1,4 +1,4 @@
-/* ORDO Anrufe „Am Tisch“. Übersicht: docs/ANRUF.md
+/* Unyo Anrufe „Am Tisch“. Übersicht: docs/ANRUF.md
    call-crypto  Schlüssel, versiegelte Signale, Sicherheitscode
    call-relay   Vermittler (WebSocket), austauschbar
    call-room    Einlass, Gästeliste, direkte Verbindungen, Flüstern

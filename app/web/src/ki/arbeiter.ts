@@ -1,5 +1,5 @@
 /* Das Sprachmodell im Browser: läuft in einem eigenen Arbeiter auf der Grafikkarte dieses Geräts (WebGPU).
-   Der ausführbare Teil (*.wasm) kommt mit ORDO; von huggingface.co kommen nur die Modelldaten, einmal, danach liegen sie im Speicher des Browsers.
+   Der ausführbare Teil (*.wasm) kommt mit Unyo; von huggingface.co kommen nur die Modelldaten, einmal, danach liegen sie im Speicher des Browsers.
    Eigenes kleines Protokoll, damit die App selbst nichts von der Bibliothek lädt. */
 import { MLCEngine, hasModelInCache, deleteModelAllInfoInCache, type AppConfig, type ChatCompletionMessageParam } from '@mlc-ai/web-llm';
 

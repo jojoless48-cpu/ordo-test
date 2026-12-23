@@ -1,4 +1,4 @@
-/* ORDO: Eintritt, dann verbindet diese Datei Speicher, Tresor, Abgleich und Oberfläche. */
+/* Unyo: Eintritt, dann verbindet diese Datei Speicher, Tresor, Abgleich und Oberfläche. */
 import { createAssistant, STANDARD_ADRESSE } from '../../ai/index.js';
 import { OrdoClient } from '../../client/src/client.js';
 import { mountCall } from './call/index.js';
@@ -45,7 +45,7 @@ look(early()); matchMedia('(prefers-color-scheme: dark)').addEventListener('chan
 const hasServer = async () => { try { const r = await fetch(base + '/api/health', { signal: AbortSignal.timeout(2500), cache: 'no-store' }); return r.ok && ((await r.json()) as { ok?: boolean }).ok === true; } catch { return false; } };
 
 async function boot(): Promise<void> {
-  if (!globalThis.crypto?.subtle || !globalThis.indexedDB) { host.append(h('main', { class: 'eintritt' }, h('h1', {}, 'So geht es hier nicht'), h('p', {}, 'ORDO braucht eine sichere Verbindung (https) oder die Adresse 127.0.0.1, und einen Browser, der Daten auf dem Gerät speichern darf.'))); return; }
+  if (!globalThis.crypto?.subtle || !globalThis.indexedDB) { host.append(h('main', { class: 'eintritt' }, h('h1', {}, 'So geht es hier nicht'), h('p', {}, 'Unyo braucht eine sichere Verbindung (https) oder die Adresse 127.0.0.1, und einen Browser, der Daten auf dem Gerät speichern darf.'))); return; }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') void navigator.serviceWorker.register('./sw.js').catch(() => {});
   const db = await openIdb(); let away: (() => void) | null = null;
   ownTab({ busy: (take) => { away = busyTab(host, take); }, got: () => { away?.(); void open(db); }, leave: async () => { await leaveTab(); setTimeout(() => location.reload(), 50); } });
@@ -89,7 +89,7 @@ function start(o: Opened, hooks: { trust: () => void }): void {
   };
 
   /* ---------- Speichern: Tresor direkt oder Abgleich mit Merker für noch nicht Gesendetes ---------- */
-  vault.onTrouble = (bad) => { trouble = bad; status(); if (bad) shell.toast('Speichern klappt gerade nicht. Ist auf dem Gerät noch Platz? ORDO versucht es weiter.'); };
+  vault.onTrouble = (bad) => { trouble = bad; status(); if (bad) shell.toast('Speichern klappt gerade nicht. Ist auf dem Gerät noch Platz? Unyo versucht es weiter.'); };
   let trouble = false, state: SyncState | null = null;
   if (o.account && o.client) {
     const c = o.client, email = o.account.email; let logging: Promise<void> | null = null, trustT = 0;

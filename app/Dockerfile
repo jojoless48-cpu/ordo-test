@@ -1,4 +1,4 @@
-# ORDO Server mit Web-App. Bauen: docker compose build (kein Vorbereiten nötig)
+# Unyo Server mit Web-App. Bauen: docker compose build (kein Vorbereiten nötig)
 FROM node:22-alpine AS bauen
 WORKDIR /app
 COPY package.json package-lock.json ./

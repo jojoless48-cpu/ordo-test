@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ORDO – echte App: Server, Ende-zu-Ende-verschlüsselte Daten, Sync",
+  "description": "Unyo – echte App: Server, Ende-zu-Ende-verschlüsselte Daten, Sync",
   "scripts": {
     "dev": "tsx watch server/src/main.ts",
     "build:web": "node web/ki-holen.mjs && node web/build.mjs",

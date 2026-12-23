@@ -184,3 +184,21 @@ html:not(.raum) section .bild { order: -1; } html:not(.raum) .auftakt .bild { or
 .seite mark { background: var(--butter); padding: .05em .3em; border-radius: 3px; } .seite .hinweis { background: var(--butter); padding: 14px 18px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 .kopf .breit { white-space: pre; } .kopf a { white-space: nowrap; }
+
+/* Filme statt Spielereien */
+.film { position: relative; margin: 0; }
+.film video, .film .standbild { display: block; width: 100%; height: auto; aspect-ratio: 960 / 800; }
+.film .standbild, .still .film video { display: none; } .still .film .standbild { display: block; }
+.film .nochmal { position: absolute; right: 10px; bottom: 10px; min-height: 44px; padding: 8px 14px; font: 550 .9rem/1 var(--schrift); color: var(--tinte); background: rgb(255 255 255 / .82); border: 1px solid #AAB4BC; border-radius: 7px; cursor: pointer; backdrop-filter: blur(4px); }
+.film .nochmal:hover { border-color: var(--tinte); }
+html:not(.raum) section .film { order: -1; } html:not(.raum) .auftakt .film { order: 0; }
+@media (min-width: 900px) { html:not(.raum) section .film { order: 0; } }
+/* Sanftes Hereingleiten */
+.gleiten .zeige { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--sanft, ease), transform .7s var(--sanft, ease); }
+.gleiten .zeige.da { opacity: 1; transform: none; }
+.ruhig-plan li { display: grid; grid-template-columns: min(9.7rem, 40%) 1fr; gap: 2px 12px; padding: 12px 2px; }
+.ruhig-plan span { font-size: .906rem; color: var(--tinte-2); } .ruhig-plan b { font-weight: 550; } .ruhig-plan p { grid-column: 2; margin: 0; font-size: .969rem; color: #37424C; }
+.gleiten .ruhig-plan .zeige:nth-child(2) { transition-delay: .08s; } .gleiten .ruhig-plan .zeige:nth-child(3) { transition-delay: .16s; } .gleiten .ruhig-plan .zeige:nth-child(4) { transition-delay: .24s; } .gleiten .ruhig-plan .zeige:nth-child(5) { transition-delay: .32s; } .gleiten .ruhig-plan .zeige:nth-child(6) { transition-delay: .4s; }
+/* Dinge, die im Film über den Rand fliegen, blenden weich aus */
+.film video, .film .standbild { -webkit-mask: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent) intersect, linear-gradient(transparent, #000 5%, #000 95%, transparent); }
+.tafel thead th { font-size: min(.86rem, 3.1vw); }

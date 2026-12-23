@@ -1,4 +1,4 @@
--- ORDO Datenmodell. Der Server speichert Inhalte NUR verschlüsselt (ct = Chiffretext, iv = Nonce).
+-- Unyo Datenmodell. Der Server speichert Inhalte NUR verschlüsselt (ct = Chiffretext, iv = Nonce).
 -- Er kennt weder Passwörter noch Schlüssel: auth_hash ist ein scrypt-Hash des vom Gerät abgeleiteten authKey.
 CREATE TABLE IF NOT EXISTS users (
   id            TEXT PRIMARY KEY,

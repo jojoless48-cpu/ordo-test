@@ -1,4 +1,4 @@
-/* Startet den ORDO-Server.
+/* Startet den Unyo-Server.
    DATABASE_URL gesetzt → PostgreSQL, sonst eingebettetes Postgres (PGlite) im Ordner ./data.
    ORDO_SECRET muss in Produktion gesetzt sein (zufällige 32+ Zeichen). */
 import { buildApp } from './app.js';

@@ -1,5 +1,5 @@
 @echo off
-rem ORDO auf dem eigenen Rechner starten. Nur dieser Rechner kann es erreichen (127.0.0.1).
+rem Unyo auf dem eigenen Rechner starten. Nur dieser Rechner kann es erreichen (127.0.0.1).
 chcp 65001 >nul
 cd /d "%~dp0"
 where node >nul 2>nul || goto keinnode
@@ -13,7 +13,7 @@ node web\build.mjs || goto fehler
 set HOST=127.0.0.1
 set PORT=8780
 start "" /b node web\oeffnen.mjs
-echo ORDO startet. Dieses Fenster offen lassen; schliessen beendet ORDO.
+echo Unyo startet. Dieses Fenster offen lassen; schliessen beendet Unyo.
 call node_modules\.bin\tsx.cmd server\src\main.ts
 pause
 exit /b
@@ -21,7 +21,7 @@ exit /b
 start http://127.0.0.1:8780/
 exit /b
 :keinnode
-echo ORDO braucht Node.js 22 oder neuer. Lade es von https://nodejs.org und starte diese Datei noch einmal.
+echo Unyo braucht Node.js 22 oder neuer. Lade es von https://nodejs.org und starte diese Datei noch einmal.
 pause
 exit /b 1
 :fehler

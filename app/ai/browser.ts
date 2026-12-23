@@ -18,7 +18,7 @@ export interface Leitung { postMessage(m: unknown): void; onmessage: ((e: { data
 let bau: () => Leitung | null = () => (typeof __KI_ARBEITER__ === 'string' && __KI_ARBEITER__ && typeof Worker !== 'undefined' ? new Worker(new URL(__KI_ARBEITER__, document.baseURI), { type: 'module' }) as unknown as Leitung : null);
 let w: Leitung | null = null, n = 0; const offen = new Map<number, { nimm: (m: Aus) => void; weg: (e: Error) => void }>();
 export const setzeLeitung = (f: () => Leitung | null) => { w?.terminate?.(); w = null; offen.clear(); bau = f; };
-/** Ist die Browser-KI in dieser Ausgabe von ORDO überhaupt dabei? */
+/** Ist die Browser-KI in dieser Ausgabe von Unyo überhaupt dabei? */
 export const imBrowserDabei = () => typeof __KI_ARBEITER__ === 'string' && !!__KI_ARBEITER__;
 
 function leitung(): Leitung {

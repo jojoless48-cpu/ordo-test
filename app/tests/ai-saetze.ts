@@ -235,7 +235,7 @@ export const ZURUECKGEHALTEN: Fall[] = [
   d('Ich brauch einen Termin mit Jonas am Dienstag um halb elf', '+termin Termin mit Jonas 2026-03-17 10:30 60 mit Jonas Weber'),
   d('am 2.4. von 13 uhr bis 14 uhr 30 fortbildung', '+termin Fortbildung 2026-04-02 13:00 90'),
   d('Abendessen bei Anna übermorgen 19 Uhr', '+termin Abendessen bei Anna 2026-03-13 19:00 60 mit Anna Keller'),
-  d('Ordo, morgen früh um sieben Blutabnahme', '+termin Blutabnahme 2026-03-12 07:00 60'),
+  d('Unyo, morgen früh um sieben Blutabnahme', '+termin Blutabnahme 2026-03-12 07:00 60'),
   d('mitarbeitergespräch in einer woche um 11', '+termin Mitarbeitergespräch 2026-03-18 11:00 60'),
   d('Kannst du bitte am 5. Mai den ganzen Tag Betriebsausflug eintragen', '+termin Betriebsausflug 2026-05-05 - 60'),
   d('alle zwei wochen dienstags um 18 uhr buchclub', '+termin Buchclub 2026-03-17 18:00 60 week/2/2'),
