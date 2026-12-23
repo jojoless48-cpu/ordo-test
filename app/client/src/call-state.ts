@@ -42,7 +42,7 @@ function check(key: string, v: unknown, from: string): unknown {
   if (RE.knot.test(key)) {
     if (v === null) return null;
     if (o.art !== 'entscheidung' && o.art !== 'aufgabe' && o.art !== 'frage') return undefined;
-    return { art: o.art, t: cleanText(o.t, LIMITS.knot), by: typeof o.by === 'string' ? o.by.slice(0, 40) : from, name: cleanName(o.name), at: num(o.at, 0, 1e15) ?? 0 } satisfies Knot;
+    return { art: o.art, t: cleanText(o.t, LIMITS.knot), by: typeof o.by === 'string' && RE.id.test(o.by) ? o.by : from, name: cleanName(o.name), at: num(o.at, 0, 1e15) ?? 0 } satisfies Knot;
   }
   return undefined;
 }
@@ -52,6 +52,11 @@ export interface TableCard extends CardHead { id: string; x: number; y: number; 
 export class TableState {
   private m = new Map<string, { v: unknown; c: number; by: string }>();
   private clock = 0;
+  /* Wer einen Knoten geknüpft hat, steht mit dem ersten Eintrag fest und lässt sich danach nicht mehr umschreiben. `from` kommt aus der
+     gesicherten Leitung, nicht aus der Nachricht: Nennt eine Nachricht jemand anderen als Urheber, gilt das nur als weitergesagt, bis die
+     genannte Person den Knoten selbst schickt. */
+  private origin = new Map<string, { by: string; name: string; via: string }>();
+  private edited = new Map<string, string>();
   constructor(readonly me: string) {}
 
   /** Eigene Änderung; liefert den Eintrag zum Verschicken oder null, wenn er ungültig oder unverändert ist */
@@ -61,6 +66,7 @@ export class TableState {
     const cur = this.m.get(key);
     if (cur && JSON.stringify(cur.v) === JSON.stringify(v)) return null;
     const c = ++this.clock;
+    if (RE.knot.test(key) && v) this.tied(key, this.me, v as Knot, cur?.v as Knot | null | undefined);
     this.m.set(key, { v, c, by: this.me });
     return [key, v, c, this.me];
   }
@@ -77,13 +83,25 @@ export class TableState {
       const cur = this.m.get(key);
       if (!cur && this.full(key)) continue;
       this.clock = Math.max(this.clock, c);
+      if (RE.knot.test(key) && v) this.confirm(key, from, v as Knot);
       if (cur && (cur.c > c || (cur.c === c && cur.by >= by))) continue;
+      if (RE.knot.test(key) && v) this.tied(key, from, v as Knot, cur?.v as Knot | null | undefined);
       const same = cur && JSON.stringify(cur.v) === JSON.stringify(v);
       this.m.set(key, { v, c, by });
       if (!same) out.push(key);
     }
     return out;
   }
+  /** Die genannte Person hat den Knoten selbst geschickt: jetzt ist es sicher */
+  private confirm(key: string, from: string, v: Knot): void { const o = this.origin.get(key); if (o && o.via && v.by === from) this.origin.set(key, { by: from, name: v.name, via: '' }); }
+  private tied(key: string, from: string, v: Knot, was: Knot | null | undefined): void {
+    const o = this.origin.get(key);
+    if (!o) this.origin.set(key, { by: v.by, name: v.name, via: v.by === from ? '' : from }); else { v.by = o.by; v.name = o.name; }
+    const by = this.origin.get(key)!.by;
+    if (from === by) this.edited.delete(key); else if (was && (was.t !== v.t || was.art !== v.art)) this.edited.set(key, from);
+  }
+  /** via = nur weitergesagt, von dieser Person; edited = zuletzt von jemand anderem geändert oder weitergegeben */
+  knotOrigin(id: string): { by: string; via: string; edited: string } { const o = this.origin.get('n/' + id); return { by: o?.by ?? '', via: o?.via ?? '', edited: this.edited.get('n/' + id) ?? '' }; }
   private full(key: string): boolean {
     if (this.m.has(key)) return false;
     if (this.m.size >= LIMITS.entries) return true;

@@ -32,5 +32,5 @@ export function tonAn() {
 }
 export function tonAus() { clearTimeout(uhr); setze('ton', false); setze('spricht', -1); void ctx?.suspend(); }
 hoere('naehe', mische); hoere('wahl', mische); hoere('fluestern', () => { mische(); if (w.ton) { clearTimeout(uhr); uhr = window.setTimeout(satz, 60); } });
-hoere('kapitel', (k) => { if (k !== 4 && w.ton) tonAus(); });
+hoere('kapitel', (k) => { if (k !== 6 && w.ton) tonAus(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && w.ton) tonAus(); });

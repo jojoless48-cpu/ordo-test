@@ -27,82 +27,144 @@
 
   <main>
     <section id="anfang" data-kapitel="0" class="auftakt">
-      <div class="karte">
+      <div class="karte"><div class="innen">
         <h1>Zieh am roten Faden.</h1>
-        <p class="vor">Kalender hier, Notizen dort, Kontakte im Handy, Anrufe im nächsten Fenster. ORDO legt deinen Arbeitstag auf eine Fläche, und ein roter Faden zeigt dir, was als Nächstes kommt.</p>
+        <p class="vor"><span class="lang">Kalender hier, Notizen dort, Kontakte im Handy, Anrufe im nächsten Fenster. </span>ORDO legt deinen Arbeitstag auf eine Fläche, und ein roter Faden zeigt dir, was als Nächstes kommt.</p>
         <div class="reihe"><a class="knopf" href="#beta">Für die Beta bewerben</a><button class="knopf zwei" id="ziehen" type="button">Am Faden ziehen</button></div>
         <p class="klein" id="ordnung-text" aria-live="polite">Gemacht für Selbstständige und kleine Firmen.</p>
-      </div>
+      </div></div>
       <figure class="bild"><img id="bild-0" src="./bilder/1-chaos.webp" width="1200" height="1000" alt="Ein Haufen aus Ordner, Kalender, Telefonhörer, Tasse, Zetteln und Schlüssel, durch den ein roter Faden läuft."></figure>
     </section>
 
     <section id="flaeche" data-kapitel="1">
-      <div class="karte">
+      <div class="karte"><div class="innen">
         <h2>Alles liegt auf einer Fläche</h2>
         <p>Notizen, Listen und Termine liegen nebeneinander wie Papier auf dem Tisch. Vorn läuft der Tagesfaden. Was daran hängt, hat eine Uhrzeit.</p>
         <p class="tun"><span class="nur-raum">Schieb die Zettel herum. Zieh einen nach vorn an den Faden, dann wird er ein Termin.</span><span class="nur-ruhig">Häng einen Zettel an den Faden, dann wird er ein Termin.</span></p>
         <ul class="zettel" id="zettel" aria-label="Zettel auf der Fläche"></ul>
         <p class="klein" id="zettel-text" aria-live="polite">Tippen hängt einen Zettel an und ab, Pfeiltasten schieben ihn.</p>
-      </div>
+      </div></div>
       <figure class="bild"><img id="bild-1" src="./bilder/2-flaeche.webp" loading="lazy" width="1200" height="1000" alt="Ein heller Tisch mit fünf Zetteln, davor ein gespannter roter Faden als Zeitstrahl."></figure>
     </section>
 
     <section id="ki" data-kapitel="2">
-      <div class="karte">
+      <div class="karte"><div class="innen">
         <h2>Die KI wohnt in deinem Rechner</h2>
-        <p>Du schreibst einen Satz, ORDO legt den Termin an, führt die Liste oder sagt dir, was ansteht. Das Sprachmodell läuft auf deinem eigenen Gerät. Zieh den Netzwerkstecker: Es arbeitet weiter.</p>
+        <p>Du schreibst einen Satz, und ORDO legt den Termin an oder sagt dir, was ansteht. Das Sprachmodell läuft auf deinem eigenen Gerät. Zieh ruhig den Netzwerkstecker, es arbeitet weiter.</p>
         <div class="saetze" id="saetze" role="group" aria-label="Beispielsätze zum Antippen"></div>
         <p class="antwort" id="satz-text" aria-live="polite">Tipp einen Satz an.</p>
         <div class="reihe"><button class="knopf zwei" id="stecker" type="button" aria-pressed="false">Netzwerkstecker ziehen</button></div>
         <p class="klein">Vorgeführt mit festen Beispielen. In ORDO richtest du dafür einmal ein lokales Modell ein. Einfache Sätze klappen auch ohne.</p>
-      </div>
+      </div></div>
       <figure class="bild"><img id="bild-2" src="./bilder/3-rechner.webp" loading="lazy" width="1200" height="1000" alt="Ein offener Rechner aus Papier, darin ein Gehirn aus rotem Faden. Ein Kabel führt zur Netzdose."></figure>
     </section>
 
     <section id="schleuse" data-kapitel="3">
-      <div class="karte">
+      <div class="karte"><div class="innen">
         <h2>Nichts geht raus, ohne dass du es siehst</h2>
-        <p>Zwischen deiner Fläche und dem Rest der Welt steht eine Schleuse. Du siehst vorher, was rausgeht, und gibst es frei. Beim Server liegt danach nur verschlüsselter Text.</p>
-        <label class="feld" for="brieftext">Dein Brief<input id="brieftext" type="text" maxlength="90" autocomplete="off" value="Liebe Frau Brandt, das Angebot kommt am Freitag."></label>
+        <p>Zwischen deiner Fläche und dem Rest der Welt steht ein Tor. Du liest vorher, was rausgeht, und machst selbst auf. Schreib etwas und schick es durch:</p>
+        <label class="feld brief" for="brieftext">Dein Brief<input id="brieftext" type="text" maxlength="90" autocomplete="off" value="Liebe Frau Brandt, das Angebot kommt am Freitag."></label>
         <div class="reihe"><button class="knopf" id="brief-knopf" type="button">Ans Tor schieben</button><button class="knopf zwei" id="brief-zurueck" type="button" hidden>Zurück</button></div>
         <div class="chiffre" id="chiffre" hidden><span id="chiffre-titel">Das liegt beim Server</span><code id="chiffre-text"></code></div>
+        <div class="protokoll" id="protokoll" hidden><b>Protokoll</b><ol id="protokoll-liste"></ol></div>
         <p class="klein" id="brief-text" aria-live="polite">Der Text bleibt in deinem Browser. Diese Vorführung sendet nichts.</p>
-      </div>
+        <p class="klein herein">Was hereinkommt, zeigt ORDO als reinen Text. Bilder und Zählpixel lädt es nie, und bei einem Link siehst du das echte Ziel.</p>
+      </div></div>
       <figure class="bild"><img id="bild-3" src="./bilder/4-offen.webp" loading="lazy" width="1200" height="1000" alt="Ein Torhaus aus Pappe mit geschlossenem Holztor. Davor liegt ein Brief, dahinter steht ein Serverschrank."></figure>
     </section>
 
-    <section id="tisch" data-kapitel="4">
-      <div class="karte">
+    <section id="tresor" data-kapitel="4">
+      <div class="karte"><div class="innen">
+        <h2>Dein Passwort ist der einzige Schlüssel</h2>
+        <p>Aus deinem Passwort wird der Schlüssel zum Tresor berechnet. Das Passwort selbst verlässt dein Gerät nie. Schließ hier etwas ein und versuch danach, mit einem falschen Passwort wieder heranzukommen.</p>
+        <form id="tresor-form" novalidate>
+          <label class="feld" for="notiz" id="notiz-feld">Was soll hinein?<input id="notiz" type="text" maxlength="80" autocomplete="off" value="Angebot Brandt, drei Regale Eiche"></label>
+          <label class="feld" for="losung"><span id="losung-titel">Denk dir ein Passwort aus</span><input id="losung" type="text" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Nur zum Probieren, kein echtes" aria-describedby="tresor-text"></label>
+          <div class="reihe"><button class="knopf" id="tresor-knopf" type="submit">Zuschließen</button><button class="knopf zwei" id="tresor-neu" type="button" hidden>Von vorn</button></div>
+        </form>
+        <div class="chiffre" id="platte" hidden><span>Das liegt auf der Festplatte</span><code id="platte-text"></code></div>
+        <p class="klein" id="tresor-text" aria-live="polite">Es wird wirklich verschlüsselt, nur in deinem Browser. Gespeichert und gesendet wird nichts.</p>
+        <p class="achtung"><b>Der Haken:</b> Vergisst du das Passwort, sind deine Daten weg. Auch wir können den Tresor nicht öffnen.</p>
+      </div></div>
+      <figure class="bild"><img id="bild-4" src="./bilder/5-tresor.webp" loading="lazy" width="1200" height="1000" alt="Ein kleiner Tresor aus Holz und Pappe mit offener Tür. Davor liegt ein Zettel, daneben eine kleine Festplatte."></figure>
+    </section>
+
+    <section id="einblick" data-kapitel="5">
+      <div class="karte"><div class="innen">
+        <h2>Wer sieht was?</h2>
+        <p>Tipp jemanden an, dann schaust du mit seinen Augen auf deine Sachen.</p>
+        <div class="tafel"><table id="einblick-tafel">
+          <thead><tr><td></td><th scope="col" data-wer="0">Du</th><th scope="col" data-wer="1">Wir</th><th scope="col" data-wer="2">Mail&shy;anbieter</th><th scope="col" data-wer="3">Im selben WLAN</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Notizen und Termine</th><td>alles</td><td>nichts</td><td>nichts</td><td>nichts</td></tr>
+            <tr><th scope="row">Normale Mails</th><td>alles</td><td>nichts</td><td class="ja">alles</td><td>nichts</td></tr>
+            <tr><th scope="row">Fragen an die KI</th><td>alles</td><td>nichts</td><td>nichts</td><td>nichts</td></tr>
+            <tr><th scope="row">Bild und Ton im Anruf</th><td>alles</td><td>nichts</td><td>nichts</td><td>nichts</td></tr>
+            <tr><th scope="row">Wann du online bist und anrufst</th><td>alles</td><td class="ja">ja</td><td class="ja">wann du Mails holst</td><td class="ja">nur dass Daten fließen</td></tr>
+          </tbody>
+        </table></div>
+        <p class="klein" id="einblick-text" aria-live="polite">„Wir“ heißt: ORDO und unser Server. Mit einem Konto liegen deine Notizen dort, aber nur verschlüsselt.</p>
+      </div></div>
+      <figure class="bild"><img id="bild-5" src="./bilder/6-einblick.webp" loading="lazy" width="1200" height="1000" alt="Fünf aufgestellte Karten auf Holzfüßen, davor vier kleine Holzfiguren mit Schildern: du, wir, Mailanbieter, WLAN."></figure>
+    </section>
+
+    <article class="bogen" id="grenzen">
+      <div class="offen">
+        <h2>Das kann ORDO nicht&nbsp;schützen.</h2>
+        <dl>
+          <div><dt>Mails sind Postkarten</dt><dd>Eine normale Mail ist unterwegs nicht Ende-zu-Ende verschlüsselt. Dein Mailanbieter kann sie lesen.</dd></div>
+          <div><dt>Ein offener Rechner ist offen</dt><dd>Wer an deinen entsperrten Rechner kommt, kommt an deine Daten. Ein Schadprogramm auch.</dd></div>
+          <div><dt>Passwort weg, Daten weg</dt><dd>Vergisst du es, können wir dir nicht helfen. Schreib es auf und leg den Zettel in eine echte Schublade.</dd></div>
+          <div><dt>Am Tisch kennt man sich</dt><dd>Im Anruf seid ihr direkt verbunden. Alle in der Runde können deine Internet-Adresse sehen.</dd></div>
+          <div><dt>Geprüft haben bisher nur wir</dt><dd>Bevor ORDO öffentlich startet, soll eine fremde Fachfirma Server und Verschlüsselung prüfen. Das ist geplant und noch nicht passiert.</dd></div>
+          <div><dt>Die Unterschrift fehlt noch</dt><dd>Das Programm ist noch nicht digital unterschrieben. Windows und Mac können beim ersten Öffnen davor warnen.</dd></div>
+        </dl>
+      </div>
+      <div class="nach">
+        <div>
+          <h2>Glaub uns nicht, sieh&nbsp;nach.</h2>
+          <p>Der ganze Quellcode liegt offen, samt der Liste, was noch fehlt:<br><a class="quelle" href="https://github.com/jojoless48-cpu/ordo-test" rel="noopener">github.com/jojoless48-cpu/<wbr>ordo-test</a></p>
+        </div>
+        <div class="kassenzettel nur-js">
+          <p>Und diese Seite hier? Sie zählt nach, was sie geladen hat, und versucht dann, etwas an eine fremde Adresse zu schicken.</p>
+          <button class="knopf" id="pruef-knopf" type="button">Seite prüfen</button>
+          <ul class="befund" id="befund" aria-live="polite" hidden></ul>
+        </div>
+      </div>
+    </article>
+
+    <section id="tisch" data-kapitel="6">
+      <div class="karte"><div class="innen">
         <h2>Telefonieren wie an einem Tisch</h2>
-        <p>Statt einer Wand aus Kacheln sitzt ihr um einen Tisch. Wer näher rückt, ist lauter. Beim Flüstern hört dich nur eine Person. Was ihr beschließt, wird ein Knoten im Gesprächsfaden.</p>
+        <p>Ihr sitzt um einen Tisch, nicht in einer Wand aus Kacheln. Wer näher rückt, ist lauter. Flüsterst du, hört dich nur eine Person. Was ihr beschließt, wird ein Knoten im Faden.</p>
         <div class="reihe"><button class="knopf" id="ton" type="button" aria-pressed="false">Zuhören</button><button class="knopf zwei" id="fluestern" type="button" aria-pressed="false" disabled>Flüstern</button></div>
         <div class="wahl" id="personen" role="radiogroup" aria-label="Person wählen"></div>
         <label class="regler" for="naehe"><span id="naehe-name">Abstand von Mira</span><input id="naehe" type="range" min="0" max="100" step="5"></label>
-        <div class="reihe knoten" role="group" aria-label="Knoten knüpfen"><span>Knoten:</span><button class="knopf mini" type="button" data-knoten="Entscheidung">Entscheidung</button><button class="knopf mini" type="button" data-knoten="Aufgabe">Aufgabe</button><button class="knopf mini" type="button" data-knoten="Frage">Frage</button></div>
-        <p><a class="link" href="https://ordo-0ca86a07.base44.app/meet">ORDO Meet öffnen</a>: echt telefonieren, ohne Konto.</p>
+        <div class="reihe knoten" role="group" aria-label="Knoten knüpfen"><span>Einen Knoten knüpfen</span><button class="knopf mini" type="button" data-knoten="Entscheidung">Entscheidung</button><button class="knopf mini" type="button" data-knoten="Aufgabe">Aufgabe</button><button class="knopf mini" type="button" data-knoten="Frage">Frage</button></div>
+        <p class="echt"><a href="https://ordo-0ca86a07.base44.app/meet">ORDO Meet öffnen</a> und echt telefonieren, ohne&nbsp;Konto.</p>
         <p class="klein" id="tisch-text" aria-live="polite"><span class="nur-raum">Zieh die Figuren um den Tisch, halt eine fest zum Flüstern. </span>Die Stimmen sind künstliche Laute.</p>
-      </div>
-      <figure class="bild"><img id="bild-4" src="./bilder/5-tisch.webp" loading="lazy" width="1200" height="1000" alt="Fünf gedrechselte Figuren stehen um einen runden Tisch, in der Mitte eine Spule mit rotem Faden."></figure>
+      </div></div>
+      <figure class="bild"><img id="bild-6" src="./bilder/7-tisch.webp" loading="lazy" width="1200" height="1000" alt="Fünf gedrechselte Figuren stehen um einen runden Tisch, in der Mitte eine Spule mit rotem Faden."></figure>
     </section>
 
-    <section id="plan" data-kapitel="5">
-      <div class="karte">
+    <section id="plan" data-kapitel="7">
+      <div class="karte"><div class="innen">
         <h2>Was steht und was wir vorhaben</h2>
         <p class="tun"><span class="nur-raum">Zieh an einem Knoten, dann geht er auf. </span>Alles nach der Grundversion ist geplant und kann sich noch ändern.</p>
         <ol class="plan" id="planliste">
-          <li><button type="button" aria-expanded="true" aria-controls="p0"><b>Grundversion</b><span>Stand heute</span></button><div id="p0"><p>Fläche mit Notizen und Listen, Tagesfaden, Kalender, Post nach Menschen geordnet, Visitenkarten einlesen, lokale KI und Anrufe am Tisch. Als Programm für Windows, Mac und Linux, zuerst für angenommene Beta-Tester.</p></div></li>
-          <li><button type="button" aria-expanded="false" aria-controls="p1"><b>ORDO Meet</b><span>Als Nächstes</span></button><div id="p1" hidden><p>Der Tisch soll auch für große Runden taugen, bei denen alle sichtbar bleiben. Kleine Runden gehen heute schon.</p></div></li>
-          <li><button type="button" aria-expanded="false" aria-controls="p2"><b>KI für mehr Berufe</b><span>Geplant danach</span></button><div id="p2" hidden><p>Nach und nach soll sie mehr Arbeiten am Rechner übernehmen, von Buchhaltung bis Programmieren. Sie bereitet vor, prüfen musst du.</p></div></li>
-          <li><button type="button" aria-expanded="false" aria-controls="p3"><b>Teamflächen</b><span>Geplant danach</span></button><div id="p3" hidden><p>Mehrere Leute sollen an derselben Fläche arbeiten können.</p></div></li>
-          <li><button type="button" aria-expanded="false" aria-controls="p4"><b>Handy-App</b><span>Geplant danach</span></button><div id="p4" hidden><p>Die Fläche und der Tagesfaden sollen als eigene App aufs Handy kommen.</p></div></li>
-          <li><button type="button" aria-expanded="false" aria-controls="p5"><b>Fertige Version</b><span>Geplant für Juni 2027</span></button><div id="p5" hidden><p>Das ist unser Ziel, keine Zusage. Wenn es länger dauert, steht es hier.</p></div></li>
+          <li><button type="button" aria-expanded="true" aria-controls="p0"><span>Stand heute</span><b>Grundversion</b></button><div id="p0"><p>Fläche mit Notizen und Listen, Tagesfaden, Kalender, Post nach Menschen geordnet, Visitenkarten einlesen, lokale KI und Anrufe am Tisch. Als Programm für Windows, Mac und Linux, zuerst für angenommene Beta-Tester.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p1"><span>Als Nächstes</span><b>ORDO Meet</b></button><div id="p1" hidden><p>Der Tisch soll auch für große Runden taugen, bei denen alle sichtbar bleiben. Kleine Runden gehen heute schon.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p2"><span>Geplant danach</span><b>KI für mehr Berufe</b></button><div id="p2" hidden><p>Nach und nach soll sie mehr Arbeiten am Rechner übernehmen, von Buchhaltung bis Programmieren. Sie bereitet vor, prüfen musst du.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p3"><span>Geplant danach</span><b>Teamflächen</b></button><div id="p3" hidden><p>Mehrere Leute sollen an derselben Fläche arbeiten können.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p4"><span>Geplant danach</span><b>Handy-App</b></button><div id="p4" hidden><p>Die Fläche und der Tagesfaden sollen als eigene App aufs Handy kommen.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p5"><span>Geplant für Juni 2027</span><b>Fertige Version</b></button><div id="p5" hidden><p>Das ist unser Ziel, keine Zusage. Wenn es länger dauert, steht es hier.</p></div></li>
         </ol>
-      </div>
-      <figure class="bild"><img id="bild-5" src="./bilder/6-plan.webp" loading="lazy" width="1200" height="1000" alt="Ein roter Faden mit sechs Knoten, an jedem hängt ein Schild mit einer Etappe."></figure>
+      </div></div>
+      <figure class="bild"><img id="bild-7" src="./bilder/8-plan.webp" loading="lazy" width="1200" height="1000" alt="Ein roter Faden mit sechs Knoten, an jedem hängt ein Schild mit einer Etappe."></figure>
     </section>
 
-    <section id="beta" data-kapitel="6" class="schluss">
-      <div class="karte">
+    <section id="beta" data-kapitel="8" class="schluss">
+      <div class="karte"><div class="innen">
         <h2>Bewirb dich für die Beta</h2>
         <ul class="angebot"><li>Du probierst ORDO vor allen anderen aus</li><li>Wirst du angenommen, ist ORDO nach dem offiziellen Start 6 Monate gratis</li></ul>
         <form id="formular" novalidate>
@@ -116,8 +178,8 @@
         </form>
         <div class="meldung" id="meldung" role="status" tabindex="-1"></div>
         <p class="klein">Eine Bewerbung ist noch keine Zusage. Die 6 Monate enden von selbst, es verlängert sich nichts automatisch.</p>
-      </div>
-      <figure class="bild"><img id="bild-6" src="./bilder/7-post.webp" loading="lazy" width="1200" height="1000" alt="Eine Karte steckt halb in einem offenen Umschlag, daneben eine Spule mit rotem Faden."></figure>
+      </div></div>
+      <figure class="bild"><img id="bild-8" src="./bilder/9-post.webp" loading="lazy" width="1200" height="1000" alt="Eine Karte steckt halb in einem offenen Umschlag, daneben eine Spule mit rotem Faden."></figure>
     </section>
   </main>
 

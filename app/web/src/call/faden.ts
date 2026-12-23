@@ -1,113 +1,83 @@
-/* Der Gesprächsfaden: liegt lose zwischen allen am Tisch. Er schlägt Wellen, solange jemand spricht, ausgehend von
-   der Stimme, und bekommt mit der Zeit mehr Lose, je länger gesprochen wird. Ist es still, steht er still und
-   es wird nichts gezeichnet. */
-/** Mitte und Halbmesser einer Person; der Faden kommt an ihrem Rand heraus */
-export interface Anchor { id: string; x: number; y: number; r: number; level: number }
-interface P { x: number; y: number }
-const NS = 'http://www.w3.org/2000/svg', STEP = 7;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/* Der Gesprächsfaden: genau eine Schnur. Sie kommt von der Spule, liegt an der Tischkante entlang und legt sich als Schlinge um
+   die Person, die gerade spricht oder dran ist; beim Flüstern um beide. Von der Stimme laufen kleine Wellen weg, und je länger
+   geredet wird, desto loser liegt sie. Ist es still, steht sie still und es wird nichts gezeichnet. */
+import { LUFT, stelle, umfang, type P2 } from './anordnung.js';
 
+/** Schlinge an der Stelle u, r = Halbmesser, w = wie weit sie schon herumliegt (0…1) */
+export interface Schlinge { u: number; r: number; w: number; pegel: number }
+export interface Lage { bahn: P2[]; /** Anfang (Spule) und Länge als Anteil der Bahn */ von: number; lang: number; orte: Map<string, { u: number; d: number }>; /** hier halten Knoten die Schnur fest */ fest: number[] }
+
+/** Punkte der Schnur, reine Rechnung */
+export function schnur(bahn: P2[], von: number, lang: number, schlingen: Schlinge[], t = 0, lose = 0, fest: number[] = []): P2[] {
+  const U = umfang(bahn), n = Math.max(12, Math.round(U * lang / 9)), ab = (u: number) => ((u - von) % 1 + 1) % 1, l = schlingen.filter((s) => s.w > 0.02 && ab(s.u) < lang).sort((a, b) => ab(a.u) - ab(b.u)), out: P2[] = [];
+  const haelt = [...l.map((s) => ab(s.u)), ...fest.map(ab), 0, lang], punkt = (v: number) => {
+    const s = stelle(bahn, von + v); let off = 0, nah = 1; for (const f of haelt) nah = Math.min(nah, Math.abs(f - v) * U / 60);
+    off += lose * nah * Math.sin(v * U / 58);
+    for (const x of schlingen) if (x.pegel > 0.01) { let d = Math.abs(ab(x.u) - v); d = Math.min(d, 1 - d) * U; off += nah * Math.min(11, U / 180) * x.pegel * Math.min(1, d / 40) * Math.exp(-d / 210) * Math.sin(d / 19 - t / 105); }
+    return { x: s.x + s.nx * off, y: s.y + s.ny * off };
+  };
+  let k = 0;
+  for (let i = 0; i <= n; i++) {
+    const v = lang * i / n;
+    for (; k < l.length && ab(l[k]!.u) <= v; k++) { // die Schlinge berührt die Bahn an ihrem Fuß, darum gibt es keinen Knick
+      const s = l[k]!, f = stelle(bahn, s.u), r = s.r * s.w, cx = f.x + f.nx * r, cy = f.y + f.ny * r, m = Math.max(10, Math.round(r / 2.2));
+      for (let j = 0; j <= m; j++) { const w = 2 * Math.PI * j / m; out.push({ x: cx + r * (f.tx * Math.sin(w) - f.nx * Math.cos(w)), y: cy + r * (f.ty * Math.sin(w) - f.ny * Math.cos(w)) }); }
+    }
+    if (!l.some((s) => Math.abs(ab(s.u) - v) * U < 5)) out.push(punkt(v));
+  }
+  return out;
+}
+const f1 = (v: number) => v.toFixed(1);
+export function pfad(p: P2[]): string {
+  if (p.length < 2) return ''; let d = `M${f1(p[0]!.x)} ${f1(p[0]!.y)}`;
+  for (let i = 1; i < p.length - 1; i++) { const a = p[i]!, b = p[i + 1]!; d += `Q${f1(a.x)} ${f1(a.y)} ${f1((a.x + b.x) / 2)} ${f1((a.y + b.y) / 2)}`; }
+  const l = p[p.length - 1]!; return d + `L${f1(l.x)} ${f1(l.y)}`;
+}
+const NS = 'http://www.w3.org/2000/svg';
+/** Schatten, Schnur und Drehung: dreimal derselbe Weg */
+export function schnurBild(): { svg: SVGSVGElement; setze: (d: string) => void } {
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'faden'); svg.setAttribute('aria-hidden', 'true');
+  const l = ['faden-schatten', 'faden-linie', 'faden-drall'].map((c) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', c); return p; }); svg.append(...l);
+  return { svg, setze: (d) => { for (const p of l) p.setAttribute('d', d); } };
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export class Thread {
   readonly svg: SVGSVGElement;
-  private line: SVGPathElement; private secret: SVGPathElement;
-  private now: Anchor[] = []; private goal: Anchor[] = [];
-  private amp = new Map<string, number>();
-  private pts: P[] = [];
-  private raf = 0; private pause = 0; private t0 = performance.now(); private last = 0;
-  private center: P = { x: 0, y: 0 };
-  private whisper: [string, string] | null = null;
-  /** gesprochene Sekunden, bestimmt die Lose */
+  private bild = schnurBild();
+  private ziel: Lage | null = null; private jetzt: Lage | null = null;
+  private um = new Set<string>(); private w = new Map<string, number>(); private laut = new Map<string, number>(); private amp = new Map<string, number>();
+  private raf = 0; private pause = 0; private last = 0;
+  /** gesprochene Sekunden, bestimmt, wie lose die Schnur liegt */
   talk = 0;
-  onDraw: () => void = () => {};
-  private n = 0; private total = 1; private at: number[] = [];
+  constructor() { this.svg = this.bild.svg; }
 
-  constructor() {
-    this.svg = document.createElementNS(NS, 'svg'); this.svg.setAttribute('class', 'faden'); this.svg.setAttribute('aria-hidden', 'true');
-    this.line = document.createElementNS(NS, 'path'); this.secret = document.createElementNS(NS, 'path');
-    this.line.setAttribute('class', 'faden-linie'); this.secret.setAttribute('class', 'faden-geheim');
-    this.svg.append(this.line, this.secret);
-  }
-  layout(a: Anchor[], center: P): void {
-    this.center = center;
-    this.goal = a.map((x) => ({ ...x }));
-    this.now = a.map((x) => { const o = this.now.find((n) => n.id === x.id); return o && !calm.matches ? { ...x, x: o.x, y: o.y } : { ...x }; });
+  layout(l: Lage): void {
+    const alt = this.jetzt; this.ziel = l;
+    this.jetzt = alt && !calm.matches && alt.bahn.length === l.bahn.length ? { ...l, von: alt.von, lang: alt.lang, bahn: alt.bahn, orte: new Map([...l.orte].map(([id, o]) => [id, { ...(alt.orte.get(id) ?? o) }])) } : { ...l, bahn: l.bahn.map((p) => ({ ...p })), orte: new Map([...l.orte].map(([id, o]) => [id, { ...o }])) };
     this.kick();
   }
-  /** Anzahl Knoten; an ihnen hält der Faden still, damit man sie auch im Gespräch treffen kann */
-  setKnots(n: number): void { if (n !== this.n) { this.n = n; this.kick(); } }
-  private spot(i: number): number { return (0.09 + i * Math.min(0.1, 0.84 / Math.max(1, this.n))) % 1; }
-  setWhisper(w: [string, string] | null): void { this.whisper = w; this.kick(); }
-  level(id: string, v: number): void { const g = this.goal.find((x) => x.id === id); if (!g) return; g.level = calm.matches ? 0 : v; if (g.level > 0) this.kick(); }
+  /** um wen die Schnur liegt */
+  um_(ids: string[]): void { if (ids.length === this.um.size && ids.every((i) => this.um.has(i))) return; this.um = new Set(ids); this.kick(); }
+  level(id: string, v: number): void { const x = calm.matches ? 0 : v; if ((this.laut.get(id) ?? 0) === x) return; this.laut.set(id, x); if (x > 0) this.kick(); }
   private kick(): void { if (!this.raf) { this.last = performance.now() - 34; this.raf = requestAnimationFrame(this.frame); } }
   stop(): void { cancelAnimationFrame(this.raf); this.raf = -1; }
 
   private frame = (t: number): void => {
     this.raf = 0;
     if (t - this.last < this.pause) { this.raf = requestAnimationFrame(this.frame); return; } // 30 Bilder je Sekunde genügen einer Schnur; auf müden Geräten weniger
-    const dt = Math.min(80, t - this.last); this.pause = t - this.last > 90 ? 100 : 28; this.last = t;
-    let busy = false;
-    const k = 1 - Math.exp(-dt / 90);
-    this.now.forEach((n, i) => {
-      const g = this.goal[i]!; n.x += (g.x - n.x) * k; n.y += (g.y - n.y) * k;
-      if (Math.abs(g.x - n.x) + Math.abs(g.y - n.y) > 0.4) busy = true; else { n.x = g.x; n.y = g.y; }
-      n.r = g.r;
-      const a = this.amp.get(n.id) ?? 0, b = a + (g.level - a) * (1 - Math.exp(-dt / (g.level > a ? 60 : 260)));
-      if (b > 0.01) { this.amp.set(n.id, b); busy = true; } else this.amp.delete(n.id);
-    });
-    this.draw(t - this.t0);
+    const z = this.ziel, j = this.jetzt; if (!z || !j) return;
+    const dt = Math.min(400, t - this.last); this.pause = t - this.last > 90 ? 100 : 28; this.last = t;
+    let busy = false; const k = calm.matches ? 1 : 1 - Math.exp(-dt / 95), zu = (a: number, b: number, eps: number) => { if (Math.abs(b - a) < eps) return b; busy = true; return a + (b - a) * k; }, rund = (a: number, b: number) => { const d = ((b - a) % 1 + 1.5) % 1 - 0.5; return zu(a, a + d, 0.0008); };
+    j.bahn = j.bahn.map((p, i) => ({ x: zu(p.x, z.bahn[i]!.x, 0.3), y: zu(p.y, z.bahn[i]!.y, 0.3) }));
+    j.von = rund(j.von, z.von); j.lang = zu(j.lang, z.lang, 0.002);
+    for (const [id, o] of j.orte) { const g = z.orte.get(id)!; o.u = rund(o.u, g.u); o.d = zu(o.d, g.d, 0.4); }
+    const l: Schlinge[] = [];
+    for (const [id, o] of j.orte) {
+      const w = zu(this.w.get(id) ?? 0, this.um.has(id) ? 1 : 0, 0.012), v = this.laut.get(id) ?? 0, a = this.amp.get(id) ?? 0, b = a + (v - a) * (1 - Math.exp(-dt / (v > a ? 60 : 260)));
+      this.w.set(id, w); this.amp.set(id, b > 0.01 ? b : 0); if (b > 0.01) busy = true; if (w > 0 || b > 0.01) l.push({ u: o.u, r: o.d / 2 + LUFT, w, pegel: b > 0.01 ? b : 0 });
+    }
+    this.bild.setze(pfad(schnur(j.bahn, j.von, j.lang, l, t, 1.5 + 5 * (1 - Math.exp(-this.talk / 300)), z.fest)));
     if (busy && this.raf === 0) this.raf = requestAnimationFrame(this.frame);
   };
-
-  private draw(t: number): void {
-    const A = this.now, c = this.center;
-    if (!A.length) { this.line.setAttribute('d', ''); this.pts = []; return; }
-    const segs: [P, P, P, P][] = [], mix = (a: P, b: P, u: number): P => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
-    const edge = (a: Anchor, to: P): P => { const dx = to.x - a.x, dy = to.y - a.y, l = Math.hypot(dx, dy) || 1; return { x: a.x + dx / l * a.r, y: a.y + dy / l * a.r }; };
-    if (A.length === 1) { const a = edge(A[0]!, c), r = Math.min(150, c.x * 0.5); segs.push([a, { x: a.x - r * 0.5, y: a.y - r * 0.9 }, { x: a.x + r * 1.1, y: a.y - r * 1.15 }, { x: a.x + r * 1.5, y: a.y - r * 0.35 }]); }
-    else if (A.length === 2) { const a = edge(A[0]!, A[1]!), b = edge(A[1]!, A[0]!), dx = b.x - a.x, dy = b.y - a.y, bow = Math.min(120, Math.hypot(dx, dy) * 0.42), l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l; segs.push([a, { x: a.x + dx * 0.25 + nx * bow, y: a.y + dy * 0.25 + ny * bow }, { x: a.x + dx * 0.7 + nx * bow * 0.9, y: a.y + dy * 0.7 + ny * bow * 0.9 }, b]); }
-    else A.forEach((p, i) => { const q = A[(i + 1) % A.length]!, a = edge(p, q), b = edge(q, p);
-      /* an einem leeren Stück Tischkante (r = 0) rund weiterlaufen statt zu knicken */
-      const turn = (at: Anchor, to: P, u: number): P => { if (at.r) return mix(mix(a, b, u), c, 0.1); const nx = -(at.y - c.y), ny = at.x - c.x, l = Math.hypot(nx, ny) || 1, s = nx * (to.x - at.x) + ny * (to.y - at.y) < 0 ? -1 : 1, len = Math.hypot(to.x - at.x, to.y - at.y) * 0.36; return { x: at.x + nx / l * len * s, y: at.y + ny / l * len * s }; };
-      segs.push([a, turn(p, q, 0.28), turn(q, p, 0.72), b]);
-    }); // am Rand entlang, die Mitte bleibt frei
-    const lens = segs.map(([p0, p1, p2, p3]) => Math.hypot(p1.x - p0.x, p1.y - p0.y) + Math.hypot(p2.x - p1.x, p2.y - p1.y) + Math.hypot(p3.x - p2.x, p3.y - p2.y));
-    this.total = lens.reduce((x, y) => x + y, 0); this.at = [];
-    const ties = Array.from({ length: this.n }, (_, i) => this.spot(i) * this.total); let before = 0;
-    const slack = 3 + Math.round(26 * (1 - Math.exp(-this.talk / 240))) / 2, out: P[] = [], parts: P[][] = [];
-    segs.forEach(([p0, p1, p2, p3], i) => {
-      const len = lens[i]!, n = Math.max(6, Math.round(len / STEP));
-      const from = this.amp.get(A[i]!.id) ?? 0, to = this.amp.get(A[(i + 1) % A.length]!.id) ?? 0;
-      const part: P[] = []; parts.push(part);
-      for (let j = 0; j <= n; j++) {
-        const u = j / n, v = 1 - u, x = v * v * v * p0.x + 3 * v * v * u * p1.x + 3 * v * u * u * p2.x + u * u * u * p3.x, y = v * v * v * p0.y + 3 * v * v * u * p1.y + 3 * v * u * u * p2.y + u * u * u * p3.y;
-        let dx = 3 * v * v * (p1.x - p0.x) + 6 * v * u * (p2.x - p1.x) + 3 * u * u * (p3.x - p2.x), dy = 3 * v * v * (p1.y - p0.y) + 6 * v * u * (p2.y - p1.y) + 3 * u * u * (p3.y - p2.y);
-        const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
-        const s = u * len, env = Math.sin(Math.PI * u), loops = Math.max(1, Math.round(len / 170));
-        let off = slack * env * Math.sin(2 * Math.PI * loops * u + i * 1.7);
-        const near = (dist: number) => Math.min(1, dist / 26) * Math.exp(-dist / 240);
-        let still = 1; for (const k of ties) still = Math.min(still, Math.abs(before + s - k) / 36);
-        if (from > 0.01) off += still * 17 * from * near(s) * Math.sin(s / 17 - t / 95);
-        if (to > 0.01 && A.length > 1) off += still * 17 * to * near(len - s) * Math.sin((len - s) / 17 - t / 95);
-        part.push({ x: x - dy * off, y: y + dx * off }); this.at.push(before + s);
-      }
-      out.push(...part); before += len;
-    });
-    this.pts = out;
-    this.line.setAttribute('d', parts.map(smooth).join(''));
-    const w = this.whisper && [A.find((x) => x.id === this.whisper![0]), A.find((x) => x.id === this.whisper![1])];
-    this.secret.setAttribute('d', w?.[0] && w[1] ? smooth([edge(w[0], w[1]), edge(w[1], w[0])]) : '');
-    this.onDraw();
-  }
-  /** Platz des i-ten Knotens auf dem Faden */
-  knotAt(i: number): P | null {
-    const s = this.spot(i) * this.total; let best = 0;
-    this.at.forEach((v, j) => { if (Math.abs(v - s) < Math.abs(this.at[best]! - s)) best = j; });
-    return this.pts[best] ?? null;
-  }
-}
-const f = (v: number) => v.toFixed(1);
-function smooth(p: P[]): string {
-  let d = `M${f(p[0]!.x)} ${f(p[0]!.y)}`;
-  for (let i = 1; i < p.length - 1; i++) { const a = p[i]!, b = p[i + 1]!; d += `Q${f(a.x)} ${f(a.y)} ${f((a.x + b.x) / 2)} ${f((a.y + b.y) / 2)}`; }
-  const l = p[p.length - 1]!; return d + `L${f(l.x)} ${f(l.y)}`;
 }

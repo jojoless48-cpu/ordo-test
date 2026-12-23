@@ -10,6 +10,12 @@ export interface Werte {
   brief: 'offen' | 'vorschau' | 'durch';
   brieftext: string;
   chiffre: string;
+  protokoll: string[];
+  tresor: 'offen' | 'rechnet' | 'zu';
+  notiz: string;
+  platte: string;
+  falsch: number;
+  wer: number;
   ton: boolean;
   naehe: number[];
   wahl: number;
@@ -35,6 +41,12 @@ export const w: Werte = {
   brief: 'offen',
   brieftext: '',
   chiffre: '',
+  protokoll: [],
+  tresor: 'offen',
+  notiz: '',
+  platte: '',
+  falsch: 0,
+  wer: 0,
   ton: false,
   naehe: [0.55, 0.3, 0.7, 0.4],
   wahl: 0,
@@ -64,6 +76,9 @@ export const SAETZE = [
   { satz: 'Was steht heute noch an?', art: 'Antwort', titel: 'Heute noch zwei Dinge', zeilen: ['14:30 Angebot Tischlerei', '16:00 Material bestellen'], farbe: 'blatt' },
   { satz: 'Verschieb das Angebot auf Freitag', art: 'Änderung', titel: 'Angebot Tischlerei', zeilen: ['Neu: Freitag, 9:00 Uhr', 'Vorher: heute, 14:30 Uhr'], farbe: 'salbei' },
 ] as const;
+/** Wer sieht was? Zeilen wie in der Tabelle im HTML, Spalten: du, wir, Mailanbieter, WLAN. 2 = lesbar, 1 = nur dass es stattfindet, 0 = nichts. */
+export const WER = ['Du', 'Wir', 'Mailanbieter', 'WLAN'] as const;
+export const EINBLICK = [[2, 0, 0, 0], [2, 0, 2, 0], [2, 0, 0, 0], [2, 0, 0, 0], [2, 1, 1, 1]] as const;
 export const PERSONEN = ['Mira', 'Jonas', 'Aylin', 'Tom'] as const;
 export const PLAN = [
   { kurz: 'Grundversion', wann: 'Stand heute' },

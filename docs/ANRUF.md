@@ -1,6 +1,6 @@
 # Anruf „Am Tisch“
 
-Stand 22.12.2026. Code: `app/client/src/call*.ts` (Technik), `app/web/src/call/` (Oberfläche), `app/server/src/rooms.ts` (Relais).
+Stand 23.12.2026. Code: `app/client/src/call*.ts` (Technik), `app/web/src/call/` (Oberfläche), `app/server/src/rooms.ts` (Relais).
 
 **Auf Base44** vermittelt der Actor `base44/actors/Tisch` (gleiches Protokoll, je Tisch einer). Dort darf jeder einen Tisch öffnen, ohne Konto. ORDO Meet: `/meet`. STUN: Cloudflare und Nextcloud (sehen die IP-Adresse); TURN, sobald Zugangsdaten hinterlegt sind.
 
@@ -31,6 +31,8 @@ Stand 22.12.2026. Code: `app/client/src/call*.ts` (Technik), `app/web/src/call/`
 
 Tischstand: pro Feld gewinnt die letzte Änderung (Lamport-Zähler, dann Kennung). Platz und Zustand darf nur die Person selbst ändern. Alles von außen wird geprüft, gekürzt und nur als Text angezeigt.
 
+**Wer hat den Knoten geknüpft?** Absender ist, von wem die Nachricht über die gesicherte Verbindung kam, nicht was in ihr steht. Der Name kommt aus der Gästeliste. Nennt eine Nachricht jemand anderen als Urheber (nötig, damit Neue am Tisch auch alte Knoten bekommen), steht „Cem (laut Ben)“ da, bis Cem den Knoten selbst schickt. Der Urheber lässt sich später nicht umschreiben; ändert jemand anderes den Text, steht auch das dabei. Ohne Unterschrift je Knoten lässt sich ein weitergesagter Name nicht beweisen, nur kenntlich machen. Das Protokoll ist unverändert.
+
 ## Was der Server sieht
 Raum-ID, Beitritts-Nachweis, öffentliche Gesprächsschlüssel, IP-Adressen, Zeitpunkte und Größe der Signale, welches Konto den Tisch geöffnet hat, beim Klingeln welche zwei Konten es betrifft. **Nicht:** Raumschlüssel, Namen am Tisch, Verbindungsbeschreibungen, Ton, Bild, Zettel, Knoten. `rooms.ts` speichert nichts und protokolliert nichts Eigenes.
 
@@ -40,6 +42,15 @@ TURN reicht bei schwierigen Netzen verschlüsselte Pakete weiter. Zugänge sind 
 Jede Verbindung bekommt eine eigene Kopie der Mikrofonspur. Beim Flüstern werden die Kopien für alle anderen abgeschaltet; dort kommt Stille an. Wird das Flüstern unterbrochen (Fenster verlassen, Person weg), geht das Mikro aus, statt plötzlich laut zu werden.
 
 Dass geflüstert wird, melden die Geräte selbst. Ein verändertes Programm könnte es verschweigen. Mit wem, erfährt nur die gemeinte Person.
+
+## Tisch und Sitzordnung
+`anordnung.ts` rechnet ohne Bildschirm aus, wer wo sitzt. Grundlage ist die **Bahn**, eine geschlossene Linie knapp innerhalb der Tischkante: Auf ihr liegt der Faden, außen sitzen die Menschen, innen liegt, was gezeigt wird. So kreuzt der Faden weder Gesichter noch Zettel noch den Bildschirm.
+- **Ein Faden.** Er kommt von der Spule und legt sich als Schlinge um die Person, die spricht; schweigen alle, um die, die dran ist; beim Flüstern um beide. Wer dazwischenredet, bekommt einen Rand in Tinte. Ein Druck auf die Spule zeigt alle Knoten.
+- **Bildschirm.** Er wird so groß wie möglich, die Gesichter rücken an die Seiten, die am wenigsten kosten (am Laptop links und rechts, am Handy oben und unten). Zettel liegen dann als Streifen darunter. Antippen: groß, „Näher ran“, „Vollbild“.
+- **Unter dem Namen** steht genau eine Sache: was stört, sonst der Platz in der Reihe, sonst „stumm“. Nichts liegt über dem Gesicht.
+- **Meldungen** haben eine eigene Zeile und schieben den Tisch zur Seite.
+- **Vor der Tür.** Wartende sehen eine Tür statt eines Tisches, den sie noch nicht sehen dürfen.
+- **Viele Leute.** Anordnung und Darstellung tragen bis 100: 8 am Tisch (kleine Bildschirme 6), alle anderen in Ringen darum; wer spricht, rückt auf, wer am längsten still war, geht zurück. Das ist nur vorbereitet und mit erfundenen Leuten geprüft. Verbindungen gibt es für höchstens 6, mehr verspricht die Oberfläche nirgends. Bei 100 auf dem Handy sind die Bilder 27 bis 29 Pixel groß und Namen abgeschnitten; Tippen zeigt den ganzen Namen.
 
 ## Nähe und Echo
 Lautstärke und Seite kommen aus dem Abstand am Tisch (WebAudio: Gain und StereoPanner), nie unter 0,4; wer spricht, mindestens 0,6. `<audio>.volume` kennt keine Seite und ist auf iPhones wirkungslos. HRTF verändert das Signal stärker und wurde deshalb nicht genommen. Läuft WebAudio nicht, spielt das einfache Element weiter.
@@ -61,4 +72,4 @@ Für „neu geladen“ liegen Raumschlüssel, eigener Gesprächsschlüssel und G
 `mountCall(root, { ...CallDeps, client })`; ohne `client` gehen nur Gast-Links. Alle Ereignisse aus `OrdoClient.connect` an `onEvent` geben, auch `hello` und `spaces`. Gast-Seite: `gast.html` nach `public/`, `gast.ts` als `gast.js` mit `gast.css` bündeln; `/gast` liefert `rooms.ts` aus.
 
 ## Tests
-`npx vitest run tests/call.test.ts`, `npx tsx tests/e2e-call.mjs [zwei gast drei sechs abbruch geraete tisch angriff]`, Fotos: `npx tsx tests/e2e-call-bilder.mjs <Ordner>`.
+`npx vitest run tests/call.test.ts`, `npx tsx tests/e2e-call.mjs [zwei gast drei sechs abbruch geraete tisch angriff]`, Fotos: `npx tsx tests/e2e-call-bilder.mjs <Ordner>`. Sitzordnung: `npx vitest run tests/anordnung.test.ts`. Darstellung mit 1 bis 100 erfundenen Leuten: `npx tsx tests/e2e-saal.mjs [Ordner]`. ORDO Meet wie auf Base44: `npx tsx tests/e2e-meet.mjs`.

@@ -65,6 +65,17 @@ describe('Tischstand', () => {
     for (let i = 0; i < 60; i++) m('k/karte-' + i, { art: 'notiz' }); expect(t.cards()).toHaveLength(LIMITS.cards); for (let i = 0; i < 200; i++) m('n/knoten-' + i, { art: 'frage', t: '', at: i }); expect(t.knots()).toHaveLength(LIMITS.knots);
     expect(cleanName('  Mia\n \u202E Moor')).toBe('Mia Moor'); expect(cleanName('x'.repeat(90))).toHaveLength(LIMITS.name);
   });
+  it('Knoten: Urheber ist, wer ihn wirklich geschickt hat; fremde Namen gelten nur als weitergesagt und sind nicht umschreibbar', () => {
+    const [a, b, c] = ids as [string, string, string], t = new TableState(a), k = (by: string, x = '', name = by) => ({ art: 'aufgabe', t: x, by, name, at: 5 });
+    t.merge(b, [['n/echt-0', k(b, 'x'), 1, b]]); expect(t.knotOrigin('echt-0')).toEqual({ by: b, via: '', edited: '' });
+    t.merge(b, [['n/falsch', k(c, 'Cem zahlt'), 2, c]]); expect(t.knotOrigin('falsch')).toEqual({ by: c, via: b, edited: '' });       // Ben knüpft unter Cems Namen: Es steht da, dass es von Ben kommt
+    t.merge(b, [['n/echt-0', k(c, 'x'), 3, c]]); expect(t.knots().find((x) => x.id === 'echt-0')!.by).toBe(b);                         // Urheber nachträglich ändern geht nicht
+    t.merge(c, [['n/echt-0', k(b, 'anders'), 4, c]]); expect(t.knotOrigin('echt-0')).toEqual({ by: b, via: '', edited: c });           // Text ändern darf jeder, aber sichtbar
+    t.merge(b, [['n/echt-0', k(b, 'wieder ich'), 5, b]]); expect(t.knotOrigin('echt-0').edited).toBe('');
+    const neu = new TableState('neu-0000'); neu.merge(a, [['n/spaeter', k(c), 1, c]]); expect(neu.knotOrigin('spaeter').via).toBe(a);  // ehrlicher Stand für Neue: erst weitergesagt …
+    neu.merge(c, [['n/spaeter', k(c), 1, c]]); expect(neu.knotOrigin('spaeter')).toEqual({ by: c, via: '', edited: '' });               // … dann von Cem selbst bestätigt
+    t.set('n/meiner', k(a)); t.merge(b, [['n/meiner', null, 90, b]]); t.merge(b, [['n/meiner', k(b), 91, b]]); expect(t.knots().find((x) => x.id === 'meiner')!.by).toBe(a); // Lösen und neu knüpfen ändert nichts daran
+  });
   it('Meldungen in der Reihenfolge, in der die Hände hochgingen', () => {
     const t = new TableState(ids[0]!), p = { mic: true, cam: true, away: false, whisper: false, screen: false, writes: '' }; t.set('d/' + ids[0], { ...p, hand: 30 }); t.merge(ids[1]!, [['d/' + ids[1], { ...p, hand: 10 }, 1, ids[1]]]); t.merge(ids[2]!, [['d/' + ids[2], { ...p, hand: 20 }, 1, ids[2]]]);
     expect(t.hands(ids)).toEqual([ids[1], ids[2], ids[0]]); t.forget(ids[1]!); expect(t.hands(ids)).toEqual([ids[2], ids[0]]);

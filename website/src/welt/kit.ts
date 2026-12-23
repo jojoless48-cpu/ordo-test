@@ -16,6 +16,11 @@ export const weich = (t: number) => { t = klemm(t); return t * t * (3 - 2 * t); 
 export const naeher = (a: number, b: number, k: number, dt: number) => misch(a, b, 1 - Math.exp(-k * dt));
 export function zufall(saat: number) { let s = saat >>> 0; return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
+/** Detailstufe: 1 am Rechner, kleiner auf Handys und schwachen Geräten. Vor dem Bauen setzen. */
+export const STUFE = { k: 1 };
+export const fein = () => STUFE.k > 0.8;
+const seg = (n: number, min = 3) => Math.max(min, Math.round(n * STUFE.k));
+
 /* ---------- Druckbogen: eine Textur für alles Gedruckte ---------- */
 export interface Feld { u0: number; v0: number; u1: number; v1: number }
 type Malen = (c: CanvasRenderingContext2D, b: number, h: number) => void;
@@ -24,7 +29,7 @@ export class Bogen {
   c: CanvasRenderingContext2D;
   tex: T.CanvasTexture;
   private x = 8; private y = 8; private zeile = 0;
-  constructor(public b = 2048, public h = 2048) {
+  constructor(public b = 2048, public h = 3400) {
     this.canvas.width = b; this.canvas.height = h;
     this.c = this.canvas.getContext('2d')!;
     this.tex = new T.CanvasTexture(this.canvas);
@@ -69,12 +74,17 @@ export const zeilen = (c: CanvasRenderingContext2D, x: number, y: number, b: num
 };
 
 /* ---------- Teile zusammensetzen: ein Ding = eine Geometrie = ein Zeichenaufruf ---------- */
-export interface Teil { m?: number; r?: number; feld?: Feld; druck?: 'oben' | 'vorn' }
+/** welle: Schnittkanten zeigen Wellpappe (für `form`-Teile, Tiefe entlang z) */
+export interface Teil { m?: number; r?: number; feld?: Feld; druck?: 'oben' | 'vorn'; welle?: boolean }
 export function teil(g: T.BufferGeometry, farbe: Farbe | string, o: Teil = {}): T.BufferGeometry {
   const n = g.attributes.position.count;
   const c = new T.Color((FARBE as Record<string, string>)[farbe] ?? farbe);
-  const col = new Float32Array(n * 3), mat = new Float32Array(n * 2), a = new Float32Array(n * 2).fill(-1);
-  for (let i = 0; i < n; i++) { c.toArray(col, i * 3); mat[i * 2] = o.m ?? 0; mat[i * 2 + 1] = o.r ?? 0.86; }
+  const col = new Float32Array(n * 3), mat = new Float32Array(n * 3), loc = new Float32Array(n * 3), a = new Float32Array(n * 2).fill(-1);
+  // Werkstoff: 0 Papier, 1 Holz, 2 Schnittkante aus Wellpappe. loc.x läuft mit der Faser.
+  g.computeBoundingBox(); const bb = g.boundingBox!, po = g.attributes.position, no = g.attributes.normal, gr = bb.getSize(V()).toArray(), ach = gr.indexOf(Math.max(...gr)), holz = farbe === 'holz' || farbe === 'holzD';
+  for (let i = 0; i < n; i++) { c.toArray(col, i * 3); mat[i * 3] = o.m ?? 0; mat[i * 3 + 1] = o.r ?? 0.86; mat[i * 3 + 2] = holz ? 1 : 0; for (let k = 0; k < 3; k++) loc[i * 3 + k] = po.getComponent(i, (ach + k) % 3);
+    if (o.welle && Math.abs(no.getZ(i)) < 0.5) { mat[i * 3 + 2] = 2; loc[i * 3] = po.getX(i) + po.getY(i); loc[i * 3 + 1] = (po.getZ(i) - bb.min.z) / gr[2]; }
+  }
   const vorhanden = g.attributes.auv as T.BufferAttribute | undefined;
   if (vorhanden) a.set(vorhanden.array as Float32Array);
   else if (o.feld) {
@@ -88,22 +98,24 @@ export function teil(g: T.BufferGeometry, farbe: Farbe | string, o: Teil = {}): 
   }
   const aus = new T.BufferGeometry();
   aus.setAttribute('position', g.attributes.position); aus.setAttribute('normal', g.attributes.normal);
-  aus.setAttribute('color', new T.BufferAttribute(col, 3)); aus.setAttribute('mat', new T.BufferAttribute(mat, 2)); aus.setAttribute('auv', new T.BufferAttribute(a, 2));
+  aus.setAttribute('color', new T.BufferAttribute(col, 3)); aus.setAttribute('mat', new T.BufferAttribute(mat, 3)); aus.setAttribute('loc', new T.BufferAttribute(loc, 3)); aus.setAttribute('auv', new T.BufferAttribute(a, 2));
   aus.setIndex(g.index ?? new T.BufferAttribute(new Uint32Array(n).map((_, i) => i), 1));
   return aus;
 }
 export function fuege(teile: T.BufferGeometry[]) {
   const g = mergeGeometries(teile)!; g.computeBoundingBox(); return g;
 }
-export const kasten = (b: number, h: number, t: number, r = 0.05, s = 3) => new RoundedBoxGeometry(b, h, t, s, Math.min(r, b / 2.01, h / 2.01, t / 2.01));
+export const kasten = (b: number, h: number, t: number, r = 0.05, s = 3) => new RoundedBoxGeometry(b, h, t, s <= 1 ? 1 : seg(s, 2), Math.min(r, b / 2.01, h / 2.01, t / 2.01));
 /** Umlaufsinn so drehen, dass die Außenseite außen ist */
 const sinn = (p: T.Vector2[]) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i].x * q.y - q.x * p[i].y; } return a < 0 ? p.reverse() : p; };
-export const dreh = (p: [number, number][], s = 40) => new T.LatheGeometry(sinn(p.map(([x, y]) => new T.Vector2(x, y))), s);
+export const dreh = (p: [number, number][], s = 40) => new T.LatheGeometry(sinn(p.map(([x, y]) => new T.Vector2(x, y))), seg(s, 10));
 /** Drehkörper mit gerundeten Übergängen */
-export const drehRund = (p: [number, number][], n = 40, s = 40) => new T.LatheGeometry(sinn(new T.CatmullRomCurve3(p.map(([x, y]) => V(x, y)), false, 'centripetal').getPoints(n).map((q) => new T.Vector2(Math.max(0, q.x), q.y))), s);
-export const rohr = (p: T.Vector3[], r: number, n = 60, s = 8, zu = false) => new T.TubeGeometry(new T.CatmullRomCurve3(p, zu, 'centripetal'), n, r, s, zu);
+export const drehRund = (p: [number, number][], n = 40, s = 40) => new T.LatheGeometry(sinn(new T.CatmullRomCurve3(p.map(([x, y]) => V(x, y)), false, 'centripetal').getPoints(seg(n, 6)).map((q) => new T.Vector2(Math.max(0, q.x), q.y))), seg(s, 10));
+export const rohr = (p: T.Vector3[], r: number, n = 60, s = 8, zu = false) => new T.TubeGeometry(new T.CatmullRomCurve3(p, zu, 'centripetal'), seg(n, 8), r, seg(s, 5), zu);
+export const ring = (r: number, d: number, s = 10, u = 32, bogen = Math.PI * 2) => new T.TorusGeometry(r, d, seg(s, 6), seg(u, 12), bogen);
+export const kugel = (r: number, u = 28, h = 20) => new T.SphereGeometry(r, seg(u, 12), seg(h, 8));
 export function form(f: T.Shape, tiefe: number, fase = 0.02, seg = 10) {
-  return new T.ExtrudeGeometry(f, { depth: tiefe, bevelEnabled: true, bevelSize: fase, bevelThickness: fase, bevelSegments: 3, curveSegments: seg });
+  return new T.ExtrudeGeometry(f, { depth: tiefe, bevelEnabled: true, bevelSize: fase, bevelThickness: fase, bevelSegments: STUFE.k > 0.8 ? 3 : 2, curveSegments: Math.max(4, Math.round(seg * STUFE.k)) });
 }
 export function rundRechteck(b: number, h: number, r: number, x = -b / 2, y = -h / 2, f: T.Path = new T.Shape()) {
   f.moveTo(x + r, y); f.lineTo(x + b - r, y); f.absarc(x + b - r, y + r, r, -Math.PI / 2, 0, false); f.lineTo(x + b, y + h - r); f.absarc(x + b - r, y + h - r, r, 0, Math.PI / 2, false);
@@ -113,7 +125,7 @@ export function rundRechteck(b: number, h: number, r: number, x = -b / 2, y = -h
 export interface BlattOpt { d?: number; r?: number; nx?: number; nz?: number; biege?: (x: number, z: number) => T.Vector3; farbe?: Farbe | string; unten?: Farbe | string; feld?: Feld; rau?: number }
 /** Ein Blatt mit Dicke, runden Ecken und beliebiger Biegung. Liegt flach, Oberkante bei -z, Druck auf +y. */
 export function blatt(b: number, h: number, o: BlattOpt = {}) {
-  const { d = 0.018, r = 0.05, nx = 12, nz = 12 } = o;
+  const { d = 0.018, r = 0.05 } = o, nx = (o.nx ?? 12) > 6 ? seg(o.nx ?? 12, 6) : o.nx!, nz = (o.nz ?? 12) > 6 ? seg(o.nz ?? 12, 6) : o.nz!;
   const S = o.biege ?? ((x, z) => V(x, 0, z));
   const zs: number[] = [];
   const ecke = 4;
@@ -157,11 +169,32 @@ export function blatt(b: number, h: number, o: BlattOpt = {}) {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('auv', new T.Float32BufferAttribute(auv, 2)); g.setIndex(idx);
   const t = teil(g, o.farbe ?? 'blatt', { r: o.rau ?? 0.9 });
+  { // Schnittkante: der helle Kern des Papiers schaut heraus
+    const a = t.attributes.color as T.BufferAttribute; for (let i = nr * w * 2; i < a.count; i++) a.setXYZ(i, misch(a.getX(i), 1, 0.45), misch(a.getY(i), 1, 0.45), misch(a.getZ(i), 1, 0.45));
+  }
   if (o.unten) { const c = new T.Color((FARBE as Record<string, string>)[o.unten] ?? o.unten), a = t.attributes.color as T.BufferAttribute; for (let i = nr * w; i < nr * w * 2; i++) a.setXYZ(i, c.r, c.g, c.b); }
   return t;
 }
 /** Haftzettel-Biegung: Unterkante hebt sich */
 export const roll = (h: number, staerke: number, schraeg = 0.25) => (x: number, z: number) => { const t = klemm((z + h * 0.1 + x * schraeg) / (h * 0.6)); return V(x, staerke * t * t, z - staerke * 0.35 * t * t); };
+
+/** Naht: kurze Stiche entlang einer Linie */
+export function naht(p: T.Vector3[], farbe: Farbe | string = 'blatt', weit = 0.13, r = 0.011, zu = false) {
+  const k = new T.CatmullRomCurve3(p, zu, 'centripetal', 0.5), l = k.getLength(), n = Math.max(2, Math.floor(l / weit)), auf = V(0, 1, 0), t: T.BufferGeometry[] = [];
+  for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, m = k.getPointAt(u), q = new T.Quaternion().setFromUnitVectors(auf, k.getTangentAt(u)); t.push(teil(new T.CapsuleGeometry(r, weit * 0.55, 1, 5), farbe, { r: 0.8 }).applyQuaternion(q).translate(m.x, m.y, m.z)); }
+  return t;
+}
+/** Kontur eines Rechtecks in der Ebene y, für Nähte und Kanten */
+export const kontur = (b: number, h: number, y: number) => { const p: T.Vector3[] = []; for (const [x0, z0, x1, z1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let i = 0; i < 4; i++) p.push(V((misch(x0, x1, i / 4) * b) / 2, y, (misch(z0, z1, i / 4) * h) / 2)); return p; };
+/** Haare und Mützen aus aufgewickelter Wolle: ein Faden läuft als Spirale vom Scheitel bis zum Winkel `bis` */
+export function wolle(r: number, bis: number, farbe: string, d = 0.036) {
+  const um = Math.max(3, Math.round((bis * r) / (d * 1.75))), n = um * 13, p: T.Vector3[] = [];
+  for (let i = 0; i <= n; i++) { const u = i / n, phi = bis * (0.02 + 0.98 * u), a = u * um * 2 * Math.PI, q = r + 0.006 * Math.sin(a * 2.7); p.push(V(Math.sin(phi) * Math.cos(a) * q, Math.cos(phi) * q, Math.sin(phi) * Math.sin(a) * q)); }
+  const innen = '#' + new T.Color(farbe).multiplyScalar(0.55).getHexString();
+  return [teil(new T.SphereGeometry(r, seg(24, 14), seg(14, 8), 0, Math.PI * 2, 0, bis), innen), teil(rohr(p, d, um * 26, 7), farbe, { r: 0.95 })];
+}
+/** Kopf einer Schraube oder Niete, Achse +y */
+export const niete = (r = 0.05, farbe: Farbe = 'messing') => teil(drehRund([[0, 0.5 * r], [0.6 * r, 0.45 * r], [r, 0.1 * r], [r, 0]], 7, 14), farbe, { m: 0.9, r: 0.35 });
 
 /* ---------- Werkstoffe ---------- */
 function kornBild() {
@@ -188,25 +221,40 @@ export function papierStoff(atlas: T.Texture, extra: T.MeshStandardMaterialParam
   m.onBeforeCompile = (s) => {
     s.uniforms.uAtlas = uAtlas; s.uniforms.uKorn = { value: kornTextur() };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 mat; attribute vec2 auv; varying vec2 vMat; varying vec2 vAuv; varying vec3 vObj; varying vec3 vObjN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = mat; vAuv = auv; vObj = position; vObjN = normal;');
+      .replace('#include <common>', '#include <common>\nattribute vec3 mat; attribute vec3 loc; attribute vec2 auv; varying vec3 vMat; varying vec3 vLoc; varying vec2 vAuv; varying vec3 vObj; varying vec3 vObjN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = mat; vLoc = loc; vAuv = auv; vObj = position; vObjN = normal;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uAtlas; uniform sampler2D uKorn; varying vec2 vMat; varying vec2 vAuv; varying vec3 vObj; varying vec3 vObjN;
-        float gKorn;`)
+        uniform sampler2D uAtlas; uniform sampler2D uKorn; varying vec3 vMat; varying vec3 vLoc; varying vec2 vAuv; varying vec3 vObj; varying vec3 vObjN;
+        float gKorn; float gHoch;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 kb = pow(abs(normalize(vObjN)), vec3(4.)); kb /= kb.x + kb.y + kb.z;
         gKorn = texture2D(uKorn, vObj.zy * .55).r * kb.x + texture2D(uKorn, vObj.xz * .55).r * kb.y + texture2D(uKorn, vObj.xy * .55).r * kb.z;
         vec4 dr = texture2D(uAtlas, max(vAuv, vec2(0.)));
         diffuseColor.rgb = mix(diffuseColor.rgb, dr.rgb, dr.a * step(0., vAuv.x));
-        float papier = smoothstep(.55, .85, vMat.y);
-        diffuseColor.rgb *= 1. + (gKorn - .5) * .16 * papier;`)
+        float holz = step(.5, vMat.z) * step(vMat.z, 1.5), welle = step(1.5, vMat.z);
+        float papier = smoothstep(.55, .85, vMat.y) * (1. - holz);
+        // Aus der Ferne verschwindet die Körnung, sonst sieht Papier nach Putz aus
+        float nah = 1. - .75 * smoothstep(.0035, .016, length(fwidth(vObj)));
+        // Papier: Fasern, dazu ganz schwach fleckig vom Gebrauch
+        float alt = texture2D(uKorn, vObj.xz * .06 + vObj.y * .05).r - .5;
+        diffuseColor.rgb *= 1. + ((gKorn - .5) * .17 * nah + alt * .13) * papier;
+        // Holz: Jahresringe längs aufgeschnitten, darin feine Poren
+        float wob = texture2D(uKorn, vec2(vLoc.x * .05, (vLoc.y + vLoc.z) * .09)).r - .5;
+        float jahr = sin((length(vLoc.yz - vec2(.9, 1.3)) + wob * .5 + vLoc.x * .03) * 58.);
+        float pore = texture2D(uKorn, vec2(vLoc.x * .1, vLoc.y * 1.3 + vLoc.z * .9)).r - .5;
+        diffuseColor.rgb *= 1. + holz * (jahr * .07 + pore * .5 - .02); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.93, .82, .7), holz * smoothstep(.3, 1., jahr) * .5);
+        // Wellpappe an der Schnittkante: zwei Deckbahnen, dazwischen die Welle
+        float zz = .5 - .36 * cos(vLoc.x * 34.), bahn = 1. - smoothstep(.07, .13, min(abs(vLoc.y - zz), min(vLoc.y, 1. - vLoc.y)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.3, .21, .13), vec3(.62, .47, .31), bahn), welle);
+        // Druck ist leicht ins Papier geprägt
+        gHoch = gKorn * papier * nah + pore * holz * .7 - dr.a * step(0., vAuv.x) * .8;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vMat.y;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMat.x;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
-          float hx = dFdx(gKorn), hy = dFdy(gKorn);
-          vec3 gr = sign(det) * (hx * r1 + hy * r2) * .02 * papier; normal = normalize(abs(det) * normal - gr); }`);
+          float hx = dFdx(gHoch), hy = dFdy(gHoch);
+          vec3 gr = sign(det) * (hx * r1 + hy * r2) * .02; normal = normalize(abs(det) * normal - gr); }`);
   };
   m.customProgramCacheKey = () => 'papier';
   return m;

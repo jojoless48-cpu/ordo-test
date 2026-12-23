@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { V } from './kit';
+import { STUFE, V } from './kit';
 
 export const DICKE = 0.085;
 /** Schlauchgeometrie, deren Punkte sich jedes Bild ändern dürfen */
@@ -7,7 +7,9 @@ export class Garn {
   mesh: T.Mesh; private pos: Float32Array; private nor: Float32Array; private tan: Float32Array; private fuv: Float32Array;
   private kreis: number[] = [];
   /** lose Enden laufen dünn aus, Anschlüsse bleiben voll */ spitz = [false, false];
-  constructor(public max: number, stoff: T.Material, public r = DICKE, private s = 9) {
+  private s: number;
+  constructor(public max: number, stoff: T.Material, public r = DICKE, s = 10) {
+    this.s = s = Math.max(5, Math.round(s * Math.min(1, STUFE.k * 1.05)));
     const n = max * (s + 1); this.pos = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.tan = new Float32Array(n * 3); this.fuv = new Float32Array(n * 2);
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(this.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(this.nor, 3)); g.setAttribute('tan3', new T.BufferAttribute(this.tan, 3)); g.setAttribute('fuv', new T.BufferAttribute(this.fuv, 2));
@@ -15,7 +17,7 @@ export class Garn {
     for (let i = 0; i < max - 1; i++) for (let j = 0; j < s; j++) { const a = i * w + j, b = a + w; idx.push(a, a + 1, b, b, a + 1, b + 1); }
     g.setIndex(idx);
     for (let j = 0; j <= s; j++) this.kreis.push(Math.cos((j / s) * Math.PI * 2), Math.sin((j / s) * Math.PI * 2));
-    this.mesh = new T.Mesh(g, stoff); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.mesh = new T.Mesh(g, stoff); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.userData.faden = true; this.mesh.name = 'faden';
   }
   /** p: xyz hintereinander; n Punkte; laenge = Versatz der Drehung */
   setze(p: ArrayLike<number>, n: number, versatz = 0) {
@@ -52,7 +54,8 @@ export class Garn {
     this.setze(o, m, versatz);
   }
   lose(a: boolean, b: boolean) { this.spitz = [a, b]; return this; }
-  kurve(k: T.Curve<T.Vector3>, n = this.max) { this.setze(abtasten(k, n), n); return this; }
+  /** boden: der Faden liegt auf, taucht also nie unter diese Höhe */
+  kurve(k: T.Curve<T.Vector3>, n = this.max, boden = -Infinity) { const a = abtasten(k, n); if (boden > -Infinity) for (let i = 1; i < a.length; i += 3) a[i] = Math.max(a[i], boden + this.r); this.setze(a, n); return this; }
 }
 export function abtasten(k: T.Curve<T.Vector3>, n: number) { const a = new Float32Array(n * 3), v = V(); for (let i = 0; i < n; i++) k.getPointAt(i / (n - 1), v).toArray(a, i * 3); return a; }
 
@@ -72,7 +75,7 @@ export class Seil {
   }
   private a = V(); private b = V(); private c = V();
   private teil(h: number) {
-    const { p, q, n, l, fest, ziel, r } = this, k = this.zielKraft; let mx = 0;
+    const { p, q, n, l, fest, ziel } = this, r = this.r, rd = r * 1.6, k = this.zielKraft; let mx = 0;
     for (let i = 0; i < n; i++) {
       const o = i * 3; if (fest.has(i)) continue;
       const g = this.g * (1 + (this.last.get(i) ?? 0)) * (1 - k) * h * h;
@@ -96,8 +99,10 @@ export class Seil {
       const o = i * 3; if (fest.has(i)) continue;
       if (k < 0.5) for (const H of this.hindernisse) {
         a.fromArray(p, o).applyMatrix4(H.inv); const B = H.b;
-        const x0 = a.x - B.min.x + r, x1 = B.max.x + r - a.x, y0 = a.y - B.min.y + r, y1 = B.max.y + r - a.y, z0 = a.z - B.min.z + r, z1 = B.max.z + r - a.z;
-        const t = Math.min(x0, x1, y0, y1, z0, z1); if (t <= 0) continue;
+        const x0 = a.x - B.min.x + rd, x1 = B.max.x + rd - a.x, y0 = a.y - B.min.y + rd, y1 = B.max.y + rd - a.y, z0 = a.z - B.min.z + rd, z1 = B.max.z + rd - a.z; // etwas Luft, weil der Faden zwischen zwei Punkten Ecken abkürzt
+        let t = Math.min(x0, x1, y0, y1, z0, z1); if (t <= 0) continue;
+        // Auf flachen Dingen liegt der Faden obenauf, nie mittendurch
+        if (B.max.y - B.min.y < 0.5 && t >= Math.min(y0, y1)) t = H.welt.elements[5] >= 0 ? y1 : y0;
         if (t === x0) a.x -= t; else if (t === x1) a.x += t; else if (t === y0) a.y -= t; else if (t === y1) a.y += t; else if (t === z0) a.z -= t; else a.z += t;
         a.applyMatrix4(H.welt); b.fromArray(p, o); c.subVectors(b, a); if (H.stoss && c.lengthSq() > 1e-4) H.stoss(a, c);
         a.toArray(p, o); for (let j = 0; j < 3; j++) q[o + j] += (p[o + j] - q[o + j]) * 0.35;
@@ -105,7 +110,25 @@ export class Seil {
       const y = this.boden(p[o], p[o + 2]) + r * 0.9;
       if (p[o + 1] < y) { p[o + 1] = y; q[o] += (p[o] - q[o]) * 0.3; q[o + 2] += (p[o + 2] - q[o + 2]) * 0.3; q[o + 1] = y; }
     }
+    if (k < 0.5) this.entwirre();
     this.unruhe = mx;
+  }
+  /** Der Faden darf dünne Dinge (Karten, Zettel) nicht durchstechen: Liegt ein Stück auf beiden Seiten, rutscht es über die nächste Kante, am liebsten oben drüber. */
+  private entwirre() {
+    const { p, q, n, fest, a, b, c } = this;
+    for (const H of this.hindernisse) {
+      const min = H.b.min, max = H.b.max; c.subVectors(max, min); const d = c.y < 0.45 ? 'y' : c.x < 0.45 ? 'x' : c.z < 0.45 ? 'z' : null; if (!d) continue;
+      const mitte = (min[d] + max[d]) / 2, [u, v] = d === 'y' ? (['x', 'z'] as const) : d === 'x' ? (['y', 'z'] as const) : (['x', 'y'] as const), e = H.welt.elements, hoch = { x: e[1], y: e[5], z: e[9] };
+      a.fromArray(p, 0).applyMatrix4(H.inv);
+      for (let i = 0; i < n - 1; i++, a.copy(b)) {
+        b.fromArray(p, (i + 1) * 3).applyMatrix4(H.inv); const da = a[d] - mitte, db = b[d] - mitte; if (da * db >= 0) continue;
+        const t = da / (da - db), pu = a[u] + (b[u] - a[u]) * t, pv = a[v] + (b[v] - a[v]) * t; if (pu <= min[u] || pu >= max[u] || pv <= min[v] || pv >= max[v]) continue;
+        let best = Infinity, ax: 'x' | 'y' | 'z' = u, s = 1, weg = 0;
+        for (const [k, pk] of [[u, pu], [v, pv]] as const) for (const si of [-1, 1]) { const w = si > 0 ? max[k] - pk : pk - min[k], ho = hoch[k] * si, kosten = (w + 0.05) / (1 + 3 * Math.max(0, ho)) + (ho < -0.4 ? 9 : 0); if (kosten < best) { best = kosten; ax = k; s = si; weg = w; } }
+        const m = Math.min(0.09, weg + this.r) * s, col = ax === 'x' ? 0 : ax === 'y' ? 4 : 8;
+        for (const j of [i, i + 1]) if (!fest.has(j)) for (let l = 0; l < 3; l++) { p[j * 3 + l] += e[col + l] * m; q[j * 3 + l] += e[col + l] * m; }
+      }
+    }
   }
   /** nächster Seilpunkt zu einem Strahl */
   naechster(ray: T.Ray, max: number, ab = 0, bis = this.n) { let best = -1, bd = max * max; for (let i = ab; i < bis; i++) { const d = ray.distanceSqToPoint(this.punkt(i, this.a)); if (d < bd) { bd = d; best = i; } } return best; }
@@ -113,4 +136,4 @@ export class Seil {
 
 /** Ein Überhandknoten als eigene kleine Fadenschlinge */
 export function knotenKurve(r = 0.2) { const p: T.Vector3[] = []; for (let i = 0; i < 40; i++) { const t = (i / 40) * Math.PI * 2; p.push(V((Math.sin(t) + 2 * Math.sin(2 * t)) * r * 0.42, Math.sin(3 * t) * r * 0.5, (Math.cos(t) - 2 * Math.cos(2 * t)) * r * 0.42)); } p.push(p[0].clone(), p[1].clone()); return new T.CatmullRomCurve3(p, false, 'centripetal'); }
-export const knoten = (stoff: T.Material, r = 0.2) => new Garn(110, stoff).kurve(knotenKurve(r)).mesh;
+export const knoten = (stoff: T.Material, r = 0.2, dick = DICKE) => new Garn(110, stoff, dick).kurve(knotenKurve(r)).mesh;

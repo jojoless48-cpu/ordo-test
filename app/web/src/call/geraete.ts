@@ -1,4 +1,6 @@
 /* Mikrofon, Kamera, Bildschirm: holen, wechseln, wirklich freigeben. Ohne Gerät darf man trotzdem am Tisch sitzen. */
+import { h } from './dom.js';
+import { Sound } from './klang.js';
 export type Trouble = 'verweigert' | 'fehlt' | 'belegt' | null;
 const AUDIO: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 const VIDEO: MediaTrackConstraints = { width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' };
@@ -80,4 +82,12 @@ export class Devices {
   }
   unshare(): void { const t = this.screen; if (!t) return; this.screen = null; t.onended = null; t.stop(); this.onScreen(null); }
   close(): void { this.closed = true; clearTimeout(this.t); navigator.mediaDevices?.removeEventListener('devicechange', this.changed); this.unshare(); this.drop('mic'); this.drop('cam'); }
+}
+
+/** Auswahl für Mikrofon, Kamera und (wo der Browser es kann) Lautsprecher; gleich im Vorraum und am Tisch */
+export async function deviceRows(dev: Devices, out: (id: string) => void, after: () => void = () => {}): Promise<HTMLElement[]> {
+  const l = await dev.list(), now = picked();
+  const row = (label: string, ds: MediaDeviceInfo[], cur: string | undefined, set: (id: string) => void) => { const s = h('select', { 'aria-label': label, on: { change: () => set(s.value) } }, h('option', { value: '' }, 'Wie im System eingestellt'), ...ds.filter((d) => d.deviceId !== 'default').map((d, i) => h('option', { value: d.deviceId }, d.label || `${label} ${i + 1}`))); s.value = cur && ds.some((d) => d.deviceId === cur) ? cur : ''; return h('label', { class: 'geraet' }, h('span', {}, label), s); };
+  return [row('Mikrofon', l.mic, now.mic, (id) => void dev.choose('mic', id).then(after)), row('Kamera', l.cam, now.cam, (id) => void dev.choose('cam', id).then(after)),
+    ...(Sound.canPick && l.out.length ? [row('Lautsprecher', l.out, now.out, (id) => { dev.chooseOut(id); out(id); })] : [])];
 }

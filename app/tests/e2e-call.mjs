@@ -1,6 +1,6 @@
 /* Anrufe „Am Tisch“ mit echten Chromium-Fenstern und echten WebRTC-Verbindungen (Testkamera, Testton).
    Aufruf: tsx tests/e2e-call.mjs [zwei gast drei sechs abbruch geraete tisch angriff] – ohne Angabe alles. */
-import { lab, person, sleep } from './call-lab.mjs';
+import { lab, messen, person, sleep } from './call-lab.mjs';
 let pass = 0, fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; else fails++; return c; };
 const want = process.argv.slice(2), run = async (name, f, o) => { if (want.length && !want.includes(name)) return; console.log('\n— ' + name); const L = await lab(o); try { await f(L); ok(!L.errors.length, 'keine Fehler im Fenster' + (L.errors.length ? ': ' + L.errors.join(' | ') : '')); } catch (e) { ok(false, name + ' abgebrochen: ' + String(e.message).split('\n').slice(0, 4).join(' ')); } await L.stop(); };
 const until = (p, f, a, ms = 45_000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);
@@ -79,13 +79,20 @@ await run('drei', async (L) => {
 });
 
 await run('sechs', async (L) => {
-  const small = { viewport: { width: 700, height: 560 } }, A = await L.user('Ada', [], small), link = await L.table(A), ps = [A];
+  const small = { viewport: { width: 700, height: 560 } }, A = await L.user('Ada', [], { ...small, init: "window.FAKE_SCREEN = () => { const k = document.createElement('canvas'); k.width = 1280; k.height = 800; const g = k.getContext('2d'); setInterval(() => { g.fillStyle = '#fff'; g.fillRect(0, 0, 1280, 800); g.fillStyle = '#000'; g.fillText(String(Date.now()), 50, 50); }, 200); return k.captureStream(5); }" }), link = await L.table(A), ps = [A];
   for (const n of ['Ben', 'Cem', 'Dana', 'Emil', 'Fee']) { const g = await L.guest(n, link, small); await L.letIn(A, n); ps.push(g); }
   const good = await Promise.all(ps.map((p) => L.connected(p, 5, 120_000))); ok(good.every(Boolean), 'Sechs Personen, 15 Verbindungen: ' + good);
   ok(await until(A, () => [...document.querySelectorAll('.person:not(.ich) video')].every((v) => v.videoWidth > 0), null, 90_000), 'Alle fünf Bilder kommen an');
   const h = await A.evaluate(async () => { await new Promise((r) => setTimeout(r, 4000)); return Promise.all(live().map(async (p) => { let o; (await p.getStats()).forEach((s) => { if (s.type === 'outbound-rtp' && s.kind === 'video' && s.frameHeight) o = s.frameHeight; }); return o; })); });
   ok(h.filter(Boolean).every((x) => x <= 200), 'Bild wird bei sechs klein geschickt (Höhen ' + h + ')');
   const hit = await A.evaluate(() => { const r = [...document.querySelectorAll('.person .bild')].map((e) => e.getBoundingClientRect()); let n = 0; r.forEach((a, i) => r.slice(i + 1).forEach((b) => { if (Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) < (a.width + b.width) / 2) n++; })); return n; }); ok(hit === 0, 'Niemand überlappt');
+  /* Sechs Fenster auf einem Rechner malen manchmal nur ein Bild je Sekunde: erst messen, wenn das Fenster nach dem Umbau wirklich neu gezeichnet hat */
+  const ruhe = async () => { for (let k = 0; k < 2; k++) { await A.evaluate(() => new Promise((r) => { let n = 0; const f = () => (++n > 4 ? r() : requestAnimationFrame(f)); f(); })); await sleep(700); } };
+  const formen = [[390, 844], [844, 390], [768, 1024], [1280, 720], [1920, 1080]], rundum = async (was) => { for (const [width, height] of formen) { await A.setViewportSize({ width, height }); await ruhe(); const m = await A.evaluate(messen); ok(m.n === 6 && !m.f.length && m.min >= 44, `${was}, ${width}x${height}: nichts überlappt, nichts ragt hinaus, kleinstes Bild ${m.min} px ${m.f.slice(0, 5).join(' | ')}`); } };
+  await rundum('Sechs am Tisch');
+  for (const re of [/Einkauf/, /Bildschirm zeigen/]) { await A.getByRole('button', { name: /Hinlegen/ }).click(); await A.getByRole('button', { name: re }).click(); await sleep(400); } await until(A, () => document.querySelector('.schirm video')?.videoWidth > 0); await rundum('Mit Bildschirm und Zettel');
+  await A.setViewportSize({ width: 1440, height: 900 }); await ruhe(); const breit = await A.locator('.schirm').evaluate((e) => e.getBoundingClientRect().width / innerWidth); ok(breit > 0.55, `Bildschirm ist groß genug zum Lesen (${Math.round(breit * 100)} % der Breite)`);
+  await A.locator('.schirm').click(); await A.getByRole('button', { name: 'Vollbild' }).click(); ok(await until(A, () => document.fullscreenElement?.classList.contains('lupe'), null, 25_000), 'Vollbild geht'); await A.evaluate(() => document.exitFullscreen()); await A.keyboard.press('Escape');
   const G = await L.guest('Gina', link, small); await L.letIn(A, 'Gina'); ok(await until(A, () => /alle sechs Plätze besetzt/.test(document.body.textContent), null, 10_000) && await G.evaluate(() => PCS.length === 0), 'Siebte Person: ehrliche Meldung, keine Verbindung');
 });
 
