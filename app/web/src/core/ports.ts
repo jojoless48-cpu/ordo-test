@@ -21,7 +21,7 @@ export interface Ui {
 /** ai/index.ts → erzeugt von createAssistant() */
 export type Reply =
   | { kind: 'answer'; text: string; refs?: Id[] }                    // reine Auskunft
-  | { kind: 'done'; text: string; refs?: Id[] }                      // ausgeführt, genau ein Rückgängig-Schritt
+  | { kind: 'done'; text: string; refs?: Id[]; /** Nichts zum Zurücknehmen, etwa ein Anruf */ fest?: true } // ausgeführt, sonst genau ein Rückgängig-Schritt
   | { kind: 'confirm'; text: string; run: () => Promise<Reply> }     // erst nach Bestätigung (Löschen, mehrere Objekte)
   | { kind: 'choose'; text: string; options: { label: string; run: () => Promise<Reply> }[] }
   | { kind: 'unknown'; text: string };

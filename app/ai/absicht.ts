@@ -182,7 +182,8 @@ export function verstehe(src: string, jetzt: Date): Verstanden | null {
   if (n <= 4 && hat('wiederherstellen') || vorne('redo')) return ja({ a: 'wiederholen' });
   if ((n === 1 && w0 === 'hilfe') || vorne('was', 'kannst') || vorne('wie', 'funktioniert') || vorne('hilf', 'mir') && n === 2) return ja({ a: 'hilfe' });
   if ((w0 === 'wie' && hat('lösche', 'lösch', 'lege', 'erstelle', 'mache', 'verschiebe', 'kann') && hat('ich', 'man')) || (W('soll sollte sollten').has(w0) && hat('ich', 'wir'))) return w0 === 'wie' ? ja({ a: 'hilfe' }) : ja({ a: 'nichts', text: 'Das entscheidest du. Sag mir einfach, was ich tun soll.' });
-  if (willSenden(ts) && !muss && !erinnern) return ja({ a: 'nichts', text: 'Ich verschicke nichts. ORDO kann Notizen, Aufgaben, Termine und Kontakte für dich verwalten und Leute anrufen.' });
+  if (willSenden(ts) && !muss && !erinnern) return ja({ a: 'nichts', text: 'Von selbst verschicke ich nichts. Öffne die Person in deinen Kontakten, dort kannst du ihr schreiben.' });
+  if (W('schreib schreibe verfass verfasse formulier formuliere dichte').has(w0) && !frage && n > 2 && ts.slice(1, 7).some((t) => W('text gedicht aufsatz rede geschichte bewerbung einladung artikel').has(t.t)) && ts.slice(1, 4).some((t) => W('ein einen eine mir').has(t.t)) && hat('über', 'für', 'zum', 'zur') && !hat('liste', 'notiz', 'aufgabe')) return ja({ a: 'nichts', text: 'Eigene Texte schreibe ich nur mit einem Sprachmodell. Das lädst du in den Einstellungen unter „KI auf diesem Gerät“.' }, false);
   if (w0 === 'notiz' && n > 1 && !frage && !V.loeschenEnde.has(wl) && !V.schiebenEnde.has(wl) && !V.nennen.has(wl)) return ja({ a: 'anlegen', art: 'notiz', text: gross(wortlaut(src, V.anlegenEnde.has(wl) ? ts.slice(1, -1) : ts.slice(1))), z: Z([]) });
   const bedingt = ts.some((t, i) => WENN.has(t.t) && !(i > 0 && erinnern));
 

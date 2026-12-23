@@ -1,12 +1,12 @@
 /* Hülle: die Fläche in der Mitte, Einstellungen von oben. Kontakte und Kalender liegen am Rand, lassen sich anhängen, lösen, verschieben und in der Größe ziehen. */
 import { h, icon, typing } from './dom.js';
-import { halte, lies, merke, MIN, verteile, type Lage, type Teil } from './teile.js';
+import { halte, lies, merke, MIN, MITTE, verteile, type Lage, type Teil } from './teile.js';
 import type { View } from './app.js';
 
 type Layer = Exclude<View, 'flaeche'>;
 export class Shell {
   root: HTMLElement; stage: HTMLElement; view: View = 'flaeche'; private layers = new Map<Layer, { el: HTMLElement; inner: HTMLElement }>(); private tabs = new Map<View, HTMLElement[]>(); private back: HTMLElement | null = null; private toastEl: HTMLElement; private toastT = 0; top: HTMLElement; private day: HTMLElement; private veil: HTMLElement;
-  private lage = lies(); private ziel: HTMLElement;
+  private lage = lies(); private ziel: HTMLElement; /** Reicht der Platz nur für ein angehängtes Teil, bleibt das zuletzt benutzte */ private zuletzt: Teil = 'kalender';
   constructor(host: HTMLElement, private onView: (v: View) => void) {
     this.stage = h('div', { class: 'buehne' }); this.top = h('div', { class: 'oben' }); this.toastEl = h('div', { class: 'meldung', role: 'status', 'aria-live': 'polite' }); this.day = h('b', { 'aria-hidden': 'true' }); this.veil = h('button', { class: 'schleier', 'aria-label': 'Zurück zur Fläche', tabindex: -1, onclick: () => this.go('flaeche') });
     const mark = h('button', { class: 'marke', 'aria-label': 'Einstellungen', title: 'Einstellungen', onclick: () => this.toggle('einstellungen') }, 'ORDO'); this.tabs.set('einstellungen', [mark]);
@@ -28,7 +28,7 @@ export class Shell {
   setDay(n: string): void { this.day.textContent = n; }
   toggle(v: Layer): void { if (this.isOpen(v)) this.close(v); else this.go(v); }
   /** Zu eng zum Anhängen (Handy, schmales Fenster): dann gilt der Rand */
-  private art(id: Layer): Lage['art'] { return id === 'einstellungen' || this.root.clientWidth < 760 ? 'rand' : this.lage[id].art; }
+  private art(id: Layer): Lage['art'] { if (id !== 'einstellungen' && this.lage[id].art === 'fest' && this.root.clientWidth < 2 * MIN + MITTE && this.lage.kontakte.art === 'fest' && this.lage.kalender.art === 'fest' && this.zuletzt !== id) return 'rand'; return id === 'einstellungen' || this.root.clientWidth < 760 ? 'rand' : this.lage[id].art; }
   isOpen(id: Layer): boolean { return this.art(id) === 'rand' ? this.view === id : this.lage[id as Teil].auf; }
   close(id: Layer): void { if (this.art(id) === 'rand') { if (this.view === id) this.go('flaeche'); return; } this.lage[id as Teil].auf = false; this.ordne(); merke(this.lage); this.stage.querySelector<HTMLElement>('.flaeche')?.focus({ preventScroll: true }); }
   /** Nach dem Start: was offen war, ist wieder offen */
@@ -53,10 +53,10 @@ export class Shell {
       else if (l.b && W >= 760) el.style.width = Math.min(Math.max(MIN, l.b), W - 96) + 'px';
       const k = el.querySelector('.griff-anhang'); if (k) k.textContent = art === 'fest' ? 'Lösen' : 'Anhängen';
     }
-    this.root.style.setProperty('--links', rand.links + 'px'); this.root.style.setProperty('--rechts', rand.rechts + 'px'); this.mark();
+    this.root.style.setProperty('--links', rand.links + 'px'); this.root.style.setProperty('--neben-marke', rand.links ? '8px' : '82px'); this.root.style.setProperty('--rechts', rand.rechts + 'px'); this.mark();
   }
   private stelle(id: Teil, p: Partial<Lage>): void {
-    const vorher = this.art(id) === 'rand' && this.view === id; Object.assign(this.lage[id], p);
+    const vorher = this.art(id) === 'rand' && this.view === id; if (p.auf) this.zuletzt = id; Object.assign(this.lage[id], p);
     if (vorher && this.lage[id].art !== 'rand') { this.view = 'flaeche'; this.root.dataset.ort = 'flaeche'; }
     this.ordne(); merke(this.lage); this.onLage(id, this.ort(id));
   }

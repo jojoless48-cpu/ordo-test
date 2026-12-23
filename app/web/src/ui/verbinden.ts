@@ -13,7 +13,7 @@ const feld = (label: string, p: Record<string, unknown>) => { const i = h('input
 export function mailForm(app: App, fertig: (briefe: number, mail: string) => void): HTMLElement {
   const box = h('div', { class: 'verbinden' });
   const anfang = (wert = '', hinweis = '') => {
-    const mail = feld('Deine Mailadresse', { type: 'email', value: wert, autocomplete: 'email' }), err = h('p', { class: 'fehler', role: 'alert' }, hinweis), go = h('button', { class: 'btn stark' }, 'Weiter');
+    const mail = feld('Deine Mailadresse', { type: 'email', value: wert, autocomplete: 'email' }), err = h('p', { class: 'fehler', role: 'alert' }, hinweis), go = h('button', { class: 'btn stark' }, 'Konto verbinden');
     box.replaceChildren(h('form', { novalidate: true, onsubmit: async (e: Event) => { e.preventDefault(); const m = mail.i.value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { err.textContent = 'Diese Mailadresse ist nicht vollständig.'; mail.i.focus(); return; } go.disabled = true; err.textContent = ''; try { zugang(m, await app.post.erkenne(m)); } catch (x) { err.textContent = wort(x); go.disabled = false; } } }, mail.el, err, go));
   };
   const zugang = (mail: string, f: Fund) => {

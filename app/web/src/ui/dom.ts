@@ -44,7 +44,8 @@ export function dialog(cls: string, label: string, body: Child[], onclose?: () =
   const close = () => { if (over) return; over = true; el.classList.add('geht'); const end = () => { el.close(); el.remove(); }; onclose?.(); if (calm()) end(); else setTimeout(end, 160); };
   el.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   el.addEventListener('pointerdown', (e) => { down = e.target === el; });
-  el.addEventListener('click', (e) => { if (e.target === el && down) close(); });
+  /* Die Schleuse geht nur mit einer Antwort zu, sonst gilt ein schneller Doppelklick als Ablehnung */
+  if (!cls.includes('schleuse')) el.addEventListener('click', (e) => { if (e.target === el && down) close(); });
   el.showModal();
   return { el, close };
 }

@@ -52,6 +52,7 @@ export class Store {
       const last = this.undoS.at(-1);
       if (merge && last?.merge === merge && !this.redoS.length) for (const c of changes) { const o = last.changes.find((x) => x.id === c.id); if (o) o.after = c.after; else last.changes.push({ ...c }); }
       else { this.undoS.push({ label, changes, merge }); if (this.undoS.length > 200) this.undoS.shift(); }
+      if (merge && this.undoS.at(-1)?.merge === merge && this.undoS.at(-1)!.changes.every((c) => JSON.stringify(c.before) === JSON.stringify(c.after))) this.undoS.pop(); // angelegt und wieder verworfen: nichts, was man zurücknehmen könnte
       this.redoS = []; this.apply(changes, 'local');
     }
     return r;

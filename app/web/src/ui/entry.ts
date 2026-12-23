@@ -22,7 +22,7 @@ export function entry(host: HTMLElement, o: EntryOptions): Promise<Opened> {
     /** Formular mit einem Knopf; Fehler stehen darunter, die Eingaben bleiben */
     const form = (title: string, intro: string | null, fields: HTMLElement[], button: string, act: () => Promise<void>, ...after: (Node | null)[]) => {
       const err = h('p', { class: 'fehler', role: 'alert' }), go = h('button', { class: 'btn stark' }, button);
-      page(h('h1', {}, title), intro ? h('p', {}, intro) : null, h('form', { novalidate: true, onsubmit: async (e: Event) => { e.preventDefault(); if (go.disabled) return; go.disabled = true; go.textContent = 'Einen Moment …'; err.textContent = ''; await new Promise((r) => setTimeout(r, 30)); try { await act(); } catch (x) { err.textContent = passwordWords(x); sheet.querySelector<HTMLInputElement>('input[type=password]')?.select(); } go.disabled = false; go.textContent = button; } }, ...fields, err, go), ...after);
+      page(h('h1', {}, title), intro ? h('p', {}, intro) : null, h('form', { novalidate: true, onsubmit: async (e: Event) => { e.preventDefault(); if (go.disabled) return; const fehlt = [...sheet.querySelectorAll<HTMLInputElement>('input[type=password]')].find((x) => !x.value); if (fehlt) { err.textContent = 'Gib dein Passwort ein.'; fehlt.focus(); return; } go.disabled = true; go.textContent = 'Einen Moment …'; err.textContent = ''; await new Promise((r) => setTimeout(r, 30)); try { await act(); } catch (x) { err.textContent = passwordWords(x); sheet.querySelector<HTMLInputElement>('input[type=password]')?.select(); } go.disabled = false; go.textContent = button; } }, ...fields, err, go), ...after);
     };
 
     const choice = () => page(h('h1', {}, 'ORDO einrichten'), h('div', { class: 'zwei' },

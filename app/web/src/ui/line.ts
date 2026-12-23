@@ -44,7 +44,7 @@ export class Line {
   private acts(a: [string, () => void, boolean?][]): HTMLElement { return h('div', { class: 'knoepfe' }, ...a.map(([l, f, strong]) => h('button', { class: 'btn' + (strong ? ' stark' : ''), onclick: f }, l))); }
   private reply(r: Reply): void {
     const text = h('p', {}, r.text);
-    if (r.kind === 'done') { this.input.value = ''; this.show([text, this.refs(r.refs), this.acts([['Rückgängig', () => { this.app.undo(); this.show([h('p', {}, 'Rückgängig gemacht.')]); }]])]); }
+    if (r.kind === 'done') { this.input.value = ''; this.show([text, this.refs(r.refs), r.fest ? null : this.acts([['Rückgängig', () => { this.app.undo(); this.show([h('p', {}, 'Rückgängig gemacht.')]); }]])]); }
     else if (r.kind === 'answer') this.show([text, this.refs(r.refs)]);
     else if (r.kind === 'confirm') { this.show([text, this.acts([['Ja', () => void this.follow(r.run), true], ['Nein', () => { this.show([h('p', {}, 'Nichts geändert.')]); this.input.focus(); }]])]); this.out.firstElementChild!.setAttribute('data-offen', ''); this.out.querySelectorAll('button')[1]?.focus(); }
     else if (r.kind === 'choose') { this.show([text, h('div', { class: 'wahl' }, ...r.options.map((o) => h('button', { class: 'btn', onclick: () => void this.follow(o.run) }, o.label)))]); this.out.firstElementChild!.setAttribute('data-offen', ''); this.out.querySelector('button')?.focus(); }

@@ -143,7 +143,7 @@ export class Surface {
     this.commit(); const id = newId(), base = { id, created: Date.now(), z: this.top() };
     const p = at ?? this.spot(kind === 'note' ? NOTE_W : LIST_W, kind === 'note' ? NOTE_H : 150);
     const e: Obj = kind === 'note' ? { ...base, k: 'note', ...p, w: NOTE_W, h: NOTE_H, text: '', paper: 'butter' } : { ...base, k: 'list', ...p, w: LIST_W, title: '' };
-    this.app.store.change(kind === 'note' ? 'Notiz angelegt' : 'Liste angelegt', (t) => t.put(e)); const n = this.ensure(id);
+    this.app.store.change(kind === 'note' ? 'Notiz angelegt' : 'Liste angelegt', (t) => t.put(e), 'anlegen:' + id); const n = this.ensure(id);
     if (!at) this.reveal(id); n?.sheet.classList.add('neu'); this.select([id]);
     if (kind === 'note') this.editNote(id, true); else this.editTitle(id);
   }
@@ -163,14 +163,14 @@ export class Surface {
     const ed = this.edit; if (!ed) return; this.edit = null; clearTimeout(ed.timer);
     const box = ed.area.parentElement; box?.classList.remove('schreibt'); ed.save(); if (box) box.textContent = ed.area.value;
     const s = this.app.store;
-    if (ed.kind === 'note' && ed.fresh && !ed.area.value.trim() && s.get(ed.id, 'note')) s.change('Leere Notiz', (t) => t.del(ed.id));
+    if (ed.kind === 'note' && ed.fresh && !ed.area.value.trim() && s.get(ed.id, 'note')) s.change('Leere Notiz', (t) => t.del(ed.id), 'anlegen:' + ed.id);
     if (ed.kind === 'task' && !ed.area.value.trim() && s.get(ed.id, 'task')) s.change('Leere Aufgabe', (t) => t.del(ed.id));
     const n = this.nodes.get(ed.list ?? ed.id); if (n) this.paint(n);
   }
   private editNote(id: Id, fresh = false): void {
     const n = this.nodes.get(id); if (!n || n.e.k !== 'note') return;
     const box = n.body.firstElementChild as HTMLElement;
-    this.area('note', id, box, n.e.text, 'Notiz', (text, s) => { if (this.app.store.get(id, 'note') && this.app.store.get(id, 'note')!.text !== text) this.app.store.change('Text geändert', (t) => t.patch(id, 'note', { text }), 'text:' + s); }); this.edit!.fresh = fresh; n.el.classList.add('schreibt');
+    this.area('note', id, box, n.e.text, 'Notiz', (text, s) => { if (this.app.store.get(id, 'note') && this.app.store.get(id, 'note')!.text !== text) this.app.store.change('Text geändert', (t) => t.patch(id, 'note', { text }), fresh ? 'anlegen:' + id : 'text:' + s); }); this.edit!.fresh = fresh; n.el.classList.add('schreibt');
     this.edit!.area.addEventListener('blur', () => n.el.classList.remove('schreibt'), { once: true });
   }
   private editTitle(id: Id): void {

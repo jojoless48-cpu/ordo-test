@@ -2,7 +2,7 @@
 export type Seite = 'links' | 'rechts';
 export interface Lage { art: 'rand' | 'fest' | 'frei'; seite: Seite; b: number; x: number; y: number; w: number; h: number; auf: boolean }
 export type Teil = 'kontakte' | 'kalender';
-export const MIN = 300, FLAECHE = 380;
+export const MIN = 300, FLAECHE = 380, /** So breit muss die Mitte für die Suchzeile mindestens bleiben */ MITTE = 330;
 const START: Record<Teil, Lage> = { kontakte: { art: 'rand', seite: 'links', b: 0, x: 90, y: 100, w: 380, h: 560, auf: false }, kalender: { art: 'rand', seite: 'rechts', b: 0, x: 480, y: 100, w: 440, h: 620, auf: false } };
 const KEY = 'ordo-teile', zahl = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 export function lies(): Record<Teil, Lage> {

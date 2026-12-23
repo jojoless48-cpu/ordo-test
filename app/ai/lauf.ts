@@ -52,5 +52,6 @@ export function laufe(deps: AssistantDeps, g: Gedaechtnis, schritte: Schritt[], 
   if (getan) return abschluss(deps, g, d, label, text, refs, fragen.length ? (schritte.length > 1 ? `${text}\nAlles so ausführen?` : fragen.join(' ')) : undefined, wirk);
   let t = text; for (const w of wirk) t = wirke(deps, w) ?? t;
   if (refs.length) g.zuletzt = refs;
-  return { kind: wirk.some((w) => w.art !== 'fokus') ? 'done' : 'answer', text: t, ...(refs.length ? { refs } : {}) };
+  const tat = wirk.filter((w) => w.art !== 'fokus');
+  return { kind: tat.length ? 'done' : 'answer', text: t, ...(tat.length && tat.every((w) => ['anruf', 'zeigen', 'brief', 'kontakte'].includes(w.art)) ? { fest: true as const } : {}), ...(refs.length ? { refs } : {}) };
 }

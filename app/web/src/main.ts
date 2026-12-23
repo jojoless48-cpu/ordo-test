@@ -126,7 +126,7 @@ function start(o: Opened, hooks: { trust: () => void }): void {
   if (o.broken) shell.toast(`${o.broken} ${o.broken === 1 ? 'Eintrag war' : 'Einträge waren'} beschädigt und ${o.broken === 1 ? 'lässt' : 'lassen'} sich nicht öffnen.`);
   const warten = () => shell.setzeZahl('kontakte', post.menschen().leute.filter((m) => m.neu).length); warten(); post.start(); addEventListener('focus', () => { if (Date.now() - geholt > 60_000) { geholt = Date.now(); void post.hole(); } }); let geholt = Date.now();
   settings.einrichten = () => einrichten(app, settings, () => contacts.datei());
-  window.ordoProgramm?.beiFassung?.((f) => shell.toast(f.fertig ? `Fassung ${f.neu} ist geladen. Sie wird beim Schließen eingesetzt.` : `Es gibt eine neue Fassung (${f.neu}).`, { label: f.fertig ? 'Jetzt neu starten' : 'Laden', run: () => { surface.commit(); void vault.flush().then(() => window.ordoProgramm?.neustart?.()); } }));
+  window.ordoProgramm?.beiFassung?.((f) => shell.toast(f.fertig ? `Fassung ${f.neu} ist geladen. Sie wird beim Schließen eingesetzt.` : `Es gibt eine neue Fassung (${f.neu}).`, { label: f.fertig ? 'Jetzt neu starten' : 'Laden', run: () => { halte(); void vault.flush().then(() => window.ordoProgramm?.neustart?.()); } }));
   shell.restore(); surface.el.focus({ preventScroll: true }); if (POST_DA() && !app.settings().eingerichtet) settings.einrichten();
 
   /* ---------- Zeit: einmal je Minute, sonst Ruhe ---------- */
@@ -159,10 +159,11 @@ function start(o: Opened, hooks: { trust: () => void }): void {
   let last = Date.now(); const alive = () => { if (Date.now() - last > IDLE) return; last = Date.now(); };
   for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(t, alive, { passive: true, capture: true });
   const idle = () => { if (document.documentElement.dataset.anruf) last = Date.now(); if (Date.now() - last >= IDLE) void lock(); else setTimeout(idle, Math.min(30_000, IDLE - (Date.now() - last) + 100)); }; setTimeout(idle, 30_000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { surface.commit(); void vault.flush(); } else if (Date.now() - last >= IDLE && !document.documentElement.dataset.anruf) void lock(); });
-  addEventListener('ordo-ende', () => { surface.commit(); void vault.flush(); }); // Programm wird geschlossen
-  addEventListener('beforeunload', (e) => { surface.commit(); if (vault.unsaved) e.preventDefault(); });
-  async function shutDown(): Promise<void> { surface.commit(); post.stop(); call.destroy(); app.account?.sync.stop(); await vault.close(); store.clear(); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { halte(); void vault.flush(); } else if (Date.now() - last >= IDLE && !document.documentElement.dataset.anruf) void lock(); });
+  addEventListener('ordo-ende', () => { halte(); void vault.flush(); }); // Programm wird geschlossen
+  addEventListener('beforeunload', (e) => { halte(); if (vault.unsaved) e.preventDefault(); });
+  function halte(): void { surface.commit(); contacts.sichere(); }
+  async function shutDown(): Promise<void> { halte(); post.stop(); call.destroy(); app.account?.sync.stop(); await vault.close(); store.clear(); }
   /** Neu laden leert den Arbeitsspeicher: danach gibt es hier keinen Schlüssel und keinen Klartext mehr */
   async function lock(): Promise<void> { host.classList.add('zu'); const c = o.client; await shutDown(); if (c?.token) await Promise.race([c.logout().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]); location.reload(); }
   leaveTab = async () => { const c = o.client; await shutDown(); if (c?.token) await Promise.race([c.logout().catch(() => {}), new Promise((r) => setTimeout(r, 800))]); };
