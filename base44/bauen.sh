@@ -9,4 +9,5 @@ cd $D/website; cp "$HIER/rechtliches.json" .; npm ci --no-audit --no-fund >/dev/
 cd "$HIER"; W=$D/app/web/public; mkdir -p public base44/actors/Tisch; find public -mindepth 1 -delete; cp -r $D/website/dist/. public/; mkdir public/app; cp -r $W/. public/app/; rm public/app/meet.html
 cp $W/meet.html $W/gast-* $W/schrift-* $W/geist-* $W/zeichen.svg public/; cp $D/base44/alt-sw.js public/sw.js
 cp $D/base44/actors/Tisch/entry.ts base44/actors/Tisch/entry.ts
+mkdir -p base44/entities src/routes/api/public-routes; cp $D/base44/BetaBewerbung.jsonc base44/entities/; cp $D/base44/bewerbung.js src/routes/api/public-routes/beta.js
 git -C $D log --oneline -1; du -sh public

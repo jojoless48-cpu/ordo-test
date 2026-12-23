@@ -121,6 +121,5 @@ html:not(.raum) .kopf { position: absolute; border: 0; }
 .seite mark { background: var(--butter); padding: .05em .3em; border-radius: 3px; } .seite .hinweis { background: var(--butter); padding: 14px 18px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
-/* Herunterladen */
-.dateien { list-style: none; padding: 0; margin: 26px 0 34px; display: grid; gap: 14px; } .dateien > li { display: grid; gap: 8px; justify-items: start; padding: 20px 22px; background: #fff; border-radius: 4px 18px 18px 18px; } .dateien summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; } .dateien ol { margin: 4px 0 0; padding-left: 22px; } .dateien ol li { margin: 6px 0; }
-@media (max-width: 620px) { .kopf .news { display: none; } }
+@media (max-width: 620px) { .kopf .breit { display: none; } .kopf a { white-space: nowrap; } }
+.kopf .breit { white-space: pre; }

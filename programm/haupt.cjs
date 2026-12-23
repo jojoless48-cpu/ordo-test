@@ -3,7 +3,7 @@
    Verbundene Mail- und Kalenderkonten spricht post.cjs direkt an; Zugangsdaten liegen nur im Tresor der Oberfläche. */
 const { app, BrowserWindow, Menu, protocol, net, session, shell, screen, ipcMain, desktopCapturer, dialog } = require('electron');
 const { join, normalize, extname, sep } = require('node:path'); const { readFile, writeFile } = require('node:fs/promises'); const { readFileSync } = require('node:fs');
-const NETZ = 'https://ordo-0ca86a07.base44.app', ZUGANG = /^\/api\/apps\/[a-f0-9]{24}\/actors\/Tisch\/connection-token$/, WURZEL = join(__dirname, 'app'), AUSWAHL = join(__dirname, 'auswahl');
+const NETZ = 'https://ordo-0ca86a07.base44.app', FASSUNGEN = 'https://github.com/jojoless48-cpu/ordo-test/releases/latest', ZUGANG = /^\/api\/apps\/[a-f0-9]{24}\/actors\/Tisch\/connection-token$/, WURZEL = join(__dirname, 'app'), AUSWAHL = join(__dirname, 'auswahl');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
 const CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' wss://actors.base44-realtime.dev http://127.0.0.1:* http://localhost:* https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' blob: data:; media-src blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'";
 protocol.registerSchemesAsPrivileged([{ scheme: 'ordo', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
@@ -42,7 +42,7 @@ let stand = { version: app.getVersion(), neu: null, fertig: false };
 const melde = () => fenster?.webContents.send('fassung', stand);
 function erneuern() {
   ipcMain.handle('fassung', (e) => (vonUns(e.senderFrame) ? stand : null));
-  ipcMain.on('neustart', (e) => { if (!vonUns(e.senderFrame) || !stand.neu) return; if (!stand.fertig) { void shell.openExternal(NETZ + '/#laden'); return; } const { autoUpdater } = require('electron-updater'); void fenster?.webContents.executeJavaScript('window.dispatchEvent(new Event("ordo-ende")); new Promise((r) => setTimeout(r, 350))').catch(() => {}).finally(() => autoUpdater.quitAndInstall(true, true)); });
+  ipcMain.on('neustart', (e) => { if (!vonUns(e.senderFrame) || !stand.neu) return; if (!stand.fertig) { void shell.openExternal(FASSUNGEN); return; } const { autoUpdater } = require('electron-updater'); void fenster?.webContents.executeJavaScript('window.dispatchEvent(new Event("ordo-ende")); new Promise((r) => setTimeout(r, 350))').catch(() => {}).finally(() => autoUpdater.quitAndInstall(true, true)); });
   if (!app.isPackaged) return; const { autoUpdater: u } = require('electron-updater'), mac = process.platform === 'darwin'; // Mac setzt nur unterschriebene Programme selbst ein: dort nur Bescheid sagen
   u.logger = null; u.autoDownload = !mac; u.autoInstallOnAppQuit = !mac; u.allowDowngrade = false; u.allowPrerelease = false;
   u.on('update-available', (i) => { stand = { ...stand, neu: String(i.version).slice(0, 20) }; if (mac) melde(); }); u.on('update-downloaded', (i) => { stand = { ...stand, neu: String(i.version).slice(0, 20), fertig: true }; melde(); }); u.on('error', () => { /* offline oder noch keine Fassung: beim nächsten Mal */ });
@@ -84,6 +84,6 @@ function menue() {
     ...(mac ? [{ label: 'ORDO', submenu: [{ role: 'about', label: 'Über ORDO' }, { type: 'separator' }, { role: 'hide', label: 'ORDO ausblenden' }, { role: 'hideOthers', label: 'Andere ausblenden' }, { type: 'separator' }, { role: 'quit', label: 'ORDO beenden' }] }] : []),
     { label: 'Bearbeiten', submenu: [{ role: 'cut', label: 'Ausschneiden' }, { role: 'copy', label: 'Kopieren' }, { role: 'paste', label: 'Einfügen' }, { role: 'selectAll', label: 'Alles auswählen' }] },
     { label: 'Fenster', submenu: [{ role: 'togglefullscreen', label: 'Vollbild' }, { role: 'minimize', label: 'Verkleinern' }, { role: 'close', label: 'Schließen' }, ...(app.isPackaged ? [] : [{ role: 'toggleDevTools', label: 'Entwickler' }])] },
-    { label: 'Hilfe', submenu: [{ label: `Fassung ${app.getVersion()}`, enabled: false }, { label: 'Nach neuer Fassung sehen', click: () => void shell.openExternal(NETZ + '/#laden') }, { label: 'ORDO Meet im Browser', click: () => void shell.openExternal(NETZ + '/meet') }] },
+    { label: 'Hilfe', submenu: [{ label: `Fassung ${app.getVersion()}`, enabled: false }, { label: 'Nach neuer Fassung sehen', click: () => void shell.openExternal(FASSUNGEN) }, { label: 'ORDO Meet im Browser', click: () => void shell.openExternal(NETZ + '/meet') }] },
   ]));
 }

@@ -1,0 +1,17 @@
+{
+  "name": "BetaBewerbung",
+  "type": "object",
+  "properties": {
+    "email": { "type": "string", "maxLength": 254, "description": "Mailadresse der Bewerbung" },
+    "wofuer": { "type": "string", "maxLength": 200, "description": "Beruf, freiwillig" },
+    "einwilligung": { "type": "boolean" },
+    "stand": { "type": "string", "enum": ["neu", "angenommen", "abgelehnt"], "default": "neu" }
+  },
+  "required": ["email", "einwilligung"],
+  "rls": {
+    "create": {},
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

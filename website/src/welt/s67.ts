@@ -87,7 +87,7 @@ export function station7(c: Kontext): Station {
   const s = new Schrift(KB, KH, 170), karte = c.ding(blatt(KB, KH, { feld: s.feld, d: 0.04, r: 0.08, nx: 10, nz: 10, biege: (x, z) => V(x, 0.03 * Math.cos((x / KB) * PI), z) }), s.stoff); karte.name = 'karte'; post.add(karte); let neu = true;
   hoere('mail', (t) => {
     s.male((x) => {
-      schreib(x, 'Einmal im Monat Post an', 0.4, 0.78, 0.36, GROSS, FARBE.tinte, 400);
+      schreib(x, 'Beta-Bewerbung von', 0.4, 0.78, 0.36, GROSS, FARBE.tinte, 400);
       x.strokeStyle = '#AEB9C1'; x.lineWidth = 0.018; for (const yy of [1.75, 2.55]) { x.beginPath(); x.moveTo(0.4, yy); x.lineTo(KB - (yy > 2 ? 1.7 : 0.4), yy); x.stroke(); }
       x.font = `600 58px ${HAND}`;
       if (x.measureText(t).width / 100 <= KB - 0.9) schreib(x, t, 0.45, 1.64, 0.58, HAND, FARBE.tinte, 600);

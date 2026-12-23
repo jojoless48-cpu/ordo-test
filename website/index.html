@@ -18,11 +18,11 @@
   <script src="./start.js"></script>
 </head>
 <body>
-  <a class="sprung" href="#newsletter">Zum Newsletter springen</a>
+  <a class="sprung" href="#beta">Zur Beta-Bewerbung springen</a>
   <canvas id="raum" aria-hidden="true"></canvas>
   <header class="kopf">
     <a class="marke" href="#anfang" aria-label="ORDO, zum Anfang">ORDO</a>
-    <nav aria-label="Seite"><a class="meet" href="https://ordo-0ca86a07.base44.app/meet">ORDO Meet</a><a id="ansicht" href="?ansicht=ruhig">Ruhige Ansicht</a><a class="news" href="#newsletter">Newsletter</a><a class="knopf klein" href="./laden.html">Herunterladen</a></nav>
+    <nav aria-label="Seite"><a class="meet" href="https://ordo-0ca86a07.base44.app/meet">ORDO Meet</a><a id="ansicht" href="?ansicht=ruhig">Ruhige Ansicht</a><a class="knopf klein" href="#beta"><span class="breit">Für die </span>Beta<span class="breit"> bewerben</span></a></nav>
   </header>
 
   <main>
@@ -30,7 +30,7 @@
       <div class="karte">
         <h1>Zieh am roten Faden.</h1>
         <p class="vor">Kalender hier, Notizen dort, Kontakte im Handy, Anrufe im nächsten Fenster. ORDO legt deinen Arbeitstag auf eine Fläche, und ein roter Faden zeigt dir, was als Nächstes kommt.</p>
-        <div class="reihe" id="laden"><a class="knopf" id="laden-knopf" href="./laden.html">ORDO herunterladen</a><button class="knopf zwei" id="ziehen" type="button">Am Faden ziehen</button></div>
+        <div class="reihe"><a class="knopf" href="#beta">Für die Beta bewerben</a><button class="knopf zwei" id="ziehen" type="button">Am Faden ziehen</button></div>
         <p class="klein" id="ordnung-text" aria-live="polite">Gemacht für Selbstständige und kleine Firmen.</p>
       </div>
       <figure class="bild"><img id="bild-0" src="./bilder/1-chaos.webp" width="1200" height="1000" alt="Ein Haufen aus Ordner, Kalender, Telefonhörer, Tasse, Zetteln und Schlüssel, durch den ein roter Faden läuft."></figure>
@@ -90,39 +90,39 @@
         <h2>Was steht und was wir vorhaben</h2>
         <p class="tun"><span class="nur-raum">Zieh an einem Knoten, dann geht er auf. </span>Alles nach der Grundversion ist geplant und kann sich noch ändern.</p>
         <ol class="plan" id="planliste">
-          <li><button type="button" aria-expanded="true" aria-controls="p0"><b>Grundversion</b><span>Stand heute</span></button><div id="p0"><p>Fläche mit Notizen und Listen, Tagesfaden, Kalender, Post nach Menschen geordnet, Visitenkarten einlesen, lokale KI und Anrufe am Tisch. Als Programm für Windows, Mac und Linux.</p></div></li>
+          <li><button type="button" aria-expanded="true" aria-controls="p0"><b>Grundversion</b><span>Stand heute</span></button><div id="p0"><p>Fläche mit Notizen und Listen, Tagesfaden, Kalender, Post nach Menschen geordnet, Visitenkarten einlesen, lokale KI und Anrufe am Tisch. Als Programm für Windows, Mac und Linux, zuerst für angenommene Beta-Tester.</p></div></li>
           <li><button type="button" aria-expanded="false" aria-controls="p1"><b>ORDO Meet</b><span>Als Nächstes</span></button><div id="p1" hidden><p>Der Tisch soll auch für große Runden taugen, bei denen alle sichtbar bleiben. Kleine Runden gehen heute schon.</p></div></li>
           <li><button type="button" aria-expanded="false" aria-controls="p2"><b>KI für mehr Berufe</b><span>Geplant danach</span></button><div id="p2" hidden><p>Nach und nach soll sie mehr Arbeiten am Rechner übernehmen, von Buchhaltung bis Programmieren. Sie bereitet vor, prüfen musst du.</p></div></li>
           <li><button type="button" aria-expanded="false" aria-controls="p3"><b>Teamflächen</b><span>Geplant danach</span></button><div id="p3" hidden><p>Mehrere Leute sollen an derselben Fläche arbeiten können.</p></div></li>
           <li><button type="button" aria-expanded="false" aria-controls="p4"><b>Handy-App</b><span>Geplant danach</span></button><div id="p4" hidden><p>Die Fläche und der Tagesfaden sollen als eigene App aufs Handy kommen.</p></div></li>
-          <li><button type="button" aria-expanded="false" aria-controls="p5"><b>Fertige Version</b><span>Geplant für Juni 2027</span></button><div id="p5" hidden><p>Das ist unser Ziel, keine Zusage. Wenn es länger dauert, steht es im Newsletter.</p></div></li>
+          <li><button type="button" aria-expanded="false" aria-controls="p5"><b>Fertige Version</b><span>Geplant für Juni 2027</span></button><div id="p5" hidden><p>Das ist unser Ziel, keine Zusage. Wenn es länger dauert, steht es hier.</p></div></li>
         </ol>
       </div>
       <figure class="bild"><img id="bild-5" src="./bilder/6-plan.webp" loading="lazy" width="1200" height="1000" alt="Ein roter Faden mit sechs Knoten, an jedem hängt ein Schild mit einer Etappe."></figure>
     </section>
 
-    <section id="newsletter" data-kapitel="6" class="schluss">
+    <section id="beta" data-kapitel="6" class="schluss">
       <div class="karte">
-        <h2>Einmal im Monat Post von uns</h2>
-        <ul class="angebot"><li>Ein Newsletter pro Monat</li><li>Die Testversion, sobald sie erscheint</li><li>Die fertige Version 3 Monate gratis</li></ul>
-<!--NEWSLETTER-->        <form id="formular" novalidate>
+        <h2>Bewirb dich für die Beta</h2>
+        <ul class="angebot"><li>Du probierst ORDO vor allen anderen aus</li><li>Wirst du angenommen, ist ORDO nach dem offiziellen Start 6 Monate gratis</li></ul>
+        <form id="formular" novalidate>
           <label class="feld" for="mail">Deine E-Mail-Adresse<input id="mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required aria-describedby="mail-fehler"></label>
           <p class="fehler" id="mail-fehler" hidden></p>
+          <label class="feld" for="wofuer">Was machst du beruflich? <input id="wofuer" name="wofuer" type="text" maxlength="200" autocomplete="organization-title" placeholder="Freiwillig, zum Beispiel Tischlerei"></label>
           <div class="falle" aria-hidden="true"><label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
-          <label class="haken" for="ja"><input id="ja" name="consent" type="checkbox" required aria-describedby="ja-fehler"><span>Ja, schickt mir den Newsletter an diese Adresse. Ich kann das jederzeit widerrufen. Mehr dazu in der <a href="./datenschutz.html">Datenschutzerklärung</a>.</span></label>
+          <label class="haken" for="ja"><input id="ja" name="consent" type="checkbox" required aria-describedby="ja-fehler"><span>Ihr dürft diese Angaben speichern und mir wegen der Beta schreiben. Mehr dazu im <a href="./datenschutz.html">Datenschutz</a>.</span></label>
           <p class="fehler" id="ja-fehler" hidden></p>
-          <button class="knopf" id="senden" type="submit">Newsletter abonnieren</button>
+          <button class="knopf" id="senden" type="submit">Bewerbung abschicken</button>
         </form>
         <div class="meldung" id="meldung" role="status" tabindex="-1"></div>
-        <p class="klein">Abbestellen geht jederzeit über den Link in jeder Mail. Die 3 Gratismonate enden von selbst. Es verlängert sich nichts automatisch.</p>
-<!--/NEWSLETTER--><!--OHNE--><p>Die Anmeldung öffnet, sobald der Versand eingerichtet ist.</p><!--/OHNE-->
+        <p class="klein">Eine Bewerbung ist noch keine Zusage. Die 6 Monate enden von selbst, es verlängert sich nichts automatisch.</p>
       </div>
       <figure class="bild"><img id="bild-6" src="./bilder/7-post.webp" loading="lazy" width="1200" height="1000" alt="Eine Karte steckt halb in einem offenen Umschlag, daneben eine Spule mit rotem Faden."></figure>
     </section>
   </main>
 
-  <footer class="fuss"><p>ORDO ist Latein und heißt Ordnung.</p><nav aria-label="Rechtliches"><a href="./impressum.html">Impressum</a><a href="./datenschutz.html">Datenschutz</a><a href="./app/">Bisherige Web-Fassung</a></nav></footer>
-  <noscript><p class="ohne">Ohne JavaScript siehst du Bilder statt der Szene. Das Anmelden zum Newsletter braucht JavaScript.</p></noscript>
+  <footer class="fuss"><p>ORDO ist Latein und heißt Ordnung.</p><nav aria-label="Rechtliches"><a href="./impressum.html">Impressum</a><a href="./datenschutz.html">Datenschutz</a></nav></footer>
+  <noscript><p class="ohne">Ohne JavaScript siehst du Bilder statt der Szene. Die Bewerbung braucht JavaScript.</p></noscript>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

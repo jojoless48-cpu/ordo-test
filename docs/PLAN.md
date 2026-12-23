@@ -2,6 +2,12 @@
 
 Regel: Nichts geht verloren. Der volle Stand vor dem Kürzen liegt im Zweig `voll-2026-12-22`, die alten Beschreibungen in `docs/archiv/`. Neue Ideen kommen unten auf die Merkliste.
 
+## 0. Beta (seit 23.12.2026)
+- Die Website bietet keinen Download mehr an, nur die Bewerbung für die Beta. Wer angenommen wird, bekommt ORDO nach dem offiziellen Start 6 Monate gratis.
+- Bewerbungen liegen in Base44 in `BetaBewerbung`, nur für Verwalter lesbar. Zusagen schickt niemand von selbst: erst mit Freigabe.
+- Merken: Zusagen einlösen können, wenn es Bezahlung gibt. Bewerbungen ohne Zusage zum Start löschen.
+- Newsletter (monatlich, damals mit 3 Gratismonaten) ruht. Die alte Seite dafür liegt in der Geschichte von `website/`, zuletzt in `77fe79b`, ebenso die Download-Seite `laden.html`.
+
 ## 1. ORDO Meet perfekt machen (zuerst, sobald die App online ist und gut läuft)
 **Was bleibt:** der Tisch und das Teilen des Bildschirms in der Mitte. Das ist der Kern.
 
