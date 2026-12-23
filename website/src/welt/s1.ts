@@ -20,7 +20,7 @@ interface Koerper { m: T.Mesh; k: C.Body; reihe: number; slot: T.Vector3; dreh: 
 
 const RAND = { x0: 4.75, x1: 4.95, z0: 4.05, z1: 4.15 };
 export function station1(c: Kontext): Station {
-  const g = new T.Group(), b = c.bogen, z = zufall(22);
+  const g = new T.Group(), b = c.bogen, z = zufall(7);
   const liste: [T.BufferGeometry, number, number?][] = [
     [D.klemmbrett(b), 0], [D.ordner(b), 0], [D.umschlag(b, 'blatt', 'Rechnung'), 0], [D.kalender(b), 0], [D.handy(), 0], [D.bon(b), 0],
     [D.hoerer(), 1], [D.umschlag(b, 'himmel', 'Angebot'), 1], [D.tasse(), 1], [D.visitenkarte(b, 'E. Brandt', 'Tischlerei'), 1], [D.stempel(), 1], [D.block(b, 'butter', 'Rückruf Brandt!'), 1],
