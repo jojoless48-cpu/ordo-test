@@ -5,6 +5,7 @@ Regel: Nichts geht verloren. Der volle Stand vor dem Kürzen liegt im Zweig `vol
 ## 0. Beta (seit 23.12.2026)
 - Die Website bietet keinen Download mehr an, nur die Bewerbung für die Beta. Wer angenommen wird, bekommt ORDO nach dem offiziellen Start 6 Monate gratis.
 - Bewerbungen liegen in Base44 in `BetaBewerbung`, nur für Verwalter lesbar. Zusagen schickt niemand von selbst: erst mit Freigabe.
+- Entschieden am 23.12.2026: Wer die 6 Gratismonate beginnt, gibt dabei Zahlungsdaten an; danach startet das Abo von selbst. Dafür nötig: Bezahldienst (Kartendaten nie bei uns), Preis und Startdatum gut sichtbar vor dem Knopf „zahlungspflichtig bestellen“, Bestätigung per Mail, Kündigungsknopf, Erinnerung vor der ersten Abbuchung. Im Beta-Formular werden keine Zahlungsdaten abgefragt.
 - Merken: Zusagen einlösen können, wenn es Bezahlung gibt. Bewerbungen ohne Zusage zum Start löschen.
 - Newsletter (monatlich, damals mit 3 Gratismonaten) ruht. Die alte Seite dafür liegt in der Geschichte von `website/`, zuletzt in `77fe79b`, ebenso die Download-Seite `laden.html`.
 
