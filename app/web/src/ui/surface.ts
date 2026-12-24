@@ -138,7 +138,10 @@ export class Surface {
 
   /* ---------- Anlegen ---------- */
   private top(): number { let z = 0; for (const e of this.app.store.all('note')) z = Math.max(z, e.z); for (const e of this.app.store.all('list')) z = Math.max(z, e.z); return z + 1; }
-  private spot(w: number, hh: number): P { const f = this.free(), z = this.v.z; return freePlace([...this.rects.values()], w, hh, { x: (f.x - this.v.x) / z, y: (f.y - this.v.y) / z, w: f.w / z, h: f.h / z }); }
+  /** Freier sichtbarer Bereich in Flächenpunkten; ist die Fläche gerade verdeckt (Handy: Kalender offen), gilt die letzte bekannte Größe */
+  private seen: Rect | null = null;
+  sicht(): Rect { if (this.el.clientWidth) { const f = this.free(), z = this.v.z; this.seen = { x: (f.x - this.v.x) / z, y: (f.y - this.v.y) / z, w: f.w / z, h: f.h / z }; } return this.seen ?? { x: 16, y: 84, w: 358, h: 400 }; }
+  private spot(w: number, hh: number): P { return freePlace([...this.rects.values()], w, hh, this.sicht()); }
   add(kind: 'note' | 'list', at?: P): void {
     this.commit(); const id = newId(), base = { id, created: Date.now(), z: this.top() };
     const p = at ?? this.spot(kind === 'note' ? NOTE_W : LIST_W, kind === 'note' ? NOTE_H : 150);

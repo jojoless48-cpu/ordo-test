@@ -31,7 +31,7 @@ export function abschluss(deps: AssistantDeps, g: Gedaechtnis, d: Entwurf, label
   let fertig: Reply | null = null; return { kind: 'confirm', text: frage, run: async () => (fertig ??= los()) };   // zweimal drücken ändert nur einmal
 }
 export function laufe(deps: AssistantDeps, g: Gedaechtnis, schritte: Schritt[], label: string, modell?: { gelesen: boolean }): Reply {
-  const u = umfeld(deps.now?.() ?? new Date(), g.zuletzt), d = new Entwurf(deps.store), texte: string[] = [], fragen: string[] = [], wirk: Wirkung[] = []; let refs: Id[] = [], getan = false;
+  const u = umfeld(deps.now?.() ?? new Date(), g.zuletzt, deps.sicht?.()), d = new Entwurf(deps.store), texte: string[] = [], fragen: string[] = [], wirk: Wirkung[] = []; let refs: Id[] = [], getan = false;
   for (const [i, s] of schritte.entries()) {
     const r = s(d, u);
     if (r.k === 'wahl') return r.optionen.length ? { kind: 'choose', text: r.text, options: r.optionen.map((o) => ({ label: o.label, run: async () => laufe(deps, g, [...schritte.slice(0, i), o.weiter, ...schritte.slice(i + 1)], label, modell) })) } : { kind: 'unknown', text: r.text };

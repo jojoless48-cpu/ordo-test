@@ -32,7 +32,7 @@ export interface Assistant {
   models(): Promise<string[]>; // auf diesem Rechner vorhandene Modelle
   suggest(prefix: string): { label: string; text: string }[]; // sofort, ohne Modell
 }
-export interface AssistantDeps { store: Store; ui: Ui; now?: () => Date }
+export interface AssistantDeps { store: Store; ui: Ui; now?: () => Date; /** Freier sichtbarer Teil der Fläche in Flächenpunkten, damit Neues im Bild landet */ sicht?: () => { x: number; y: number; w: number; h: number } | null }
 
 /** call/index.ts → mountCall(). Anruf-Oberfläche lebt in `root` und räumt beim Ende selbst auf. */
 export interface CallDeps {

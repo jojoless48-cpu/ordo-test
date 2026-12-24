@@ -24,7 +24,7 @@ export class Line {
     addEventListener('pointerdown', (e) => { if (!this.run && !this.out.hidden && !this.out.querySelector('[data-offen]') && !this.el.contains(e.target as Node) && !(e.target as Element).closest('dialog,.meldung')) this.clear(); }, true);
   }
   focus(): void { this.input.focus(); this.input.select(); }
-  private close(): void { this.clear(); this.input.value = ''; this.hideList(); this.input.blur(); document.querySelector<HTMLElement>('.flaeche')?.focus({ preventScroll: true }); }
+  private close(): void { this.clear(); this.input.value = ''; this.hideList(); this.input.blur(); document.querySelector<HTMLElement>('.flaeche')?.focus({ preventScroll: true, focusVisible: false }); }
   private clear(): void { this.out.hidden = true; this.out.replaceChildren(); this.el.classList.remove('offen'); }
   private hideList(): void { this.list.hidden = true; this.pick = -1; this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant'); }
   private suggest(): void {

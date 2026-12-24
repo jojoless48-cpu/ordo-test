@@ -6,6 +6,7 @@ import { addDays, addMonths, changeEvent, dayOf, dayWords, daysBetween, deleteEv
 import { key, tokens, type Tok } from './text.js';
 import { TEIL_SPANNE, TEIL_ZEIT, type Zeit } from './zeit.js';
 import type { Ui } from '../web/src/core/ports.js';
+import { freePlace, type Rect } from '../web/src/core/space.js';
 import type { Absicht, Art, ListeRef } from './absicht.js';
 import type { Entwurf } from './entwurf.js';
 import { amTag, beste, finde, listeNach, personenIn, titel, zitat, type Ding, type Sorte, type Treffer } from './bezug.js';
@@ -15,8 +16,9 @@ export type Erg =
   | { k: 'ok'; text: string; refs: Id[]; frage?: string; wirkung?: Wirkung }        // frage = vorher bestätigen lassen
   | { k: 'sag'; text: string; refs?: Id[]; verstanden: boolean; wirkung?: Wirkung }
   | { k: 'wahl'; text: string; optionen: { label: string; weiter: (d: Entwurf, u: Umfeld) => Erg }[] };
-export interface Umfeld { jetzt: Date; heute: Day; zuletzt: Id[] }
-export const umfeld = (jetzt: Date, zuletzt: Id[] = []): Umfeld => ({ jetzt, heute: dayOf(jetzt), zuletzt });
+/** sicht = freier sichtbarer Teil der Fläche (zwischen Zeile und Faden) in Flächenpunkten; neue Notizen und Listen landen dort */
+export interface Umfeld { jetzt: Date; heute: Day; zuletzt: Id[]; sicht?: Rect }
+export const umfeld = (jetzt: Date, zuletzt: Id[] = [], sicht?: Rect | null): Umfeld => ({ jetzt, heute: dayOf(jetzt), zuletzt, ...(sicht ? { sicht } : {}) });
 
 const sag = (text: string, refs?: Id[], wirkung?: Wirkung): Erg => ({ k: 'sag', text, verstanden: true, ...(refs?.length ? { refs } : {}), ...(wirkung ? { wirkung } : {}) });
 const unklar = (text: string): Erg => ({ k: 'sag', text, verstanden: false });
@@ -38,15 +40,16 @@ export const beschreibe = (d: Entwurf, e: Ding, u: Umfeld, day?: Day): string =>
 };
 
 /* ---------- Anlegen: die einzigen Stellen, an denen neue Objekte entstehen ---------- */
-function platz(d: Entwurf, w: number, h: number): { x: number; y: number; z: number } {
+function platz(d: Entwurf, u: Umfeld, w: number, h: number): { x: number; y: number; z: number } {
   const da = [...d.all('note').map((n) => ({ x: n.x, y: n.y, w: n.w, h: n.h, z: n.z })), ...d.all('list').map((l) => ({ x: l.x, y: l.y, w: l.w, h: 90 + 40 * d.all('task').filter((t) => t.list === l.id).length, z: l.z }))];
   const x0 = da.length ? Math.min(...da.map((r) => r.x)) : 0, y0 = da.length ? Math.min(...da.map((r) => r.y)) : 0, z = Math.max(0, ...da.map((r) => r.z)) + 1;
+  if (u.sicht) return { ...freePlace(da, w, h, u.sicht), z };
   for (let zeile = 0; zeile < 60; zeile++) for (let sp = 0; sp < 5; sp++) { const x = x0 + sp * 300, y = y0 + zeile * 60; if (!da.some((r) => x < r.x + r.w + 20 && x + w + 20 > r.x && y < r.y + r.h + 20 && y + h + 20 > r.y)) return { x, y, z }; }
   return { x: x0, y: Math.max(...da.map((r) => r.y + r.h)) + 20, z };
 }
 const nach = (d: Entwurf, u: Umfeld) => Math.max(u.jetzt.getTime(), ...d.all('task').map((t) => t.created + 1));
-export function neueListe(d: Entwurf, u: Umfeld, title: string): List { return d.tx.put<List>({ k: 'list', id: newId(), created: u.jetzt.getTime(), ...platz(d, 280, 200), w: 280, title }); }
-export function neueNotiz(d: Entwurf, u: Umfeld, text: string): Note { const h = Math.min(420, Math.max(160, 80 + 24 * Math.ceil(text.length / 24))); return d.tx.put<Note>({ k: 'note', id: newId(), created: u.jetzt.getTime(), ...platz(d, 240, h), w: 240, h, text, paper: 'butter' }); }
+export function neueListe(d: Entwurf, u: Umfeld, title: string): List { return d.tx.put<List>({ k: 'list', id: newId(), created: u.jetzt.getTime(), ...platz(d, u, 280, 200), w: 280, title }); }
+export function neueNotiz(d: Entwurf, u: Umfeld, text: string): Note { const h = Math.min(420, Math.max(160, 80 + 24 * Math.ceil(text.length / 24))); return d.tx.put<Note>({ k: 'note', id: newId(), created: u.jetzt.getTime(), ...platz(d, u, 240, h), w: 240, h, text, paper: 'butter' }); }
 export function neueAufgabe(d: Entwurf, u: Umfeld, list: Id, text: string, due?: Day): Task { const order = Math.max(-1, ...d.all('task').filter((t) => t.list === list).map((t) => t.order)) + 1; return d.tx.put<Task>({ k: 'task', id: newId(), created: nach(d, u), list, text, done: false, order, ...(due ? { due } : {}) }); }
 export function neuerTermin(d: Entwurf, u: Umfeld, title: string, z: Zeit, kurz = false): Event {
   const time = z.ganz ? undefined : z.time ?? (z.teil ? TEIL_ZEIT[z.teil] : undefined); let day = z.day;

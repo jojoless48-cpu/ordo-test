@@ -37,7 +37,7 @@ export async function frageModell(deps: AssistantDeps, g: Gedaechtnis, m: { url:
   if (!da.erreicht) return { grund: da.art === 'browser' ? 'Das Modell im Browser läuft hier nicht.' : 'Das Modell auf diesem Rechner antwortet nicht. Läuft Ollama?' };
   if (!da.namen.includes(m.model)) return { grund: da.art === 'browser' ? 'Das Modell ist noch nicht geladen. Das geht in den Einstellungen.' : `Das Modell ${m.model} ist auf diesem Rechner nicht vorhanden. Wähle in den Einstellungen ein anderes.` };
 
-  const jetzt = deps.now?.() ?? new Date(), u = umfeld(jetzt, g.zuletzt), d = new Entwurf(deps.store), b = befugnis(satz), w = new Werkbank(satz, b, u), werkzeuge = werkzeugListe(b, deps.store.all('konto').some((k) => k.imap));
+  const jetzt = deps.now?.() ?? new Date(), u = umfeld(jetzt, g.zuletzt, deps.sicht?.()), d = new Entwurf(deps.store), b = befugnis(satz), w = new Werkbank(satz, b, u), werkzeuge = werkzeugListe(b, deps.store.all('konto').some((k) => k.imap));
   const n: Nachricht[] = [{ role: 'system', content: system(jetzt, deps.store.all('settings')[0]?.profil) }];
   if (g.zuletzt.length && tokens(satz).some((t) => W('das den ihn sie es dem ihm dies dieses diesen dort dahin da davon dazu ihr').has(t.t))) {
     const alt = g.zuletzt.slice(0, 3).map((id) => (['event', 'task', 'note', 'list', 'contact'] as const).map((k) => d.get(id, k) as Ding | undefined).find(Boolean)).filter((e): e is Ding => !!e).map((e) => w.eintrag(d, e));

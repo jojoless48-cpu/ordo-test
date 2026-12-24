@@ -27,6 +27,9 @@ Text plus acht fertige Filme, die beim Hinscrollen einmal ablaufen. Quelle der F
 - Ein bösartiger Unyo-Server kann bei Team-Flächen eine falsche Rolle „Besitzer“ behaupten; vor der Freigabe von Konten prüfen (Skript-Befund „rolle-besitzer“).
 - Der eigene Server hält WebSocket-Verbindungen zu unbekannten Pfaden offen.
 
+## Nacht 24.12.2026
+Engpässe 1–8 brauchen Zugangsdaten oder echte Geräte, deshalb Fehlersuche als Nutzer. Behoben: Was über „Suchen oder eintragen“ angelegt wird (Notiz, Liste), lag bei leerer oder verschobener Fläche unter dem Schriftzug und der Zeile, auf dem Handy teils außerhalb. Jetzt landet es frei im sichtbaren Bereich zwischen Zeile und Faden. Außerdem kein schwarzer Rahmen mehr um die Fläche nach dem Entsperren oder nach Escape in der Zeile (mit Tab bleibt der Fokusrahmen). Prüfung: `tests/ai-platz.test.ts`, Handy-Schritt in `e2e-web.mjs`. Beobachtet: Teil 2 von `test:web` lief einmal in vier Läufen in eine Zeitüberschreitung („Diesen und alle danach“), sonst grün.
+
 ## Nach jeder Sitzung
 Immer sagen: was neu ist und wo man es ansehen kann (Link und genauer Weg).
 

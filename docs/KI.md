@@ -68,7 +68,7 @@ Gemessen ohne Modell, erwartet ist immer der gespeicherte Endzustand:
 Die rechte Spalte ist kein Maß für neue Sätze, denn an diesen wurde nachgebessert. Ehrlich zu erwarten sind bei frei formulierten Sätzen ohne Modell etwa 65–70 %. Die Sätze stammen von uns, nicht von echten Nutzern. Beim Rest fragt Unyo nach, ändert nichts oder legt etwas mit unpassendem Titel an; das nimmt „Rückgängig“ zurück.
 
 ## Aufbau (`app/ai`)
-`text.ts` Wörter und Tippfehler · `zeit.ts` Zeit · `absicht.ts` was gemeint ist · `bezug.ts` welcher Eintrag · `tun.ts` ausführen · `entwurf.ts`, `lauf.ts` ein Satz = ein Schritt · `grundsaetze.ts` Verbote · `modell.ts` Verbindung · `werkzeuge.ts` Werkzeuge und Erlaubnis · `schleife.ts` Gespräch mit dem Modell. Jeder Fehler wird zuerst ein Satz in `tests/ai-saetze.ts`.
+`text.ts` Wörter und Tippfehler · `zeit.ts` Zeit · `absicht.ts` was gemeint ist · `bezug.ts` welcher Eintrag · `tun.ts` ausführen · `entwurf.ts`, `lauf.ts` ein Satz = ein Schritt · `grundsaetze.ts` Verbote · `modell.ts` Verbindung · `werkzeuge.ts` Werkzeuge und Erlaubnis · `schleife.ts` Gespräch mit dem Modell. Jeder Fehler wird zuerst ein Satz in `tests/ai-saetze.ts`. Neue Notizen und Listen legt `tun.ts` in den freien sichtbaren Teil der Fläche (`AssistantDeps.sicht`, sonst eine feste Reihe).
 
 ## Quellen (abgerufen am 22.12.2026)
 - Modelle: [qwen3.5:4b](https://ollama.com/library/qwen3.5:4b), [qwen3.5:9b](https://ollama.com/library/qwen3.5:9b), [alle Größen](https://ollama.com/library/qwen3.5/tags), [gemma4:12b](https://ollama.com/library/gemma4:12b)

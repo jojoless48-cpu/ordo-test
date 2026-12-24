@@ -107,7 +107,7 @@ function start(o: Opened, hooks: { trust: () => void }): void {
 
   /* ---------- Oberfläche ---------- */
   const surface = new Surface(shell.stage, app), thread = new Thread(shell.stage, app); surface.thread = thread;
-  const ai = createAssistant({ store, ui }), plus = plusMenu(), line = new Line(app, ai, plus); shell.top.append(line.el);
+  const ai = createAssistant({ store, ui, sicht: () => surface.sicht() }), plus = plusMenu(), line = new Line(app, ai, plus); shell.top.append(line.el);
   const calendar = new CalendarView(app), contacts = new ContactsView(app), settings = new SettingsView(app, ai, leave);
   shell.inner('kalender').append(calendar.el); shell.inner('kontakte').append(contacts.el); shell.inner('einstellungen').append(settings.el);
   const callRoot = h('div', { class: 'anruf' }); host.append(callRoot);
@@ -127,7 +127,7 @@ function start(o: Opened, hooks: { trust: () => void }): void {
   const warten = () => shell.setzeZahl('kontakte', post.menschen().leute.filter((m) => m.neu).length); warten(); post.start(); addEventListener('focus', () => { if (Date.now() - geholt > 60_000) { geholt = Date.now(); void post.hole(); } }); let geholt = Date.now();
   settings.einrichten = () => einrichten(app, settings, () => contacts.datei());
   window.ordoProgramm?.beiFassung?.((f) => shell.toast(f.fertig ? `Fassung ${f.neu} ist geladen. Sie wird beim Schließen eingesetzt.` : `Es gibt eine neue Fassung (${f.neu}).`, { label: f.fertig ? 'Jetzt neu starten' : 'Laden', run: () => { halte(); void vault.flush().then(() => window.ordoProgramm?.neustart?.()); } }));
-  shell.restore(); surface.el.focus({ preventScroll: true }); if (POST_DA() && !app.settings().eingerichtet) settings.einrichten();
+  shell.restore(); surface.el.focus({ preventScroll: true, focusVisible: false }); if (POST_DA() && !app.settings().eingerichtet) settings.einrichten();
 
   /* ---------- Zeit: einmal je Minute, sonst Ruhe ---------- */
   let today: Day = app.today(); shell.setDay(String(+today.slice(8)));
