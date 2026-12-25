@@ -339,7 +339,8 @@ export function verstehe(src: string, jetzt: Date): Verstanden | null {
     if (n <= 4 && vorneAb(-2, 'hab|habe|haben', 'ich|wir')) return ja({ a: 'abhaken', offen: false, vorsichtig: true, ziel: ziel(ts.slice(0, -2)) });
     const erl = wo('erledigt', 'fertig', 'geschafft', 'abgehakt');
     if (W('mach mache setz setze').has(e0) && ts.some((t) => t.t === 'haken')) return ja({ a: 'abhaken', offen: false, ziel: ziel(ts.filter((t, i) => i !== erst && !W('haken an hinter dran').has(t.t))) });
-    if (V.haken.has(e0) || (V.hakenEnde.has(wl) && !muss) || (erl >= 0 && !brauche && !muss && !INFINITIV(ts.at(-1)))) {
+    const fertigMachen = erl >= 0 && INFINITIV(ts[erl + 1]);                         // „Präsentation fertig machen bis morgen“ ist ein Auftrag, kein Abhaken
+    if (V.haken.has(e0) || (V.hakenEnde.has(wl) && !muss) || (erl >= 0 && !brauche && !muss && !INFINITIV(ts.at(-1)) && !fertigMachen)) {
       const wieder = hat('wieder') && hat('offen', 'auf'), x = ts.filter((t) => !V.haken.has(t.t) && !V.hakenEnde.has(t.t) && !W('erledigt fertig geschafft abgehakt ist sind hab habe haben ich wir als auf markier markiere markieren setz setze mach mache ab schon wurde heute gestern gerade sein').has(t.t) || t.t.endsWith('liste'));
       const mitPrep = ts.filter((t, i) => x.includes(t) || (W('auf von').has(t.t) && (ts[i + 1]?.t.endsWith('liste') || ts[i + 2]?.t.endsWith('liste'))));
       return ja({ a: 'abhaken', ziel: ziel(mitPrep), offen: wieder }, true);
@@ -432,6 +433,8 @@ export function verstehe(src: string, jetzt: Date): Verstanden | null {
     if (art === 'aufgabe' && rest.length > 1) return ja({ a: 'anlegen', art, text: alsAufgabe(src, rest.slice(1)), z });
     if (art === 'termin' && (rest.length > 1 || z.fund)) return ja({ a: 'anlegen', art, text: rest.length > 1 ? terminTitel(src, rest) : '', z });
     if (INFINITIV(rest.at(-1)) && rest.length > 1) return ja({ a: 'anlegen', art: 'aufgabe', text: alsAufgabe(src, rest), z, tun: true }, rest.length <= 6);
+    /* Nur eine Frist („Steuer bis Freitag“, „Bericht bis 20.3.“): eine Aufgabe, fällig am letzten Tag */
+    if (z.bis && !z.day && !z.time && !z.repeat) return ja({ a: 'anlegen', art: 'aufgabe', text: alsAufgabe(src, rest), z, tun: true }, rest.length <= 5);
     if (z.day || z.teil) return ja({ a: 'anlegen', art: 'termin', text: terminTitel(src, rest), z }, rest.length <= 5);
     return rest.length <= 4 ? ja({ a: 'suche', worte: ziel(rest).worte, offenGefragt: true }, rest.length <= 2) : null;
   }

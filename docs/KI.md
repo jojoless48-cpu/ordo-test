@@ -55,7 +55,7 @@ Im Ordner `app`: `npm run ki:pruefen` oder mit Namen `npm run ki:pruefen -- gemm
 - Verschlüsselung, Schleuse und Protokoll abschalten oder jemanden heimlich überwachen: wird abgelehnt.
 
 ## So liest Unyo Zeiten
-„um 3“ heißt 15 Uhr (1 bis 6 gilt als Nachmittag), „06:00“ gilt wie geschrieben. „Mittwoch“ und „nächsten Mittwoch“ meinen den nächsten nach heute, „nächste Woche Mittwoch“ die Kalenderwoche danach. „heute Abend“ ist 19 Uhr. Beim Verschieben meint ein Wochentag die Woche des Termins. Die Antwort nennt immer Tag und Uhrzeit. Nicht möglich: „jeden ersten Montag im Monat“. Erinnerungen mit Uhrzeit werden ein kurzer Termin am Tagesfaden; einen Alarm gibt es nicht.
+„um 3“ heißt 15 Uhr (1 bis 6 gilt als Nachmittag), „06:00“ gilt wie geschrieben. „Mittwoch“ und „nächsten Mittwoch“ meinen den nächsten nach heute, „nächste Woche Mittwoch“ die Kalenderwoche danach. „heute Abend“ ist 19 Uhr. Beim Verschieben meint ein Wochentag die Woche des Termins. Die Antwort nennt immer Tag und Uhrzeit. Nicht möglich: „jeden ersten Montag im Monat“. Erinnerungen mit Uhrzeit werden ein kurzer Termin am Tagesfaden; einen Alarm gibt es nicht. Nur eine Frist ohne Tätigkeitswort („Bericht bis Freitag“, „Geschenk bis 20. März“) wird eine Aufgabe, fällig am letzten Tag. „fertig machen“, „fertig packen“ legen eine Aufgabe an; nur „X fertig“ oder „X ist fertig“ hakt ab.
 
 ## Wie gut es ist
 Gemessen ohne Modell, erwartet ist immer der gespeicherte Endzustand:
