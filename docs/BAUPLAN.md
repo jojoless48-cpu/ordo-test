@@ -8,7 +8,7 @@ Stand 22.12.2026. Verbindlich für alle, die mitbauen. Der volle alte Stand (Tes
 ## Was drin ist – und sonst nichts
 1. **Fläche**: unendlich, Notizen und Listen mit Aufgaben. Verschieben, Größe, Farbe, mehrere auswählen, Rückgängig.
 2. **Tagesfaden**: roter Faden am unteren Rand der Fläche; Termine und fällige Aufgaben von heute hängen daran, ein Knoten zeigt „jetzt“. Notiz auf den Faden ziehen = Termin.
-3. **Kalender**: Woche und Monat, Termine mit Wiederholung.
+3. **Kalender**: Woche und Monat, Termine mit Wiederholung. Im Monat so viele Termine je Tag, wie hineinpassen; „n weitere“ öffnet den Tag.
 4. **Kontakte**: Liste, Suche, eine Karte pro Person, direkt anrufen.
 5. **Eine Zeile** („Frag Unyo“): suchen, anlegen, ändern, fragen. Mit lokalem KI-Modell auf dem eigenen Rechner oder ohne Modell mit festen Sätzen.
 6. **Anruf „Am Tisch“**: eigenes Anrufsystem, siehe unten.

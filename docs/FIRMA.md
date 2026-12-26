@@ -33,6 +33,9 @@ Engpässe 1–8 brauchen Zugangsdaten oder echte Geräte, deshalb Fehlersuche al
 ## Nacht 25.12.2026
 Engpässe 1–8 brauchen weiter Zugangsdaten oder echte Geräte, deshalb Fehlersuche in der Zeile ohne Modell. Behoben: „Bericht bis Freitag“, „Steuererklärung bis 31.5.“ wurden als Suche gelesen und legten nichts an; jetzt eine Aufgabe mit Fälligkeit. „Präsentation fertig machen bis morgen“ wurde als Abhaken gelesen (hätte eine vorhandene Aufgabe erledigt); jetzt eine neue Aufgabe. Vier neue Prüfsätze in `tests/ai-saetze.ts`. Grenze: „Urlaub bis Freitag“ wird ebenfalls eine Aufgabe.
 
+## Nacht 26.12.2026
+Engpässe 1–8 brauchen weiter Zugangsdaten oder echte Geräte, deshalb Fehlersuche im Kalender. Behoben: Im Monat stand bei vollen Tagen „1 weitere“ als toter Text; ein Klick darauf legte einen neuen Termin an. Jetzt zeigt jedes Feld so viele Termine, wie hineinpassen (passt sich beim Ändern der Fenstergröße an), und „n weitere“ öffnet den Tag. Außerdem ließ sich bei einer Serie „Bis“ vor den ersten Tag legen; die Serie verschwand dann ganz. Jetzt beginnt „Bis“ frühestens am Starttag. Prüfung: Teil 6 in `e2e-web.mjs`. Handy (390 px) unverändert: dort zeigt der Monat weiter Striche.
+
 ## Nach jeder Sitzung
 Immer sagen: was neu ist und wo man es ansehen kann (Link und genauer Weg).
 

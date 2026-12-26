@@ -107,4 +107,20 @@ await part('5 Ohne Server, als feste Dateien unter /app/', async () => {
 });
 
 ok(errs.length === 0, 'keine Fehler in der Konsole, keine fremde Adresse ' + [...new Set(errs)].slice(0, 6).join(' | '));
+await part('6 Kalender-Monat: volle Tage, Serienende', async () => {
+  const p = await device('Monat', { at: '10:00' }); await vault(p);
+  for (const [t, z] of [['Zahnarzt', '14:00'], ['Team', '09:00'], ['Mittag', '12:00'], ['Spät', '23:30'], ['Anruf Bank', '15:00'], ['Laufen', '18:00'], ['Kino', '20:00']]) { await p.keyboard.press('t'); await p.keyboard.type(t); await p.fill('dialog input[type=time]', z); await p.click('dialog .stark'); await p.waitForSelector('dialog[open]', { state: 'detached' }); }
+  await p.keyboard.press('t'); await p.keyboard.type('Yoga'); await p.fill('dialog input[type=time]', '07:00'); await p.selectOption('dialog select >> nth=1', 'woche'); const heute = await p.inputValue('dialog input[type=date] >> nth=0');
+  ok(await p.getAttribute('dialog input[type=date] >> nth=1', 'min') === heute, '„Bis“ beginnt frühestens am Starttag');
+  const vorher = new Date(Date.parse(heute) - 20 * 864e5).toISOString().slice(0, 10); await p.fill('dialog input[type=date] >> nth=1', vorher); await p.click('dialog .stark'); await p.waitForSelector('dialog[open]', { state: 'detached' });
+  await p.keyboard.press('k'); await p.waitForSelector('.kalender .termin-block'); ok(await p.locator('.termin-block', { hasText: 'Yoga' }).count() === 1, 'Serie mit zu frühem „Bis“ verschwindet nicht');
+  await p.click('.umschalten button:has-text("Monat")'); const cell = p.locator(`.tag[data-day="${heute}"]`), voll = () => cell.evaluate((e) => e.scrollHeight > e.clientHeight + 1);
+  await cell.locator('.mehr').waitFor(); const a = await cell.locator('.zeilchen:visible').count(), m = await cell.locator('.mehr').textContent();
+  ok(a >= 3 && a + parseInt(m) === 8 && !(await voll()), `Monat zeigt, was ins Feld passt (${a} + „${m}“), nichts abgeschnitten`);
+  await p.setViewportSize({ width: 1440, height: 640 }); await p.waitForTimeout(300); const b = await cell.locator('.zeilchen:visible').count(), m2 = await cell.locator('.mehr').textContent();
+  ok(b < a && b + parseInt(m2) === 8 && !(await voll()), `kleineres Fenster: weniger Zeilen, Rest gezählt (${b} + „${m2}“)`);
+  await cell.locator('.mehr').click(); await p.waitForTimeout(200); ok(!(await p.locator('dialog[open]').count()) && await p.getAttribute('.umschalten button:has-text("Tag")', 'aria-pressed') === 'true' && await p.locator('.termin-block').count() === 8, '„weitere“ öffnet den Tag, keinen neuen Termin');
+  await p.context().close();
+});
+
 console.log(`\n${count - fails} von ${count} bestanden`); await browser.close(); await app.close(); await db.close(); process.exit(fails ? 1 : 0);

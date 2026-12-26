@@ -24,7 +24,7 @@ export function eventSheet(app: App, e: Ev | null, day: Day, preset: Partial<Ev>
   const dur = h('select', {}, ...[...new Set([...DURATIONS, cur.mins])].sort((a, b) => a - b).map((m) => h('option', { value: String(m) }, durationWords(m)))); dur.value = String(cur.mins);
   const known = RHYTHMS.find((r) => shape(r.r(cur.day), cur.day) === shape(cur.repeat, cur.day)), rhythm = h('select', {}, ...RHYTHMS.map((r) => h('option', { value: r.id }, r.name)), known ? null : h('option', { value: 'eigen' }, repeatWords({ ...cur, repeat: { ...cur.repeat!, until: undefined } }))); rhythm.value = known?.id ?? 'eigen';
   const until = h('input', { type: 'date', value: cur.repeat?.until ?? '' }), untilRow = h('label', { class: 'feld' }, h('span', {}, 'Bis'), until), durRow = h('label', { class: 'feld' }, h('span', {}, 'Dauer'), dur);
-  const sync = () => { untilRow.hidden = rhythm.value === 'nie'; durRow.hidden = !time.value; }; rhythm.addEventListener('change', sync); time.addEventListener('input', sync); sync();
+  const sync = () => { untilRow.hidden = rhythm.value === 'nie'; durRow.hidden = !time.value; until.min = e?.repeat ? e.day : date.value; }; rhythm.addEventListener('change', sync); time.addEventListener('input', sync); date.addEventListener('input', sync); sync();
   const place = h('input', { type: 'text', value: cur.place ?? '', placeholder: 'Ort', maxlength: 300 }), note = h('textarea', { rows: 3, value: cur.note ?? '', placeholder: 'Notiz', maxlength: 20000 });
   const people = h('div', { class: 'leute' }), names = h('datalist', { id: 'leute-' + cur.id }), who = h('input', { type: 'text', list: 'leute-' + cur.id, placeholder: 'Name', 'aria-label': 'Person dazu' });
   const paint = () => {
@@ -36,7 +36,7 @@ export function eventSheet(app: App, e: Ev | null, day: Day, preset: Partial<Ev>
 
   const patch = (): EventPatch => {
     const dd = date.value || cur.day, rule = rhythm.value === 'eigen' ? cur.repeat : known && rhythm.value === known.id ? cur.repeat : RHYTHMS.find((r) => r.id === rhythm.value)?.r(dd);
-    const rep = rule && (({ until: _u, ...r }) => ({ ...r, ...(until.value ? { until: until.value } : {}) }))(rule);
+    const rep = rule && (({ until: _u, ...r }) => ({ ...r, ...(until.value ? { until: until.value < (e?.repeat ? e.day : dd) ? (e?.repeat ? e.day : dd) : until.value } : {}) }))(rule);
     return { title: title.value.replace(/\n/g, ' ').trim() || 'Termin', day: dd, time: time.value || undefined, mins: +dur.value, repeat: rep, place: place.value.trim() || undefined, note: note.value.trim() || undefined, with: withIds.size ? [...withIds] : undefined };
   };
   const save = async () => {

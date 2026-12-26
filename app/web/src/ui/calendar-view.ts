@@ -15,6 +15,7 @@ export class CalendarView {
     this.narrow.el = this.el;
     this.el.addEventListener('keydown', (e) => { if ((e.target as Element).closest('input,select,textarea') || e.ctrlKey || e.metaKey) return; if (e.key === 'PageDown') { e.preventDefault(); this.go(1); } else if (e.key === 'PageUp') { e.preventDefault(); this.go(-1); } });
     this.drags();
+    let wait = 0; new ResizeObserver(() => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => this.fit()); }).observe(this.body);
   }
   /** Nur ein Tag: im schmalen Teil immer, sonst auf Wunsch */
   private get einTag(): boolean { return this.narrow.matches || this.mode === 'tag'; }
@@ -64,12 +65,25 @@ export class CalendarView {
     if (dm && k.shiftKey) void moveEvent(this.app, e, day, { mins: Math.max(15, e.mins + dm) }); else void moveEvent(this.app, e, day, { day: addDays(day, dd), ...(e.time ? { time: timeFrom(clamp(minutesOf(e.time) + dm, 0, 1425)) } : {}) });
   }
   private month(today: Day): void {
-    const first = this.day.slice(0, 8) + '01', from = weekStart(first), n = Math.ceil((daysBetween(from, addMonths(first, 1))) / 7) * 7, occ = occurrences(this.app.store.all('event'), from, addDays(from, n - 1)), few = this.narrow.matches ? 0 : n > 35 ? 2 : 3;
+    const first = this.day.slice(0, 8) + '01', from = weekStart(first), n = Math.ceil((daysBetween(from, addMonths(first, 1))) / 7) * 7, occ = occurrences(this.app.store.all('event'), from, addDays(from, n - 1)), few = this.narrow.matches;
     const cells = Array.from({ length: n }, (_, i) => {
-      const d = addDays(from, i), list = occ.filter((o) => o.day === d), shown = list.length > few ? list.slice(0, Math.max(0, few - (few ? 0 : 0))) : list, rest = list.length - shown.length;
-      return h('div', { class: 'tag' + (d === today ? ' heute' : '') + (d.slice(0, 7) !== this.day.slice(0, 7) ? ' fremd' : ''), 'data-day': d }, h('button', { class: 'zahl', 'data-key': d, 'aria-label': longDay(d) + (list.length ? `, ${list.length} ${list.length > 1 ? 'Termine' : 'Termin'}` : ''), onclick: () => { this.day = d; this.mode = this.narrow.matches ? 'woche' : 'tag'; this.scrolled = false; this.render(); } }, String(+d.slice(8)), few ? null : h('span', { class: 'striche', 'aria-hidden': 'true' }, ...list.slice(0, 4).map(() => h('i', {})))), ...(few ? shown.map((o) => { const b = h('button', { class: 'zeilchen', title: o.event.title, onclick: () => this.app.openEvent(o.event, d) }, o.event.time ? h('span', {}, o.event.time) : null, o.event.title); this.occ.set(b, o); return b; }) : []), few && rest ? h('span', { class: 'mehr' }, `${rest} weitere`) : null);
+      const d = addDays(from, i), list = occ.filter((o) => o.day === d);
+      return h('div', { class: 'tag' + (d === today ? ' heute' : '') + (d.slice(0, 7) !== this.day.slice(0, 7) ? ' fremd' : ''), 'data-day': d }, h('button', { class: 'zahl', 'data-key': d, 'aria-label': longDay(d) + (list.length ? `, ${list.length} ${list.length > 1 ? 'Termine' : 'Termin'}` : ''), onclick: () => this.openDay(d) }, String(+d.slice(8)), few ? h('span', { class: 'striche', 'aria-hidden': 'true' }, ...list.slice(0, 4).map(() => h('i', {}))) : null), ...(few ? [] : list.map((o) => { const b = h('button', { class: 'zeilchen', title: o.event.title, onclick: () => this.app.openEvent(o.event, d) }, o.event.time ? h('span', {}, o.event.time) : null, o.event.title); this.occ.set(b, o); return b; })));
     });
-    this.body.className = 'kal-inhalt monat'; this.body.replaceChildren(h('div', { class: 'tagkopf' }, ...[1, 2, 3, 4, 5, 6, 0].map((w) => h('span', {}, WEEKDAYS[w]!.slice(0, 2)))), h('div', { class: 'monatsraster', 'data-reihen': n / 7 }, ...cells));
+    this.body.className = 'kal-inhalt monat'; this.body.replaceChildren(h('div', { class: 'tagkopf' }, ...[1, 2, 3, 4, 5, 6, 0].map((w) => h('span', {}, WEEKDAYS[w]!.slice(0, 2)))), h('div', { class: 'monatsraster', 'data-reihen': n / 7 }, ...cells)); this.fit();
+  }
+  private openDay(d: Day): void { this.day = d; this.mode = this.narrow.matches ? 'woche' : 'tag'; this.scrolled = false; this.render(); }
+  /** Monat: so viele Termine zeigen, wie in das Feld passen; der Rest steht als „n weitere“ da und öffnet den Tag */
+  private fit(): void {
+    if (this.mode !== 'monat' || this.narrow.matches) return;
+    for (const cell of this.body.querySelectorAll<HTMLElement>('.monatsraster .tag')) {
+      cell.querySelector('.mehr')?.remove(); const items = [...cell.querySelectorAll<HTMLElement>('.zeilchen')]; items.forEach((x) => { x.hidden = false; });
+      if (!items.length) continue;
+      if (!cell.clientHeight || cell.scrollHeight <= cell.clientHeight + 1) continue;
+      const d = cell.dataset.day!, more = h('button', { class: 'mehr', onclick: () => this.openDay(d) }); cell.append(more);
+      let rest = 0; const label = () => { more.textContent = `${rest} weitere`; more.setAttribute('aria-label', `${rest} weitere ${rest > 1 ? 'Termine' : 'Termin'} am ${longDay(d)}`); };
+      for (let i = items.length - 1; i >= 0 && (rest === 0 || cell.scrollHeight > cell.clientHeight + 1); i--) { items[i]!.hidden = true; rest++; label(); }
+    }
   }
 
   /* ---------- Aufziehen, verschieben, Dauer ---------- */
